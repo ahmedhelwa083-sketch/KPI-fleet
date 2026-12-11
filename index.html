@@ -3957,6 +3957,16 @@ function doPost(e) {
       );
     }
 
+    function isNonPresentDay(rec) {
+      return Boolean(rec && (rec.absent || (rec.dayStatus && rec.dayStatus !== "" && rec.dayStatus !== "half_annual")));
+    }
+
+    function clearViolationsOnDay(rec) {
+      if (!rec) return;
+      DAILY_COUNTERS.forEach(c => { rec[c.key] = 0; });
+      if (rec.violations) delete rec.violations;
+    }
+
     function collectDriverMonthIncidents(code, monthStr, upToDay = null) {
       const dayMap = state.logs[code] || {};
       const days = Object.keys(dayMap).filter(d => d.startsWith(monthStr) && (!upToDay || d <= upToDay) && dayHasData(dayMap[d])).sort();
@@ -3966,10 +3976,12 @@ function doPost(e) {
         const x = dayMap[d];
         const parts = [];
         if (x.absent) parts.push("غياب (1)");
-        DAILY_COUNTERS.forEach(c => {
-          const n = Number(x[c.key]) || 0;
-          if (n > 0) parts.push(`${c.label}: ${n}`);
-        });
+        if (!isNonPresentDay(x)) {
+          DAILY_COUNTERS.forEach(c => {
+            const n = Number(x[c.key]) || 0;
+            if (n > 0) parts.push(`${c.label}: ${n}`);
+          });
+        }
         const cleanNote = String(x.extraNote || "").trim();
         if (cleanNote && !["راحة", "إجازة سنوية", "مرضي"].includes(cleanNote)) parts.push(cleanNote);
         if (parts.length) {
@@ -3986,6 +3998,10 @@ function doPost(e) {
     function changeViolation(rec, itemCode, delta) {
       const item = ALL_PICKER_ITEMS.find(i => i.code === itemCode);
       if (!item) return;
+      if (delta > 0 && item.counterKey !== "absent" && isNonPresentDay(rec)) {
+        toast("⚠️ لا يمكن تسجيل مخالفات في يوم غير حضور (إجازة / راحة / مرضي / غياب)");
+        return;
+      }
       if (!rec.violations || typeof rec.violations !== "object") rec.violations = {};
       const prev = Math.max(0, Number(rec.violations[itemCode]) || 0);
       const next = Math.max(0, Math.min(20, prev + delta));
@@ -4316,9 +4332,11 @@ function doPost(e) {
         else if ((r.checkIn && r.checkIn.trim()) || (r.checkOut && r.checkOut.trim()) || (r.shiftStartDate && r.shiftStartDate.trim())) {
           workDays += 1;
         }
-        DAILY_COUNTERS.forEach(c => {
-          totals[c.key] += Math.max(0, Number(r[c.key]) || 0);
-        });
+        if (!isNonPresentDay(r)) {
+          DAILY_COUNTERS.forEach(c => {
+            totals[c.key] += Math.max(0, Number(r[c.key]) || 0);
+          });
+        }
       });
 
       const excessRest = Math.max(0, restDays - 4);
@@ -5525,7 +5543,9 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       else if (r.dayStatus === "official_holiday") parts.push("إجازة رسمية");
       else if (r.dayStatus === "sick") parts.push("مرضي");
       else if (ot.checkIn || ot.effectiveCheckOut) parts.push(`حضور ${ot.checkIn || "--:--"} • انصراف ${ot.effectiveCheckOut || "--:--"}`);
-      DAILY_COUNTERS.forEach(c => { if ((Number(r[c.key]) || 0) > 0) parts.push(`${c.label}: ${r[c.key]}`); });
+      if (!isNonPresentDay(r)) {
+        DAILY_COUNTERS.forEach(c => { if ((Number(r[c.key]) || 0) > 0) parts.push(`${c.label}: ${r[c.key]}`); });
+      }
       if (ot.overtimeHours > 0) parts.push(`إضافي ${ot.overtimeHours.toFixed(2)}س`);
       if (r.extraNote) parts.push(r.extraNote);
       return parts.join(" • ") || "غير مسجل — اضغط للفتح";
@@ -9428,6 +9448,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         rec.absent = false;
         rec.dayStatus = val;
       }
+      if (isNonPresentDay(rec)) clearViolationsOnDay(rec);
       saveStore();
       renderCard();
       renderDailyReadinessBar();
