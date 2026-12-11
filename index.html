@@ -7265,12 +7265,56 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       toast("✓ تم حفظ رابط المزامنة السحابية");
     }
 
+    function compactStateForCloud(st) {
+      const out = Object.assign({}, st);
+      if (st && st.logs && typeof st.logs === "object") {
+        const cl = {};
+        for (const [code, days] of Object.entries(st.logs)) {
+          if (!days || typeof days !== "object") continue;
+          const cd = {};
+          for (const [d, rec] of Object.entries(days)) {
+            if (!rec || typeof rec !== "object") continue;
+            const cr = {};
+            for (const [k, v] of Object.entries(rec)) {
+              if (v === "" || v === false || v === 0 || v === null || v === undefined) continue;
+              if (k === "shiftHours" && v === 8) continue;
+              cr[k] = v;
+            }
+            if (Object.keys(cr).length === 0) cr.shiftHours = 8;
+            cd[d] = cr;
+          }
+          if (Object.keys(cd).length) cl[code] = cd;
+        }
+        out.logs = cl;
+      }
+      return out;
+    }
+
+    function expandLogsDefaults(obj) {
+      if (!obj || !obj.logs || typeof obj.logs !== "object") return;
+      for (const days of Object.values(obj.logs)) {
+        if (!days || typeof days !== "object") continue;
+        for (const [d, rec] of Object.entries(days)) {
+          if (!rec || typeof rec !== "object") continue;
+          days[d] = Object.assign({
+            absent: false, checkIn: "", checkOut: "", complaint: 0,
+            dayStatus: "", deliveryTime: 0, docs: 0, extraNote: "",
+            lateArr: 0, lateDep: 0, route: 0, shiftHours: 8,
+            shiftStartDate: "", speeding: 0, uniform: 0, vehicle: 0
+          }, rec);
+        }
+      }
+    }
+
+    let _isCloudPushInFlight = false;
+    let _cloudPushQueued = false;
+
     function scheduleAutoCloudPush() {
       if (_isApplyingCloudPull) return;
       const url = normalizeCloudUrl(state.cloudSyncUrl || DEFAULT_FIREBASE_RTDB_URL);
       if (!isFirebaseRtdbUrl(url)) return;
       clearTimeout(_autoCloudPushTimer);
-      _autoCloudPushTimer = setTimeout(() => { cloudPushNow(false); }, 1500);
+      _autoCloudPushTimer = setTimeout(() => { cloudPushNow(false); }, 4000);
     }
 
     async function cloudPushNow(showToastMsg = false) {
@@ -7279,6 +7323,13 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         if (showToastMsg) toast("⚠️ أدخل رابط المزامنة السحابية أولاً");
         return false;
       }
+      if (showToastMsg) clearTimeout(_autoCloudPushTimer);
+      if (_isCloudPushInFlight) {
+        if (!showToastMsg) { _cloudPushQueued = true; return false; }
+        toast("⏳ جاري إكمال الحفظ السابق على السحابة...");
+        return false;
+      }
+      _isCloudPushInFlight = true;
       const isFb = isFirebaseRtdbUrl(url);
       if (showToastMsg) toast("⏳ جاري الحفظ على السحابة...");
       try {
@@ -7286,7 +7337,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           try {
             const epochUrl = url.replace(/\.json(\?.*)?$/i, "/savedAtEpoch.json$1");
             const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-            const tm = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+            const tm = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
             const chk = await fetch(epochUrl, { method: "GET", signal: ctrl ? ctrl.signal : undefined });
             if (tm) clearTimeout(tm);
             if (chk.ok) {
@@ -7299,11 +7350,11 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           } catch (_) {}
         }
         const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const tm2 = ctrl2 ? setTimeout(() => ctrl2.abort(), 18000) : null;
+        const tm2 = ctrl2 ? setTimeout(() => ctrl2.abort(), 60000) : null;
         const res = await fetch(url, {
           method: isFb ? "PUT" : "POST",
           headers: { "Content-Type": isFb ? "application/json" : "text/plain;charset=utf-8" },
-          body: JSON.stringify(state),
+          body: JSON.stringify(compactStateForCloud(state)),
           signal: ctrl2 ? ctrl2.signal : undefined
         });
         if (tm2) clearTimeout(tm2);
@@ -7313,6 +7364,12 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       } catch (_) {
         if (showToastMsg) toast("⚠️ تعذر الاتصال بالسحابة — تأكد من الإنترنت وصلاحية Rules في Firebase");
         return false;
+      } finally {
+        _isCloudPushInFlight = false;
+        if (_cloudPushQueued) {
+          _cloudPushQueued = false;
+          scheduleAutoCloudPush();
+        }
       }
     }
 
@@ -7326,12 +7383,13 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       if (showToastMsg) toast("⏳ جاري السحب من السحابة...");
       try {
         const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const tm = ctrl ? setTimeout(() => ctrl.abort(), 18000) : null;
+        const tm = ctrl ? setTimeout(() => ctrl.abort(), 60000) : null;
         const res = await fetch(url, { method: "GET", signal: ctrl ? ctrl.signal : undefined });
         if (tm) clearTimeout(tm);
         if (!res.ok) throw new Error("http " + res.status);
         const obj = await res.json();
         if (obj && Array.isArray(obj.drivers) && obj.drivers.length) {
+          expandLogsDefaults(obj);
           const cloudCount = obj.drivers.filter(d => d && String(d.code).trim() !== EXCLUDED_CODE).length;
           if (showToastMsg || ((Number(obj.savedAtEpoch) || 0) > (Number(state.savedAtEpoch) || 0) && cloudCount >= state.drivers.length)) {
             _isApplyingCloudPull = true;
@@ -7391,6 +7449,9 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
     function exportHtmlBackup() {
       saveStore();
       const json = JSON.stringify(state).replace(/</g, "\\u003c");
+      if (!__CLEAN_HTML_SHELL__) {
+        try { __CLEAN_HTML_SHELL__ = "<!DOCTYPE html>\n" + document.documentElement.outerHTML; } catch (_) {}
+      }
       let fullDoc = __CLEAN_HTML_SHELL__;
       if (fullDoc && /<script[^>]*id="fleetBackup"[^>]*>[\s\S]*?<\/script>/i.test(fullDoc)) {
         fullDoc = fullDoc.replace(
@@ -8415,9 +8476,28 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
     const APP_LOCK_PIN = "121083";
     const APP_LOCK_SESSION_KEY = "elabd_unlocked_121083";
 
+    let _postUnlockDone = false;
+    function runPostUnlockInit() {
+      if (_postUnlockDone) return;
+      _postUnlockDone = true;
+      loadStore();
+      if (!state.cloudSyncUrl) state.cloudSyncUrl = DEFAULT_FIREBASE_RTDB_URL;
+      const cloudInp = document.getElementById("cloudSyncUrlInput");
+      if (cloudInp) cloudInp.value = state.cloudSyncUrl;
+      state.serviceRefDate = getTodayIso();
+      renderDriversGrid();
+      setTimeout(() => {
+        if (!__CLEAN_HTML_SHELL__) {
+          try { __CLEAN_HTML_SHELL__ = "<!DOCTYPE html>\n" + document.documentElement.outerHTML; } catch (_) {}
+        }
+        if (state.cloudSyncUrl) cloudPullNow(false);
+      }, 150);
+    }
+
     function unlockAppUI() {
       const ov = document.getElementById("appLockOverlay");
       if (ov) ov.classList.add("hidden");
+      requestAnimationFrame(runPostUnlockInit);
     }
 
     function appendAppLockDigit(d) {
@@ -10309,36 +10389,27 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
     }
 
     function bootFleetApp() {
-      try {
-        if (!__CLEAN_HTML_SHELL__) {
-          __CLEAN_HTML_SHELL__ = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-        }
-      } catch (_) {}
       const lockLogoEl = document.getElementById("lockElAbdLogo");
       if (lockLogoEl && typeof CARD_LOGO === "string" && CARD_LOGO) {
         lockLogoEl.src = CARD_LOGO;
         lockLogoEl.style.display = "block";
       }
-      try {
-        if (sessionStorage.getItem(APP_LOCK_SESSION_KEY) === "1") {
-          unlockAppUI();
-        } else {
-          const inp = document.getElementById("appLockInput");
-          if (inp) setTimeout(() => inp.focus(), 60);
-        }
-      } catch (_) {}
       const logoEl = document.getElementById("topbarElAbdLogo");
       if (logoEl && typeof CARD_LOGO === "string" && CARD_LOGO) {
         logoEl.src = CARD_LOGO;
         logoEl.style.display = "block";
       }
-      loadStore();
-      if (!state.cloudSyncUrl) state.cloudSyncUrl = DEFAULT_FIREBASE_RTDB_URL;
-      const cloudInp = document.getElementById("cloudSyncUrlInput");
-      if (cloudInp) cloudInp.value = state.cloudSyncUrl;
-      state.serviceRefDate = getTodayIso();
-      renderDriversGrid();
-      if (state.cloudSyncUrl) cloudPullNow(false);
+      let alreadyUnlocked = false;
+      try {
+        if (sessionStorage.getItem(APP_LOCK_SESSION_KEY) === "1") {
+          alreadyUnlocked = true;
+          unlockAppUI();
+        }
+      } catch (_) {}
+      if (!alreadyUnlocked) {
+        const inp = document.getElementById("appLockInput");
+        if (inp) setTimeout(() => inp.focus(), 30);
+      }
     }
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", bootFleetApp, { once: true });
