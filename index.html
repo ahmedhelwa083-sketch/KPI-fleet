@@ -1641,7 +1641,7 @@
       </div>
       <div class="topbar-title">
         <h1>منظومة العبد المتكاملة لإدارة عمليات الأسطول وتقييم أداء السائقين — El-Abd FleetPro</h1>
-        <span id="hdrDriversCount" class="hidden">75</span>
+        <span id="hdrDriversCount" class="hidden">—</span>
       </div>
       <div class="topbar-logo-wrap">
         <img id="topbarElAbdLogo" src="" alt="شعار حلواني العبد">
@@ -1825,7 +1825,7 @@
 
     <!-- الفلاتر السريعة -->
     <div class="chip-bar no-print" id="filterChips" style="margin-top:0; margin-bottom:8px; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch;">
-      <button type="button" class="chip active" style="white-space:nowrap; flex-shrink:0;" data-f="all" onclick="setFilter('all')">الكل (<span id="chipAllCount">76</span>)</button>
+      <button type="button" class="chip active" style="white-space:nowrap; flex-shrink:0;" data-f="all" onclick="setFilter('all')">الكل (<span id="chipAllCount">—</span>)</button>
       <button type="button" class="chip" style="white-space:nowrap; flex-shrink:0;" data-f="compliance_alert" onclick="setFilter('compliance_alert')">التراخيص والصحية</button>
       <button type="button" class="chip" style="white-space:nowrap; flex-shrink:0;" data-f="issues" onclick="setFilter('issues')">غياب وجزاءات</button>
       <button type="button" class="chip" style="white-space:nowrap; flex-shrink:0;" data-f="ot_alarm" onclick="setFilter('ot_alarm')">إضافي 45س+</button>
@@ -3144,7 +3144,7 @@ function doPost(e) {
        2. بنود الـ KPI والملاحظات والمخالفات
        ===================================================================== */
     const DAILY_COUNTERS = [
-      { key: "route", label: "2️⃣ مخالفة خط سير / متوسط التسليم", mapTxt: "بند 2 فني: متوسط عدد عمليات التسليم لكل سائق (وزن 15% • -10%/مخالفة)" },
+      { key: "route", label: "4️⃣ج مخالفة خط سير / لوائح", mapTxt: "بند 4 فني: نسبة اتباع حدود السرعة واللوائح (وزن 10% • -50%/مخالفة)" },
       { key: "vehicle", label: "3️⃣ مخالفة أداء السائق / سيارة / تبريد", mapTxt: "بند 3 فني: درجة أداء السائق (وزن 15% • -50%/مخالفة)" },
       { key: "speeding", label: "4️⃣أ مخالفة تجاوز سرعة / لوائح", mapTxt: "بند 4 فني: نسبة اتباع حدود السرعة واللوائح (وزن 10% • -50%/مخالفة)" },
       { key: "uniform", label: "4️⃣ب مخالفة يونيفورم / لوائح داخلية", mapTxt: "بند 4 فني: نسبة اتباع حدود السرعة واللوائح (وزن 10% • -50%/مخالفة)" },
@@ -3210,7 +3210,7 @@ function doPost(e) {
         label: "⚡ السرعة واللوائح وخط السير والعملاء",
         items: [
           { code: "speeding_vio", title: "مخالفة تجاوز سرعة", sub: "تأثير: السرعة واللوائح (بند 4 • -50%) • ×1", counterKey: "speeding", noteText: "مخالفة تجاوز سرعة" },
-          { code: "route_vio", title: "مخالفة خط سير / متوسط التسليم", sub: "تأثير: متوسط عمليات التسليم (بند 2 • -10%) • ×1", counterKey: "route", noteText: "مخالفة خط سير / متوسط التسليم" },
+          { code: "route_vio", title: "مخالفة خط سير / التزام باللوائح", sub: "تأثير: السرعة واللوائح (بند 4 • -50%) • ×1", counterKey: "route", noteText: "مخالفة خط سير" },
           { code: "uniform_vio", title: "مخالفة يونيفورم / لوائح داخلية", sub: "تأثير: السرعة واللوائح (بند 4 • -50%) • ×1", counterKey: "uniform", noteText: "مخالفة يونيفورم / لوائح داخلية" },
           { code: "car_damage_vio", title: "مخالفة سيارة / تلف / حادث", sub: "تأثير: درجة أداء السائق (بند 3 • -50%) • ×1", counterKey: "vehicle", noteText: "مخالفة سيارة / تلف / حادث" },
           { code: "customer_complaint", title: "شكوى عميل", sub: "تأثير: رضا العملاء (بند 5 • -50%) • ×1", counterKey: "complaint", noteText: "شكوى عميل" }
@@ -3631,6 +3631,7 @@ function doPost(e) {
       state.logs = {};
       state.kpi = {};
       state.compHalf = {};
+      state.monthFleetRates = {};
       saveStore();
       closeZeroAllCardsModal();
       if (activeCode) renderCard();
@@ -4351,12 +4352,13 @@ function doPost(e) {
           m.tech.t1.v = Math.round(((presentDays / plannedDays) * 100) * 10) / 10;
         }
       }
-      if (!m.tech.t2.m) m.tech.t2.v = Math.max(0, 100 - totals.route * 10);
+      const _fRates = (typeof getMonthFleetRates === "function") ? getMonthFleetRates(monthStr) : { t6: 100, t7: 100 };
+      if (!m.tech.t2.m) m.tech.t2.v = 100;
       if (!m.tech.t3.m) m.tech.t3.v = totals.vehicle;
-      if (!m.tech.t4.m) m.tech.t4.v = totals.speeding + totals.uniform;
+      if (!m.tech.t4.m) m.tech.t4.v = totals.speeding + totals.uniform + totals.route;
       if (!m.tech.t5.m) m.tech.t5.v = totals.complaint;
-      if (!m.tech.t6.m) m.tech.t6.v = Math.max(0, 100 - totals.deliveryTime * 10);
-      if (!m.tech.t7.m) m.tech.t7.v = Math.max(0, 100 - totals.lateDep * 10);
+      if (!m.tech.t6.m) m.tech.t6.v = Math.max(0, _fRates.t6 - totals.deliveryTime * 10);
+      if (!m.tech.t7.m) m.tech.t7.v = Math.max(0, _fRates.t7 - totals.lateDep * 10);
       if (!m.tech.t8.m) m.tech.t8.v = totals.docs;
       /* التقييم الإداري (a1, a2) يدوي بالكامل من بيانات HR ولا يتأثر بالتسجيل اليومي */
 
@@ -5090,13 +5092,13 @@ function doPost(e) {
       `;
 
       const officialBands = [
-        { item: TECH_ITEMS[1], val: mKpiLive.tech.t2?.v ?? 100, counters: [{ key: "route", title: "مخالفة خط سير / متوسط التسليم (-10%/مخالفة)" }] },
         { item: TECH_ITEMS[2], val: mKpiLive.tech.t3?.v ?? 0, counters: [{ key: "vehicle", title: "مخالفة أداء / سيارة / تبريد (-50%/مخالفة)" }] },
         { item: TECH_ITEMS[3], subTitle: "4أ. تجاوز حدود السرعة", val: mKpiLive.tech.t4?.v ?? 0, counters: [{ key: "speeding", title: "مخالفة تجاوز سرعة (-50%/مخالفة)" }] },
         { item: TECH_ITEMS[3], subTitle: "4ب. الالتزام باللوائح واليونيفورم", val: mKpiLive.tech.t4?.v ?? 0, counters: [{ key: "uniform", title: "مخالفة لوائح / يونيفورم (-50%/مخالفة)" }] },
+        { item: TECH_ITEMS[3], subTitle: "4ج. الالتزام بخط السير", val: mKpiLive.tech.t4?.v ?? 0, counters: [{ key: "route", title: "مخالفة خط سير (-50%/مخالفة)" }] },
         { item: TECH_ITEMS[4], val: mKpiLive.tech.t5?.v ?? 0, counters: [{ key: "complaint", title: "شكوى عميل (-50%/شكوى)" }] },
-        { item: TECH_ITEMS[5], val: mKpiLive.tech.t6?.v ?? 100, counters: [{ key: "deliveryTime", title: "تأخير وقت تسليم الطلب (-10%/تأخير)" }] },
-        { item: TECH_ITEMS[6], val: mKpiLive.tech.t7?.v ?? 100, counters: [{ key: "lateDep", title: "تأخير إرسال المركبات OTD (-10%/تأخير)" }] },
+        { item: TECH_ITEMS[5], val: mKpiLive.tech.t6?.v ?? 100, counters: [{ key: "deliveryTime", title: "تأخير سائق من رحلات الخروج (-10%/تأخير)" }] },
+        { item: TECH_ITEMS[6], val: mKpiLive.tech.t7?.v ?? 100, counters: [{ key: "lateDep", title: "تلكع GPS / إرسال المركبات OTD (-10%/مخالفة)" }] },
         { item: TECH_ITEMS[7], val: mKpiLive.tech.t8?.v ?? 0, counters: [{ key: "docs", title: "عدم تنفيذ طلب صيانة / دورة مستندية (-50%/مخالفة)" }] }
       ];
 
@@ -5595,13 +5597,60 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       }).join("");
     }
 
+    function getMonthFleetRates(monthStr) {
+      if (!state.monthFleetRates || typeof state.monthFleetRates !== "object") state.monthFleetRates = {};
+      const r = state.monthFleetRates[monthStr];
+      return {
+        t6: (r && r.t6 !== undefined && r.t6 !== null && r.t6 !== "") ? Math.max(0, Math.min(100, Number(r.t6))) : 100,
+        t7: (r && r.t7 !== undefined && r.t7 !== null && r.t7 !== "") ? Math.max(0, Math.min(100, Number(r.t7))) : 100
+      };
+    }
+
+    function setMonthFleetRate(monthStr, itemId, val) {
+      if (!monthStr || (itemId !== "t6" && itemId !== "t7")) return;
+      if (!state.monthFleetRates || typeof state.monthFleetRates !== "object") state.monthFleetRates = {};
+      const cur = getMonthFleetRates(monthStr);
+      const num = Math.max(0, Math.min(100, Number(val) || 0));
+      cur[itemId] = num;
+      state.monthFleetRates[monthStr] = cur;
+      state.drivers.forEach(d => {
+        if (!d || d.archived) return;
+        const m = getMonthKpi(d.code, monthStr);
+        if (m && m.tech && m.tech[itemId]) m.tech[itemId].m = false;
+      });
+      saveStore();
+      renderDriversGrid();
+      if (activeCode) renderCard();
+      toast(`✓ تم تثبيت نسبة الإدارة (${num}%) لشهر ${monthStr} على جميع السائقين`);
+    }
+
+    function applyDriverRateToFleet(monthStr, itemId, val) {
+      setMonthFleetRate(monthStr, itemId, val);
+    }
+
     function renderKpiTab(secKey, items, monthStr, bucket) {
       const box = document.getElementById(secKey === "tech" ? "techItemsBox" : "adminItemsBox");
       const roll = activeCode ? syncMonthRollup(activeCode, monthStr, 22, activeDay) : { absDays: 0 };
       const absBanner = (secKey === "tech" && roll.absDays > 0)
         ? `<div style="margin-bottom:10px; padding:10px 12px; border-radius:10px; background:#fee2e2; border:1px solid #fecaca; color:#991b1b; font-size:0.82rem; font-weight:900;">🚨 تنبيه قاعدة الغياب: تم تسجيل ${roll.absDays} يوم غياب خلال الشهر حتى ${escHtml(activeDay)} — النتيجة الإجمالية للتقييم الفني = 0% (وفق شيت التقييمات).</div>`
         : "";
-      box.innerHTML = absBanner + items.map(item => {
+      const _fr = getMonthFleetRates(monthStr);
+      const fleetRatesBanner = (secKey === "tech") ? `
+        <div style="margin-bottom:10px; padding:10px 12px; border-radius:10px; background:#f8fafc; border:1px solid #cbd5e1; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="font-size:0.78rem; font-weight:900; color:#334155;">
+            📊 النسبة الثابتة للإدارة لشهر <span style="color:var(--primary);">${escHtml(monthStr)}</span> (تُطبَّق على جميع السائقين قبل خصم المخالفات الفردية):
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <label style="font-size:0.73rem; font-weight:800; color:#475569;">6. وقت تسليم الطلب %:
+              <input type="number" min="0" max="100" step="0.1" class="input" style="width:74px; display:inline-block; padding:4px 6px; margin-right:4px;" value="${_fr.t6}" onchange="setMonthFleetRate('${escAttr(monthStr)}','t6',this.value)" />
+            </label>
+            <label style="font-size:0.73rem; font-weight:800; color:#475569;">7. إرسال المركبات OTD %:
+              <input type="number" min="0" max="100" step="0.1" class="input" style="width:74px; display:inline-block; padding:4px 6px; margin-right:4px;" value="${_fr.t7}" onchange="setMonthFleetRate('${escAttr(monthStr)}','t7',this.value)" />
+            </label>
+          </div>
+        </div>
+      ` : "";
+      box.innerHTML = absBanner + fleetRatesBanner + items.map(item => {
         const entry = bucket[item.id] || { v: item.def, n: "", m: false };
         const pct = itemPercent(item, entry.v);
         const cls = badgeClass(item, pct, entry.v);
@@ -5632,7 +5681,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
                 <label class="ot-lbl">ملاحظة البند</label>
                 <input type="text" class="input" value="${escAttr(entry.n || "")}" placeholder="ملاحظة..." onchange="onKpiNoteChange('${secKey}','${item.id}',this.value)" />
               </div>
-              <div style="align-self:flex-end;">
+              <div style="align-self:flex-end; display:flex; gap:4px;">
+                ${(secKey === 'tech' && (item.id === 't6' || item.id === 't7')) ? `<button type="button" class="btn btn-soft" style="padding:8px 9px; font-size:0.71rem; background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;" title="تثبيت هذه النسبة كأساس للإدارة لكل السائقين في هذا الشهر" onclick="applyDriverRateToFleet('${escAttr(monthStr)}','${item.id}',${Number(entry.v)||0})">تعميم للكل</button>` : ""}
                 <button type="button" class="btn btn-soft" style="padding:8px 9px; font-size:0.71rem;" onclick="resetKpiAuto('${secKey}','${item.id}')">تلقائي</button>
               </div>
             </div>
@@ -7228,6 +7278,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       state.logs = (obj.logs && typeof obj.logs === "object" && !Array.isArray(obj.logs)) ? obj.logs : {};
       normalizeLegacyLogNotes(state.logs);
       state.kpi = (obj.kpi && typeof obj.kpi === "object" && !Array.isArray(obj.kpi)) ? obj.kpi : {};
+      state.monthFleetRates = (obj.monthFleetRates && typeof obj.monthFleetRates === "object" && !Array.isArray(obj.monthFleetRates)) ? obj.monthFleetRates : {};
       state.compHalf = (obj.compHalf && typeof obj.compHalf === "object" && !Array.isArray(obj.compHalf)) ? obj.compHalf : {};
       state.behavioralLogs = Array.isArray(obj.behavioralLogs) ? obj.behavioralLogs : [];
       state.photos = (obj.photos && typeof obj.photos === "object" && !Array.isArray(obj.photos)) ? obj.photos : {};
@@ -7337,6 +7388,50 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       _autoCloudPushTimer = setTimeout(() => { cloudPushNow(false); }, 4000);
     }
 
+    function splitLogsByMonth(logs) {
+      const byMonth = {};
+      if (!logs || typeof logs !== "object") return byMonth;
+      for (const [code, days] of Object.entries(logs)) {
+        if (!days || typeof days !== "object") continue;
+        for (const [d, rec] of Object.entries(days)) {
+          if (!rec || typeof rec !== "object") continue;
+          const ym = String(d || "").slice(0, 7);
+          if (!/^\d{4}-\d{2}$/.test(ym)) continue;
+          if (!byMonth[ym]) byMonth[ym] = {};
+          if (!byMonth[ym][code]) byMonth[ym][code] = {};
+          byMonth[ym][code][d] = rec;
+        }
+      }
+      return byMonth;
+    }
+
+    function mergeLogsFromMonths(byMonth) {
+      const logs = {};
+      if (!byMonth || typeof byMonth !== "object") return logs;
+      for (const mObj of Object.values(byMonth)) {
+        if (!mObj || typeof mObj !== "object") continue;
+        for (const [code, days] of Object.entries(mObj)) {
+          if (!days || typeof days !== "object") continue;
+          if (!logs[code]) logs[code] = {};
+          Object.assign(logs[code], days);
+        }
+      }
+      return logs;
+    }
+
+    function getFirebaseSplitUrls(url) {
+      const m = String(url || "").match(/^(https:\/\/[^/]+)(\/.*)?$/i);
+      const origin = m ? m[1] : "https://fleet--kpi-default-rtdb.firebaseio.com";
+      return {
+        meta: `${origin}/fleet_cloud/meta.json`,
+        month: (ym) => `${origin}/fleet_cloud/months/${ym}.json`,
+        epoch: `${origin}/fleet_cloud/meta/savedAtEpoch.json`
+      };
+    }
+
+    let _lastPushedMonthSigs = {};
+    let _syncedCloudMonthEpochs = {};
+
     async function cloudPushNow(showToastMsg = false) {
       const url = normalizeCloudUrl(state.cloudSyncUrl || DEFAULT_FIREBASE_RTDB_URL);
       if (!isValidCloudSyncUrl(url)) {
@@ -7351,35 +7446,86 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       }
       _isCloudPushInFlight = true;
       const isFb = isFirebaseRtdbUrl(url);
-      if (showToastMsg) toast("⏳ جاري الحفظ على السحابة...");
+      if (showToastMsg) toast("⏳ جاري الحفظ السريع على السحابة...");
       try {
-        if (showToastMsg && isFb) {
-          try {
-            const epochUrl = url.replace(/\.json(\?.*)?$/i, "/savedAtEpoch.json$1");
-            const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-            const tm = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
-            const chk = await fetch(epochUrl, { method: "GET", signal: ctrl ? ctrl.signal : undefined });
-            if (tm) clearTimeout(tm);
-            if (chk.ok) {
-              const remoteEpoch = await chk.json();
-              if (remoteEpoch && Number(remoteEpoch) > (Number(state.savedAtEpoch) || 0)) {
-                const okOverwrite = confirm("⚠️ توجد نسخة أحدث مرفوعة على السحابة من جهاز آخر!\nهل تريد استبدالها بنسختك الحالية؟ (اضغط Cancel لسحب النسخة الأحدث أولاً)");
-                if (!okOverwrite) return false;
+        if (isFb) {
+          const fbUrls = getFirebaseSplitUrls(url);
+          if (showToastMsg) {
+            try {
+              const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+              const tm = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+              const chk = await fetch(fbUrls.epoch, { method: "GET", signal: ctrl ? ctrl.signal : undefined });
+              if (tm) clearTimeout(tm);
+              if (chk.ok) {
+                const remoteEpoch = await chk.json();
+                if (remoteEpoch && Number(remoteEpoch) > (Number(state.savedAtEpoch) || 0)) {
+                  const okOverwrite = confirm("⚠️ توجد نسخة أحدث مرفوعة على السحابة من جهاز آخر!\nهل تريد استبدالها بنسختك الحالية؟ (اضغط Cancel لسحب النسخة الأحدث أولاً)");
+                  if (!okOverwrite) return false;
+                }
               }
+            } catch (_) {}
+          }
+          const compacted = compactStateForCloud(state);
+          const byMonth = splitLogsByMonth(compacted.logs);
+          const monthEpochs = Object.assign({}, _syncedCloudMonthEpochs);
+          const dirtyMonths = [];
+          const nowEp = Number(state.savedAtEpoch) || Date.now();
+          for (const [ym, mData] of Object.entries(byMonth)) {
+            const sig = JSON.stringify(mData);
+            if (_lastPushedMonthSigs[ym] !== sig || !monthEpochs[ym]) {
+              dirtyMonths.push({ ym, sig });
+              monthEpochs[ym] = nowEp;
             }
-          } catch (_) {}
+          }
+          for (const prevYm of Object.keys(_lastPushedMonthSigs)) {
+            if (!byMonth[prevYm]) {
+              dirtyMonths.push({ ym: prevYm, sig: "{}" });
+              monthEpochs[prevYm] = nowEp;
+            }
+          }
+          const metaObj = Object.assign({}, compacted, { logs: undefined, monthEpochs, cloudSchema: 2 });
+          delete metaObj.logs;
+          await Promise.all(dirtyMonths.map(async ({ ym, sig }) => {
+            const ctrlM = typeof AbortController !== "undefined" ? new AbortController() : null;
+            const tmM = ctrlM ? setTimeout(() => ctrlM.abort(), 30000) : null;
+            const rM = await fetch(fbUrls.month(ym), {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: sig,
+              signal: ctrlM ? ctrlM.signal : undefined
+            });
+            if (tmM) clearTimeout(tmM);
+            if (!rM.ok) throw new Error("http month " + rM.status);
+            _lastPushedMonthSigs[ym] = sig;
+          }));
+          const ctrlMeta = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const tmMeta = ctrlMeta ? setTimeout(() => ctrlMeta.abort(), 30000) : null;
+          const resMeta = await fetch(fbUrls.meta, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(metaObj),
+            signal: ctrlMeta ? ctrlMeta.signal : undefined
+          });
+          if (tmMeta) clearTimeout(tmMeta);
+          if (!resMeta.ok) throw new Error("http meta " + resMeta.status);
+          _syncedCloudMonthEpochs = monthEpochs;
+          if (showToastMsg) {
+            const mTxt = dirtyMonths.length ? ` (${dirtyMonths.length} شهر)` : " (البيانات محدثة)";
+            toast(`☁️✓ تم الحفظ السريع على Firebase${mTxt}`);
+          }
+          return true;
         }
         const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
         const tm2 = ctrl2 ? setTimeout(() => ctrl2.abort(), 60000) : null;
         const res = await fetch(url, {
-          method: isFb ? "PUT" : "POST",
-          headers: { "Content-Type": isFb ? "application/json" : "text/plain;charset=utf-8" },
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(compactStateForCloud(state)),
           signal: ctrl2 ? ctrl2.signal : undefined
         });
         if (tm2) clearTimeout(tm2);
         if (!res.ok) throw new Error("http " + res.status);
-        if (showToastMsg) toast(isFb ? "☁️✓ تم الحفظ والمزامنة على Firebase بنجاح" : "☁️✓ تم الحفظ والمزامنة على Google Sheets بنجاح");
+        if (showToastMsg) toast("☁️✓ تم الحفظ والمزامنة على Google Sheets بنجاح");
         return true;
       } catch (_) {
         if (showToastMsg) toast("⚠️ تعذر الاتصال بالسحابة — تأكد من الإنترنت وصلاحية Rules في Firebase");
@@ -7400,8 +7546,52 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         return false;
       }
       const isFb = isFirebaseRtdbUrl(url);
-      if (showToastMsg) toast("⏳ جاري السحب من السحابة...");
+      if (showToastMsg) toast("⏳ جاري السحب السريع من السحابة...");
       try {
+        if (isFb) {
+          const fbUrls = getFirebaseSplitUrls(url);
+          const ctrlM = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const tmM = ctrlM ? setTimeout(() => ctrlM.abort(), 20000) : null;
+          const resMeta = await fetch(fbUrls.meta, { method: "GET", signal: ctrlM ? ctrlM.signal : undefined });
+          if (tmM) clearTimeout(tmM);
+          const metaObj = resMeta.ok ? await resMeta.json() : null;
+          if (metaObj && Array.isArray(metaObj.drivers) && metaObj.drivers.length) {
+            const remoteEpoch = Number(metaObj.savedAtEpoch) || 0;
+            const localEpoch = Number(state.savedAtEpoch) || 0;
+            if (!showToastMsg && remoteEpoch <= localEpoch) return true;
+            const cloudCount = metaObj.drivers.filter(d => d && String(d.code).trim() !== EXCLUDED_CODE).length;
+            if (!showToastMsg && state.drivers.length - cloudCount >= 5) {
+              const okDrop = confirm(`⚠️ النسخة السحابية تحتوي على ${cloudCount} سائق (أقل من المحلي ${state.drivers.length}). هل تريد تطبيقها؟`);
+              if (!okDrop) return false;
+            }
+            const rEpochs = (metaObj.monthEpochs && typeof metaObj.monthEpochs === "object") ? metaObj.monthEpochs : {};
+            const localByMonth = splitLogsByMonth(compactStateForCloud(state).logs);
+            const monthsToFetch = Object.keys(rEpochs).filter(ym => showToastMsg || Number(rEpochs[ym]) !== Number(_syncedCloudMonthEpochs[ym]) || !localByMonth[ym]);
+            const fetchedByMonth = Object.assign({}, localByMonth);
+            await Promise.all(monthsToFetch.map(async ym => {
+              const cF = typeof AbortController !== "undefined" ? new AbortController() : null;
+              const tF = cF ? setTimeout(() => cF.abort(), 30000) : null;
+              const rF = await fetch(fbUrls.month(ym), { method: "GET", signal: cF ? cF.signal : undefined });
+              if (tF) clearTimeout(tF);
+              if (rF.ok) {
+                const mData = await rF.json();
+                if (mData && typeof mData === "object") {
+                  fetchedByMonth[ym] = mData;
+                  _lastPushedMonthSigs[ym] = JSON.stringify(mData);
+                } else {
+                  delete fetchedByMonth[ym];
+                }
+              }
+            }));
+            metaObj.logs = mergeLogsFromMonths(fetchedByMonth);
+            expandLogsDefaults(metaObj);
+            _syncedCloudMonthEpochs = Object.assign({}, rEpochs);
+            _isApplyingCloudPull = true;
+            try { applyBackup(metaObj); } finally { _isApplyingCloudPull = false; }
+            if (showToastMsg) toast(`☁️✓ تم سحب أحدث نسخة من Firebase (${monthsToFetch.length} شهر)`);
+            return true;
+          }
+        }
         const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
         const tm = ctrl ? setTimeout(() => ctrl.abort(), 60000) : null;
         const res = await fetch(url, { method: "GET", signal: ctrl ? ctrl.signal : undefined });
@@ -7411,7 +7601,11 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         if (obj && Array.isArray(obj.drivers) && obj.drivers.length) {
           expandLogsDefaults(obj);
           const cloudCount = obj.drivers.filter(d => d && String(d.code).trim() !== EXCLUDED_CODE).length;
-          if (showToastMsg || ((Number(obj.savedAtEpoch) || 0) > (Number(state.savedAtEpoch) || 0) && cloudCount >= state.drivers.length)) {
+          if (showToastMsg || (Number(obj.savedAtEpoch) || 0) > (Number(state.savedAtEpoch) || 0)) {
+            if (!showToastMsg && state.drivers.length - cloudCount >= 5) {
+              const okDrop = confirm(`⚠️ النسخة السحابية تحتوي على ${cloudCount} سائق (أقل من المحلي ${state.drivers.length}). هل تريد تطبيقها؟`);
+              if (!okDrop) return false;
+            }
             _isApplyingCloudPull = true;
             try { applyBackup(obj); } finally { _isApplyingCloudPull = false; }
             if (showToastMsg) toast(isFb ? "☁️✓ تم سحب أحدث نسخة من Firebase بنجاح" : "☁️✓ تم سحب أحدث نسخة من Google Sheets بنجاح");
@@ -8492,9 +8686,59 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
        11. بدء التشغيل
        ===================================================================== */
 
-    /* ===== قفل المنظومة برمز المرور (121083) ===== */
-    const APP_LOCK_PIN = "121083";
-    const APP_LOCK_SESSION_KEY = "elabd_unlocked_121083";
+    /* ===== قفل المنظومة برمز المرور المشفر (SHA-256) ===== */
+    const APP_LOCK_SALT = "elabd_kpi_v2_salt_2026";
+    const APP_LOCK_HASH = "4f15e22be3acdecb88ce4bc36477de1bbc643eb39a0c024ee21aeb0c371c9a2f";
+    const APP_LOCK_SESSION_KEY = "elabd_unlocked_session_v2";
+
+    function sha256Hex(str) {
+      const utf8 = unescape(encodeURIComponent(str));
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const bytes = [];
+      for (let i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+      const bitLen = bytes.length * 8;
+      bytes.push(0x80);
+      while ((bytes.length % 64) !== 56) bytes.push(0);
+      for (let i = 7; i >= 0; i--) bytes.push((bitLen / Math.pow(2, i * 8)) & 0xff);
+      const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+      for (let off = 0; off < bytes.length; off += 64) {
+        const W = new Array(64);
+        for (let t = 0; t < 16; t++) {
+          W[t] = (bytes[off+t*4]<<24)|(bytes[off+t*4+1]<<16)|(bytes[off+t*4+2]<<8)|bytes[off+t*4+3];
+        }
+        for (let t = 16; t < 64; t++) {
+          const s0 = rotr(7,W[t-15])^rotr(18,W[t-15])^(W[t-15]>>>3);
+          const s1 = rotr(17,W[t-2])^rotr(19,W[t-2])^(W[t-2]>>>10);
+          W[t] = (W[t-16]+s0+W[t-7]+s1)|0;
+        }
+        let [a,b,c,d,e,f,g,h] = H;
+        for (let t = 0; t < 64; t++) {
+          const S1 = rotr(6,e)^rotr(11,e)^rotr(25,e);
+          const ch = (e&f)^((~e)&g);
+          const temp1 = (h+S1+ch+K[t]+W[t])|0;
+          const S0 = rotr(2,a)^rotr(13,a)^rotr(22,a);
+          const maj = (a&b)^(a&c)^(b&c);
+          const temp2 = (S0+maj)|0;
+          h=g; g=f; f=e; e=(d+temp1)|0; d=c; c=b; b=a; a=(temp1+temp2)|0;
+        }
+        H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+        H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+      }
+      return H.map(x => (x >>> 0).toString(16).padStart(8, "0")).join("");
+    }
+    function verifyAppLockPin(val) {
+      return sha256Hex(APP_LOCK_SALT + ":" + String(val || "").trim()) === APP_LOCK_HASH;
+    }
 
     let _postUnlockDone = false;
     function runPostUnlockInit() {
@@ -8527,7 +8771,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       inp.value += String(d);
       const err = document.getElementById("appLockErr");
       if (err) err.textContent = "";
-      if (inp.value === APP_LOCK_PIN) submitAppLockPin();
+      if (verifyAppLockPin(inp.value)) submitAppLockPin();
     }
 
     function clearAppLockPin() {
@@ -8541,7 +8785,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       inp.value = inp.value.replace(/[^0-9]/g, "");
       const err = document.getElementById("appLockErr");
       if (err) err.textContent = "";
-      if (inp.value === APP_LOCK_PIN) submitAppLockPin();
+      if (verifyAppLockPin(inp.value)) submitAppLockPin();
     }
 
     function toggleAppLockVisibility() {
@@ -8555,7 +8799,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const err = document.getElementById("appLockErr");
       const card = document.getElementById("appLockCard");
       const val = inp ? inp.value.trim() : "";
-      if (val === APP_LOCK_PIN) {
+      if (verifyAppLockPin(val)) {
         try { sessionStorage.setItem(APP_LOCK_SESSION_KEY, "1"); } catch (_) {}
         unlockAppUI();
         return true;
@@ -8927,7 +9171,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           const matchedCode = excludedReason ? "" : matchDriverByGpsName(rawDriver);
           let checked = !excludedReason && Boolean(matchedCode) && (nNote === "مخالفه" || nNote === "");
           const nVio = normGpsName(vioType);
-          const counterKey = nVio.includes("سرعه") ? "speeding" : (nVio.includes("تلكع") ? "deliveryTime" : "route");
+          const counterKey = nVio.includes("سرعه") ? "speeding" : (nVio.includes("تلكع") ? "lateDep" : "route");
           const vioLabel = vioType || "مخالفة";
           const detailStr = [shape, placeVal, noteVal].filter(Boolean).join(" • ");
           const gpsKey = `vio|${iso}|${counterKey}|${normGpsName(placeVal)}|${r}`;
@@ -8979,7 +9223,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             const detailStr = [branch, dur, reason || "سبب فاضي"].filter(Boolean).join(" • ");
             const gpsKey = `del|${iso}|${normGpsName(branch)}|${r}|${idxPart}`;
             const rowSlot = `del|${iso}|${r}|${idxPart}`;
-            const rowHash = `lateDep|تأخير فرع (OTD)|${detailStr}`;
+            const rowHash = `deliveryTime|تأخير سائق (تسليم الطلب)|${detailStr}`;
             const existingRec = matchedCode ? getDayLog(matchedCode, iso, false) : null;
             const prevEntry = (existingRec && existingRec._gpsEntries && existingRec._gpsEntries[rowSlot]) ? existingRec._gpsEntries[rowSlot] : null;
             const isLegacySynced = !prevEntry && existingRec && Array.isArray(existingRec._gpsKeys) && existingRec._gpsKeys.includes(gpsKey);
@@ -8992,7 +9236,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
               iso,
               rawDriver: part,
               matchedCode,
-              vioType: "تأخير فرع (OTD)",
+              vioType: "تأخير سائق (تسليم الطلب)",
               detail: detailStr,
               statusLabel: excludedReason
                 ? `مستبعد (${excludedReason})`
@@ -9004,7 +9248,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
               statusType: excludedReason ? "excluded" : (isSameSynced ? "synced" : (isDriverFault && matchedCode ? "ok" : "warn")),
               syncState: isSameSynced ? "same" : (isRowUpdated ? "updated" : "new"),
               checked,
-              counterKey: "lateDep",
+              counterKey: "deliveryTime",
               gpsKey,
               rowSlot,
               rowHash
