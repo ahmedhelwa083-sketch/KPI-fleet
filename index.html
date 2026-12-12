@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
   <style>
     /* =====================================================================
-       التصميم العربي المتجاوب (RTL) - حلواني العبد
+       التصميم العربي المتجاوب (RTL) - شركة العبد للأغذية
        ===================================================================== */
     :root {
       --bg: #fdf6f5;
@@ -49,7 +49,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* الشريط العلوي المباشر (لون لوجو حلواني العبد الوردي المميز) */
+    /* الشريط العلوي المباشر (لون لوجو شركة العبد للأغذية الوردي المميز) */
     .topbar {
       background: linear-gradient(135deg, #d4827a 0%, #e09890 55%, #ebb1aa 100%);
       color: #4a251e;
@@ -240,7 +240,7 @@
       gap: 14px;
     }
 
-    /* إطار بطاقة السائق الموحد بلون شعار حلواني العبد */
+    /* إطار بطاقة السائق الموحد بلون شعار شركة العبد للأغذية */
     .d-card {
       position: relative;
       background: #ffffff;
@@ -916,6 +916,11 @@
     .mode-man { background: #fef3c7; color: #92400e; }
 
     /* النوافذ المنبثقة */
+    body:has(.modal-bg:not(.hidden)) {
+      overflow: hidden !important;
+      touch-action: none;
+    }
+
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -925,6 +930,17 @@
       align-items: center;
       justify-content: center;
       padding: 12px;
+      overscroll-behavior: contain;
+    }
+
+    .modal-bg .modal-box {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    @media (max-width: 640px) {
+      .modal-bg { padding: 6px; }
+      .modal-bg .modal-box { max-height: 94vh !important; border-radius: 12px; padding: 12px; }
     }
 
     .modal-box {
@@ -1255,20 +1271,67 @@
     .search-jump-item:hover { background: #fdf6f5; }
     .search-jump-item:last-child { border-bottom: none; }
     .readiness-bar {
-      background: linear-gradient(135deg, #ffffff 0%, #fdf8f6 100%);
-      border: 1px solid #e6d5d0;
-      border-radius: 10px;
-      padding: 5px 10px;
-      margin-bottom: 8px;
-      box-shadow: 0 2px 6px rgba(88, 56, 48, 0.04);
+      background: linear-gradient(135deg, #ffffff 0%, #fcf6f5 100%);
+      border: 1px solid #e2c5bf;
+      border-right: 4px solid #832232;
+      border-radius: 14px;
+      padding: 9px 13px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 14px rgba(88, 56, 48, 0.07);
     }
     .readiness-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 4px;
+      margin-bottom: 8px;
+    }
+    .readiness-title-ico {
+      width: 28px;
+      height: 28px;
+      padding: 5px;
+      border-radius: 9px;
+      background: #f9ebe8;
+      color: #832232;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    #filterChips.chip-bar {
+      background: linear-gradient(180deg, #faf3f1 0%, #f5e9e5 100%);
+      border: 1px solid #e5ccc6;
+      border-radius: 13px;
+      padding: 7px 10px;
+      margin-top: 0;
+      margin-bottom: 10px;
+      gap: 7px;
+      justify-content: center;
+      box-shadow: inset 0 1px 2px rgba(88, 56, 48, 0.04);
+    }
+    #filterChips .chip {
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      border: 1px solid #e2ccc7;
+      background: #ffffff;
+      color: #4a251e;
+      box-shadow: 0 2px 5px rgba(88, 56, 48, 0.06);
+    }
+    #filterChips .chip[data-f="lic_alert"] { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+    #filterChips .chip[data-f="hc_alert"] { border-color: #fda4af; background: #fff1f2; color: #9f1239; }
+    #filterChips .chip[data-f="issues"] { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
+    #filterChips .chip[data-f="ot_alarm"] { border-color: #fed7aa; background: #fff7ed; color: #9a3412; }
+    #filterChips .chip.active {
+      background: linear-gradient(135deg, #583830 0%, #832232 100%) !important;
+      color: #ffffff !important;
+      border-color: #583830 !important;
+      box-shadow: 0 3px 10px rgba(131, 34, 50, 0.25);
+    }
+    @media (max-width: 640px) {
+      #filterChips.chip-bar { justify-content: flex-start; }
     }
     .readiness-bar.is-collapsed .readiness-head { margin-bottom: 0; }
     .readiness-bar.is-collapsed .readiness-pills { display: none; }
@@ -1468,48 +1531,51 @@
       padding: 9px 10px !important;
     }
     .main-nav-tabs {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       width: 100%;
-      justify-content: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      background: #f6ece9;
-      border: 1px solid #e7d0cb;
-      border-radius: 13px;
-      padding: 5px;
-      margin-bottom: 8px;
-      box-shadow: inset 0 1px 3px rgba(88, 56, 48, 0.06);
+      max-width: 760px;
+      gap: 9px 14px;
+      background: linear-gradient(180deg, #faf3f1 0%, #f4e6e2 100%);
+      border: 1px solid #e5ccc6;
+      border-radius: 15px;
+      padding: 10px 12px;
+      margin: 0 auto 10px;
+      box-shadow: inset 0 1px 3px rgba(88, 56, 48, 0.05), 0 2px 8px rgba(88, 56, 48, 0.06);
     }
     .main-nav-btn {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #583830;
-      padding: 6px 12px;
-      border-radius: 9px;
-      font-size: 0.75rem;
+      justify-content: flex-start;
+      gap: 9px;
+      border: 1px solid #e8d5d0;
+      background: #ffffff;
+      color: #4a251e;
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 0.77rem;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 2px 6px rgba(88, 56, 48, 0.06);
       transition: all 0.16s ease;
     }
     .main-nav-btn:hover {
-      background: #ffffff;
-      border-color: #e0b8b1;
-      box-shadow: 0 2px 6px rgba(88, 56, 48, 0.08);
+      background: #fffaf9;
+      border-color: #d4827a;
+      box-shadow: 0 4px 10px rgba(88, 56, 48, 0.12);
       transform: translateY(-1px);
     }
     .main-nav-btn.active {
       background: linear-gradient(135deg, #583830 0%, #832232 100%);
       color: #ffffff;
       border-color: #583830;
-      box-shadow: 0 3px 10px rgba(131, 34, 50, 0.24);
+      box-shadow: 0 4px 12px rgba(131, 34, 50, 0.28);
     }
     .main-nav-btn.intro-pill {
-      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      background: linear-gradient(135deg, #fffdf5 0%, #fef3c7 100%);
       color: #78350f;
       border-color: #f59e0b;
     }
@@ -1518,9 +1584,39 @@
       color: #583830;
     }
     .main-nav-btn .ms-ico {
-      width: 15px;
-      height: 15px;
+      width: 26px;
+      height: 26px;
+      padding: 5px;
+      border-radius: 8px;
+      background: #f9ebe8;
+      color: #832232;
       stroke-width: 2.1;
+      flex-shrink: 0;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .main-nav-btn.active .ms-ico {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+    .main-nav-btn.intro-pill .ms-ico {
+      background: #fde68a;
+      color: #92400e;
+    }
+    @media (max-width: 480px) {
+      .main-nav-tabs {
+        gap: 7px 8px;
+        padding: 8px;
+      }
+      .main-nav-btn {
+        padding: 7px 9px;
+        font-size: 0.72rem;
+        gap: 7px;
+      }
+      .main-nav-btn .ms-ico {
+        width: 23px;
+        height: 23px;
+        padding: 4px;
+      }
     }
     .chip {
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
@@ -1596,6 +1692,57 @@
       border-radius: 999px;
       white-space: nowrap;
     }
+
+    /* عرض حقول التاريخ بصيغة يوم/شهر/سنة (DD/MM/YYYY) بالإنجليزية في كل البرنامج */
+    .dmy-date-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      min-width: 122px;
+      max-width: 100%;
+      flex-shrink: 0;
+    }
+    .dmy-date-wrap > input[type="date"] {
+      color: transparent !important;
+      -webkit-text-fill-color: transparent !important;
+      text-shadow: none !important;
+      caret-color: transparent !important;
+      min-width: 122px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+      cursor: pointer;
+    }
+    .dmy-date-wrap > input[type="date"]::-webkit-datetime-edit,
+    .dmy-date-wrap > input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+    .dmy-date-wrap > input[type="date"]::-webkit-datetime-edit-text,
+    .dmy-date-wrap > input[type="date"]::-webkit-datetime-edit-month-field,
+    .dmy-date-wrap > input[type="date"]::-webkit-datetime-edit-day-field,
+    .dmy-date-wrap > input[type="date"]::-webkit-datetime-edit-year-field {
+      color: transparent !important;
+    }
+    .dmy-date-display {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 10px;
+      inset-inline-end: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      direction: ltr;
+      unicode-bidi: embed;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text);
+      pointer-events: none;
+      z-index: 2;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .dmy-date-display.is-empty {
+      color: var(--muted);
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -1603,9 +1750,9 @@
   <!-- شاشة القفل برمز المرور -->
   <div id="appLockOverlay" class="lock-overlay no-print" role="dialog" aria-modal="true" aria-label="قفل المنظومة">
     <div class="lock-card" id="appLockCard">
-      <img id="lockElAbdLogo" class="lock-logo" alt="حلواني العبد" style="display:none;">
+      <img id="lockElAbdLogo" class="lock-logo" alt="شركة العبد للأغذية" style="display:none;">
       <div class="lock-title">El-Abd FleetPro — منظومة إدارة الأسطول وتقييم الأداء</div>
-      <div class="lock-sub">حلواني العبد • أدخل رمز المرور للدخول</div>
+      <div class="lock-sub">شركة العبد للأغذية • أدخل رمز المرور للدخول</div>
       <div class="lock-input-wrap">
         <input type="password" id="appLockInput" class="lock-input" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="off" placeholder="••••••" onkeydown="if(event.key==='Enter'){event.preventDefault();submitAppLockPin();}" oninput="onAppLockInputChange(this)">
         <button type="button" class="lock-eye-btn" onclick="toggleAppLockVisibility()" title="إظهار / إخفاء">👁️</button>
@@ -1644,7 +1791,7 @@
         <span id="hdrDriversCount" class="hidden">—</span>
       </div>
       <div class="topbar-logo-wrap">
-        <img id="topbarElAbdLogo" src="" alt="شعار حلواني العبد">
+        <img id="topbarElAbdLogo" src="" alt="شعار شركة العبد للأغذية">
       </div>
     </div>
   </header>
@@ -1691,15 +1838,18 @@
         </button>
       </div>
 
-      <div id="mainTabPanel_save" class="row-flex" style="width:100%; justify-content:center; gap:5px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-amber" style="padding:5px 10px; font-size:0.72rem;" onclick="saveAllNow()">
-          <svg class="ms-ico" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-          حفظ
+      <div id="mainTabPanel_save" class="row-flex" style="width:100%; justify-content:center; gap:10px; flex-wrap:wrap; padding:4px 0;">
+        <button type="button" class="btn btn-primary" style="padding:9px 22px; font-size:0.84rem; font-weight:900; border-radius:12px; min-width:142px; background:linear-gradient(135deg, #b45309 0%, #d97706 100%); box-shadow:0 4px 12px rgba(180,83,9,0.28); border:1px solid rgba(255,255,255,0.22);" onclick="saveAllNow()">
+          <svg class="ms-ico" viewBox="0 0 24 24" style="width:17px; height:17px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          حفظ البيانات
         </button>
-        <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:0.72rem;" onclick="exportHtmlBackup()">
-          <svg class="ms-ico" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-          حفظ HTML للتليفون
+        <button type="button" class="btn btn-dark" style="padding:9px 20px; font-size:0.84rem; font-weight:900; border-radius:12px; min-width:142px; background:linear-gradient(135deg, #583830 0%, #7c4d43 100%); box-shadow:0 4px 12px rgba(88,56,48,0.24); border:1px solid rgba(255,255,255,0.18);" onclick="openExecutiveDashboard()">
+          <svg class="ms-ico" viewBox="0 0 24 24" style="width:17px; height:17px;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          لوحة المدير
         </button>
+      </div>
+
+      <div id="mainTabPanel_export" class="row-flex hidden" style="width:100%; justify-content:center; gap:5px; flex-wrap:wrap;">
         <button type="button" class="btn btn-excel" style="padding:5px 10px; font-size:0.72rem;" onclick="document.getElementById('scheduleUploadInput').click()">
           <svg class="ms-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           جدول المواعيد
@@ -1707,16 +1857,9 @@
         <input type="file" id="scheduleUploadInput" accept=".xlsx,.csv" class="hidden" onchange="importScheduleFile(event)">
         <button type="button" class="btn btn-soft" style="padding:5px 10px; font-size:0.72rem;" onclick="document.getElementById('overtimeUploadInput').click()">
           <svg class="ms-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          شيت الإضافي (16←15)
+          شيت الإضافي
         </button>
         <input type="file" id="overtimeUploadInput" accept=".xlsx,.csv,.xls" class="hidden" onchange="importOvertimeSheetFile(event)">
-        <button type="button" class="btn btn-dark" style="padding:5px 10px; font-size:0.72rem;" onclick="openExecutiveDashboard()">
-          <svg class="ms-ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          لوحة المدير
-        </button>
-      </div>
-
-      <div id="mainTabPanel_export" class="row-flex hidden" style="width:100%; justify-content:center; gap:5px; flex-wrap:wrap;">
         <button type="button" class="btn btn-excel" style="padding:5px 10px; font-size:0.72rem;" onclick="openExcelExportCenter()">
           <svg class="ms-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
           مركز الإكسيل
@@ -1771,6 +1914,10 @@
       </div>
 
       <div id="mainTabPanel_adv" class="row-flex hidden" style="width:100%; justify-content:center; gap:5px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" style="padding:5px 9px; font-size:0.72rem;" onclick="exportHtmlBackup()">
+          <svg class="ms-ico" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          حفظ HTML للتليفون
+        </button>
         <button type="button" class="btn btn-soft" style="padding:5px 9px; font-size:0.72rem;" onclick="document.getElementById('importHtmlInput').click()">
           <svg class="ms-ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           استرجاع HTML
@@ -1811,9 +1958,9 @@
     <!-- لوحة الجاهزية اليومية + نسخ ملخص اليوم للواتساب -->
     <div class="readiness-bar no-print is-collapsed" id="dailyReadinessBar">
       <div class="readiness-head">
-        <div style="font-size:0.8rem; font-weight:900; color:#583830; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <svg class="ms-ico" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-          <span>لوحة الجاهزية اليومية (<span id="readinessDateLbl">--</span>)</span>
+        <div style="font-size:0.83rem; font-weight:900; color:#4a251e; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="readiness-title-ico"><svg class="ms-ico" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+          <span>لوحة الجاهزية اليومية (<span id="readinessDateLbl" style="color:#832232;">--</span>)</span>
           <input type="date" id="readinessDateInput" class="input" style="width:auto; padding:2px 7px; font-size:0.72rem;" onchange="onReadinessDateChange(this.value)">
         </div>
         <div class="row-flex" style="gap:5px;">
@@ -1846,7 +1993,7 @@
 
       <!-- جدول مخصص للطباعة وتصدير PDF لقائمة السائقين -->
       <div class="print-roster-table-wrap card" style="margin-top:14px;">
-        <h2 style="margin:0 0 8px; font-size:1rem;">تقرير السائقين والأسطول - حلواني العبد</h2>
+        <h2 style="margin:0 0 8px; font-size:1rem;">تقرير السائقين والأسطول - شركة العبد للأغذية</h2>
         <div id="printRosterContainer"></div>
       </div>
     </div>
@@ -2342,7 +2489,7 @@
         </button>
         <button type="button" class="admin-hub-card" onclick="closeAdminToolsHub(); openPenaltyNoticeModal()">
           <div class="admin-hub-card-title">⚖️ إشعار جزاء رسمي (PDF)</div>
-          <div class="admin-hub-card-desc">إنشاء وطباعة إشعار جزاء حلواني العبد (El Abd FOODS) وحفظه تلقائياً في السجل السلوكي.</div>
+          <div class="admin-hub-card-desc">إنشاء وطباعة إشعار جزاء شركة العبد للأغذية (El Abd FOODS) وحفظه تلقائياً في السجل السلوكي.</div>
         </button>
         <button type="button" class="admin-hub-card" onclick="closeAdminToolsHub(); openUniformCenterModal()">
           <div class="admin-hub-card-title">👕 كشف اليونيفورم (الشؤون الإدارية)</div>
@@ -2354,7 +2501,7 @@
         </button>
         <button type="button" class="admin-hub-card" onclick="closeAdminToolsHub(); openDriverCertModal()">
           <div class="admin-hub-card-title">🏆 شهادة السائق المثالي (PDF)</div>
-          <div class="admin-hub-card-desc">تقييم الشهر المكتمل (1 ← 30) وإصدار شهادة تقدير رسمية باسم حلواني العبد.</div>
+          <div class="admin-hub-card-desc">تقييم الشهر المكتمل (1 ← 30) وإصدار شهادة تقدير رسمية باسم شركة العبد للأغذية.</div>
         </button>
         <button type="button" class="admin-hub-card" onclick="closeAdminToolsHub(); openBulkAnnualQuotaModal()">
           <div class="admin-hub-card-title">🌴 إدارة أرصدة السنوي الجماعية (Excel)</div>
@@ -2759,7 +2906,7 @@
     <div class="modal-box" style="max-width:430px;">
       <h3 style="margin:0 0 8px; font-size:0.98rem; color:var(--red);">↺ استعادة البيانات الافتراضية</h3>
       <p style="font-size:0.81rem; color:var(--text); line-height:1.6; margin:0 0 12px;">
-        هل تريد مسح السجلات اليومية والتعديلات التجريبية واستعادة قائمة السائقين الافتراضية لحلواني العبد؟
+        هل تريد مسح السجلات اليومية والتعديلات التجريبية واستعادة قائمة السائقين الافتراضية لشركة العبد للأغذية؟
       </p>
       <div class="row-flex" style="justify-content:flex-end;">
         <button type="button" class="btn btn-soft" onclick="closeResetConfirm()">إلغاء</button>
@@ -2838,45 +2985,45 @@
       <div id="presentationContent" style="display:grid; gap:13px; color:var(--text);">
         <!-- الغلاف التنفيذي -->
         <div class="pres-hero">
-          <div style="font-size:0.74rem; font-weight:800; color:#fde68a; letter-spacing:0.3px;">حلواني العبد • إدارة التوزيع — قسم الحركة</div>
+          <div style="font-size:0.74rem; font-weight:800; color:#fde68a; letter-spacing:0.3px;">شركة العبد للأغذية • إدارة التوزيع — قسم الحركة</div>
           <h2 style="margin:4px 0 6px; font-size:1.18rem; font-weight:900; color:#ffffff;">منظومة El-Abd FleetPro لإدارة عمليات الأسطول وتقييم أداء السائقين</h2>
           <p style="margin:0; font-size:0.83rem; color:#fdf2f8; line-height:1.65;">
-            منصة تشغيلية وإدارية موحدة تعمل على الموبايل والكمبيوتر بدون إنترنت مع مزامنة سحابية فورية، تفصل بوضوح تام بين <strong>مؤشرات الـ KPI المعتمدة</strong>، و<strong>الإجراءات التنظيمية اليومية</strong>، و<strong>السجلات الإدارية والتوثيقية</strong>، وترتبط مباشرة بنموذج التقييم الرسمي <strong>HR-IS-FM-01-12A</strong>.
+            منصة تشغيلية وإدارية متكاملة تعمل على الموبايل والكمبيوتر بكفاءة عالية، تربط التشغيل اليومي وتقارير الـ GPS وشيتات شؤون العاملين (HR) مباشرة ببطاقة التقييم الرسمية المعتمدة <strong>HR-IS-FM-01-12A</strong>، مع أتمتة كاملة للحسابات وعزل تام للسجلات السلوكية عن مؤشرات الأداء.
           </p>
         </div>
 
-        <!-- مؤشرات سريعة -->
+        <!-- مؤشرات القوة السريعة -->
         <div class="pres-kpi-grid">
           <div class="pres-kpi-card">
             <div class="pres-kpi-val">70% + 10% + 20%</div>
-            <div class="pres-kpi-lbl">توزيع أوزان التقييم (فني / إداري / جدارات)</div>
+            <div class="pres-kpi-lbl">تقييم متوازن (فني / إداري HR / جدارات)</div>
           </div>
           <div class="pres-kpi-card">
-            <div class="pres-kpi-val">دورة 16 ← 15</div>
-            <div class="pres-kpi-lbl">حساب الإضافي وكشف مؤثرات HR بسقف 60س</div>
+            <div class="pres-kpi-val">أتمتة Excel</div>
+            <div class="pres-kpi-lbl">سحب موحد للمواعيد والإضافي والـ KPI والـ GPS</div>
           </div>
           <div class="pres-kpi-card">
-            <div class="pres-kpi-val">GPS + OTD + زي</div>
-            <div class="pres-kpi-lbl">سحب ذكي لشيتات الإكسيل ومنع التكرار</div>
+            <div class="pres-kpi-val">رقابة 30 يوم</div>
+            <div class="pres-kpi-lbl">فصل تنبيهات الرخص والشهادات الصحية</div>
           </div>
           <div class="pres-kpi-card">
-            <div class="pres-kpi-val">عزل كامل</div>
-            <div class="pres-kpi-lbl">السلوكيات والجزاءات لا تؤثر على الـ KPI</div>
+            <div class="pres-kpi-val">حفظ مزدوج وآمن</div>
+            <div class="pres-kpi-lbl">تحقق محلي فوري + مزامنة سحابية + قفل مشفر</div>
           </div>
         </div>
 
         <!-- المحور الأول: منظومة الـ KPI والتقييم -->
         <div class="pres-pillar" style="border-color:#e09890;">
           <div class="pres-pillar-head" style="background:#fdf6f5; color:#583830; border-bottom:1px solid #e7ccc7;">
-            <span>1️⃣ المحور الأول: منظومة الـ KPI وتقييم الأداء</span>
-            <span class="pres-tag" style="background:#832232; color:#fff;">محاسبة دقيقة للأداء</span>
+            <span>1️⃣ المحور الأول: قوة منظومة الـ KPI والتقييم الشامل</span>
+            <span class="pres-tag" style="background:#832232; color:#fff;">مطابقة 100% للبطاقة الرسمية</span>
           </div>
           <div class="pres-pillar-body">
             <ul>
-              <li><strong>المؤشرات الفنية (70% — 8 بنود تلقائية وتراكمية):</strong> تشمل الالتزام بالحضور والانصراف، تجاوزات السرعة، خط السير والتلكع، تأخيرات الفروع (OTD)، وقت تسليم الطلب، اليونيفورم، سلامة السيارة والتبريد، وشكاوى العملاء. أي تسجيل يومي يسمّع تراكمياً في الشهر لحظياً.</li>
-              <li><strong>قاعدة الغياب الصارمة:</strong> تسجيل غياب بدون إذن يصفّر نتيجة التقييم الفني (<strong>0% من 70%</strong>) في شهر الغياب فقط مع تنبيه واضح (بينما الإجازات المرضية والسنوية ونصف اليوم لا تُحتسب غياباً).</li>
-              <li><strong>التقييم الإداري (10% — يدوي):</strong> يُسجل ويُراجع يدوياً بالكامل (الالتزام باللوائح واستيفاء مستندات السيارة والرحلة).</li>
-              <li><strong>الجدارات السلوكية (20% — تقييم نصف سنوي يدوي):</strong> 5 جدارات أساسية مقسمة إلى 10 بنود (من 1 إلى 3)، تُسجل يدوياً بالكامل كل 6 شهور، مع عرض حالة <strong>«غير مكتمل»</strong> في البطاقة النصف سنوية لأي سائق بلا أشهر مسجلة.</li>
+              <li><strong>المؤشرات الفنية (70% — 8 بنود تراكمية):</strong> الحضور والانصراف، حدود السرعة، خط السير والتلكع، مواعيد خروج الفروع (OTD)، وقت تسليم الطلب، اليونيفورم، سلامة السيارة والتبريد، وشكاوى العملاء. تدعم الاستيراد الموحد لعدة شهور دفعة واحدة من الإكسيل مع احتساب الشهور المسجلة فعلياً فقط.</li>
+              <li><strong>عدالة التقييم وقاعدة الغياب:</strong> تسجيل غياب بدون إذن يصفّر التقييم الفني بجميع بنوده الثمانية (<strong>0% من 70%</strong>) في شهر الغياب فقط، كما يتم استبعاد السائقين المعينين حديثاً من الشهور السابقة لتاريخ تعيينهم تلقائياً.</li>
+              <li><strong>التقييم الإداري (10% — ربط مباشر بشيت HR):</strong> سحب مباشر من شيت شؤون العاملين للنصف الأول أو الثاني (الحضور والانصراف + الجزاءات بتدرجها الرسمي المعتمد من 0 إلى +5 جزاءات) أو التعديل اليدوي عند الحاجة.</li>
+              <li><strong>الجدارات السلوكية (20% — تقييم نصف سنوي):</strong> 5 جدارات مقسمة إلى 10 بنود مع إمكانية الاستيراد السريع للدرجة الإجمالية من 20% وتوزيعها تلقائياً على البنود والـ 6 شهور، ليصدر التقييم الشامل (100%) في بطاقة Excel رسمية جاهزة.</li>
             </ul>
           </div>
         </div>
@@ -2884,37 +3031,37 @@
         <!-- المحور الثاني: الإجراءات التنظيمية والتشغيلية -->
         <div class="pres-pillar" style="border-color:#bae6fd;">
           <div class="pres-pillar-head" style="background:#f0f9ff; color:#0c4a6e; border-bottom:1px solid #bae6fd;">
-            <span>2️⃣ المحور الثاني: الإجراءات التنظيمية والتشغيلية</span>
-            <span class="pres-tag" style="background:#0284c7; color:#fff;">ضبط الحركة اليومية</span>
+            <span>2️⃣ المحور الثاني: الأتمتة والتشغيل اليومي للأسطول</span>
+            <span class="pres-tag" style="background:#0284c7; color:#fff;">توفير الوقت ومنع الأخطاء</span>
           </div>
           <div class="pres-pillar-body">
             <ul>
-              <li><strong>ساعات العمل والانصراف التلقائي والإضافي (16 ← 15):</strong> حساب تلقائي لوقت الانصراف = الحضور + 8 ساعات الوردية + ساعات الإضافي في بطاقة السائق ودفتر التفريغ السريع، مع تنبيهات ذكية قبل تجاوز سقف الـ 60 ساعة.</li>
-              <li><strong>سحب ذكي لشيتات التشغيل (Excel):</strong> استيراد الجدول الأسبوعي، وشيتات مخالفات الـ GPS وتأخير الفروع (OTD) مع اختيار الشيت المطلوب، واستبعاد أعطال التحميل والملاكي والمصرح بها تلقائياً، واكتشاف الصفوف المكررة أو المعدّلة لتحديثها دون مضاعفة الحساب.</li>
-              <li><strong>منظومة الإجازات والأعياد الرسمية:</strong> رصيد سنوي يدوي مفتوح (يدعم الكسور مثل 0.5) مع شاشة إدارة جماعية، وخصم السنوي الكامل من رصيد البدل الرسمي أولاً بنظام الأقدمية، وخصم نصف اليوم السنوي من الرصيد السنوي مباشرة، مع أعياد مصر الرسمية التلقائية لكل السنوات.</li>
-              <li><strong>متابعة الصلاحيات والجاهزية الميدانية:</strong> لوحة جاهزية يومية قابلة للطي، تنبيهات انتهاء رخص القيادة والشهادات الصحية، وفلاتر سريعة للوصول الفوري لأي حالة.</li>
+              <li><strong>استيراد ذكي للجدول الأسبوعي والإضافي:</strong> سحب تابة أسبوع واحد من ملفات المواعيد الكبيرة، وحساب تلقائي لوقت الانصراف وساعات الإضافي (دورة 16 ← 15 بسقف 60 ساعة) عبر البطاقة أو دفتر التفريغ السريع.</li>
+              <li><strong>ربط تقارير الـ GPS بدقة عالية:</strong> استيراد شهري منفصل لمخالفات السرعة/خط السير وتأخيرات الخروج (OTD)، مع مطابقة ذكية للأسماء الثنائية والثلاثية، واستبعاد الأسماء غير المسجلة في القوة النشطة أو حالات التحميل والمصرح بها تلقائياً.</li>
+              <li><strong>تنبيهات استباقية وصيغة تاريخ موحدة:</strong> فصل كامل لتنبيهات انتهاء رخص القيادة عن الشهادات الصحية بحد إنذار 30 يوماً، وتوحيد كافة تواريخ المنظومة بصيغة <strong>يوم/شهر/سنة (DD/MM/YYYY)</strong>.</li>
+              <li><strong>منظومة الإجازات والأعياد الرسمية:</strong> دعم كسور الإجازات (0.5 يوم)، وأولوية خصم البدل الرسمي بالأقدمية، وتقويم الأعياد الرسمية التلقائي.</li>
             </ul>
           </div>
         </div>
 
-        <!-- المحور الثالث: الإجراءات الإدارية والتوثيقية -->
+        <!-- المحور الثالث: المتابعة التنفيذية والإدارية والأمان -->
         <div class="pres-pillar" style="border-color:#fde68a;">
           <div class="pres-pillar-head" style="background:#fffbeb; color:#78350f; border-bottom:1px solid #fde68a;">
-            <span>3️⃣ المحور الثالث: الإجراءات الإدارية والتوثيقية</span>
-            <span class="pres-tag" style="background:#d97706; color:#fff;">معزولة تماماً عن الـ KPI</span>
+            <span>3️⃣ المحور الثالث: المتابعة التنفيذية والتوثيق والأمان</span>
+            <span class="pres-tag" style="background:#d97706; color:#fff;">تحكم كامل وحماية بيانات</span>
           </div>
           <div class="pres-pillar-body">
             <ul>
-              <li><strong>السجل السلوكي المرجعي (بدون تأثير على التقييم):</strong> توثيق حالات <strong>رفض الإضافي</strong>، و<strong>رفض / تعطيل تعليمات التشغيل (بدون جزاء)</strong>، والملاحظات السلوكية كمرجع شهري وسنوي يساعد المشرف عند تقييم الجدارات يدوياً دون أي خصم تلقائي.</li>
-              <li><strong>إصدار إشعارات الجزاء الرسمية (PDF):</strong> نموذج إشعار جزاء مطابق تماماً لنموذج شركة العبد الرسمي في صفحة A4 واحدة جاهزة للطباعة والتوقيعات الثلاثة، مع قائمة أسباب جاهزة أو كتابة سبب يدوي مخصص.</li>
-              <li><strong>إدارة اليونيفورم (صيفي وشتوي):</strong> فصل كامل بين مقاسات اليونيفورم الصيفي والشتوي مع شاشات استيراد وتصدير وإحصاء المقاسات للشؤون الإدارية.</li>
-              <li><strong>تقارير HR والبيانات والأمان:</strong> تصدير كشف المؤثرات الشهري للـ HR (غياب / مرضي / على الحساب / إيقاف / جزاءات / إضافي)، كشف البيانات الناقصة، الحفظ المحلي والمزامنة السحابية الآمنة.</li>
+              <li><strong>لوحة متابعة تنفيذية ومؤشرات أداء:</strong> عرض نسب الالتزام الشهرية والمنحنى الزمني، وأعلى 5 سائقين التزاماً، وتنبيهات الرخص والشهادات الصحية في شاشة واحدة.</li>
+              <li><strong>السجل السلوكي وإشعارات الجزاء:</strong> توثيق مستقل لحالات رفض الإضافي أو التعليمات (مع إمكانية الحذف/الإلغاء)، وإصدار إشعار جزاء رسمي A4 باسم <strong>شركة العبد للأغذية</strong> معزول تماماً عن الـ KPI.</li>
+              <li><strong>اليونيفورم وكشف المؤثرات:</strong> تسميع مقاسات الصيفي في الشتوي تلقائياً (ما عدا الجاكيت)، وتصدير كشف المؤثرات الشهري للـ HR، وكشف البيانات الناقصة، وملخص جاهزية اليوم بضغطة زر.</li>
+              <li><strong>أمان البيانات والمزامنة السحابية:</strong> قفل مشفر للمنظومة (SHA-256)، وحفظ فعلي مزدوج على الجهاز مع التحقق الفوري، ومزامنة سحابية سريعة وآمنة عبر Firebase مع نسخ احتياطي كامل (JSON / HTML).</li>
             </ul>
           </div>
         </div>
 
         <div style="text-align:center; padding:10px 12px; border-radius:10px; background:#fdf6f5; border:1px dashed #e09890; color:#583830; font-weight:900; font-size:0.9rem;">
-          إعداد وتطوير: أحمد فرحات — إدارة التوزيع / قسم الحركة (حلواني العبد)
+          إعداد وتطوير: أحمد فرحات — إدارة التوزيع / قسم الحركة (شركة العبد للأغذية)
         </div>
       </div>
       <div class="row-flex no-print" style="justify-content:flex-end; gap:8px; margin-top:14px;">
@@ -3097,14 +3244,20 @@ function doPost(e) {
       </div>
 
       <div id="kpiImpTechOpts" class="card" style="padding:10px; margin-bottom:10px;">
-        <div class="row-flex" style="justify-content:space-between; margin-bottom:8px; gap:8px;">
+        <div class="row-flex" style="justify-content:space-between; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
           <strong style="font-size:0.8rem;">اختر البنود المطلوب سحبها:</strong>
           <div class="row-flex" style="gap:6px;">
-            <span style="font-size:0.76rem; font-weight:700;">الشهر المستهدف:</span>
-            <select id="kpiImpMonthSelect" class="input" style="padding:4px 8px; font-size:0.78rem;"></select>
+            <span style="font-size:0.76rem; font-weight:700;">السنة:</span>
+            <input type="number" id="kpiImpTechYear" class="input" style="width:78px; padding:4px 7px; font-size:0.78rem;" min="2024" max="2035" value="2026">
+            <button type="button" class="btn btn-soft" style="padding:3px 7px; font-size:0.7rem;" onclick="toggleAllKpiMonths(true)">تحديد الكل</button>
+            <button type="button" class="btn btn-soft" style="padding:3px 7px; font-size:0.7rem;" onclick="toggleAllKpiMonths(false)">إلغاء</button>
           </div>
         </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:6px; font-size:0.78rem;">
+        <div style="margin-bottom:8px;">
+          <div style="font-size:0.75rem; font-weight:800; color:var(--muted); margin-bottom:4px;">الشهور المطلوب سحبها (يمكن اختيار شهر واحد أو عدة شهور معاً):</div>
+          <div id="kpiImpMonthsGrid" style="display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:4px; font-size:0.74rem;"></div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:6px; font-size:0.78rem; border-top:1px dashed #e2e8f0; padding-top:8px;">
           <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="kpiChk_t2" checked> 2. متوسط عدد عمليات التسليم</label>
           <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="kpiChk_t3" checked> 3. درجة أداء السائق</label>
           <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="kpiChk_t5" checked> 5. درجة رضا العملاء</label>
@@ -3139,7 +3292,7 @@ function doPost(e) {
   <script>
     let __CLEAN_HTML_SHELL__ = "";
     /* =====================================================================
-       1. البيانات الافتراضية للسائقين (حلواني العبد - بدون خطوط سير أو ورديات ثابتة أو مشرفين)
+       1. البيانات الافتراضية للسائقين (شركة العبد للأغذية - بدون خطوط سير أو ورديات ثابتة أو مشرفين)
        ===================================================================== */
     const EXCLUDED_CODE = "3211";
     function getTodayIso() {
@@ -4397,7 +4550,7 @@ function doPost(e) {
       closeVoiceModal();
       document.getElementById("voiceTranscriptInput").value = "";
       renderCard();
-      toast(`✓ تم ترحيل وحفظ البلاغ ليوم ${activeDay}`);
+      toast(`✓ تم ترحيل وحفظ البلاغ ليوم ${formatDateDMY(activeDay)}`);
     }
 
     /* =====================================================================
@@ -4555,9 +4708,9 @@ function doPost(e) {
             <td>${escHtml(d.code)}</td>
             <td>${escHtml(d.name)}</td>
             <td>${escHtml(d.phone || "--")}</td>
-            <td>${escHtml(d.hireDate || "--")}</td>
+            <td>${escHtml(formatDateDMY(d.hireDate))}</td>
             <td>${escHtml(normalizeLicenseDegree(d.licenseDegree))}</td>
-            <td>${escHtml(d.licenseExpiry || "--")}</td>
+            <td>${escHtml(formatDateDMY(d.licenseExpiry))}</td>
             <td>${escHtml(licAlert.badgeText)}</td>
             <td>${s.monthOt.monthOtHours.toFixed(2)} س</td>
             <td>${s.totalScore}%</td>
@@ -4723,7 +4876,7 @@ function doPost(e) {
         <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40" dir="rtl">
         <head><meta charset="UTF-8" /></head>
         <body dir="rtl">
-          <h2>حلواني العبد - ملخص تقييم KPI والرخص والتعيين والإضافي للسائقين (${escHtml(ds.monthStr)})</h2>
+          <h2>شركة العبد للأغذية - ملخص تقييم KPI والرخص والتعيين والإضافي للسائقين (${escHtml(ds.monthStr)})</h2>
           <table border="1"><thead><tr>${thHtml}</tr></thead><tbody>${trHtml}</tbody></table>
           <br/><br/>
           <h2>السجل اليومي التفصيلي للحضور والإضافي والملاحظات</h2>
@@ -4946,9 +5099,9 @@ function doPost(e) {
               </div>
 
               <div class="d-meta-list">
-                <div>🗓️ تاريخ التعيين: <strong>${escHtml(d.hireDate || "--")}</strong> (${escHtml(tenure.shortLabel)})</div>
-                <div>🪪 انتهاء الرخصة: <strong>${escHtml(d.licenseExpiry || "--")}</strong></div>
-                <div>🏥 الشهادة الصحية: <strong>${escHtml(d.healthCertExpiry || "--")}</strong> ${renderHealthCertMiniBadge(d.healthCertExpiry)}</div>
+                <div>🗓️ تاريخ التعيين: <strong>${escHtml(formatDateDMY(d.hireDate))}</strong> (${escHtml(tenure.shortLabel)})</div>
+                <div>🪪 انتهاء الرخصة: <strong>${escHtml(formatDateDMY(d.licenseExpiry))}</strong></div>
+                <div>🏥 الشهادة الصحية: <strong>${escHtml(formatDateDMY(d.healthCertExpiry))}</strong> ${renderHealthCertMiniBadge(d.healthCertExpiry)}</div>
                 ${renderRepeatBadgeHtml(d.code, s.monthStr)}
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                   <span>⏱️ إضافي الشهر: <strong>${s.monthOt.monthOtHours.toFixed(1)}/${s.otAlarm.maxH}س</strong></span>
@@ -5088,15 +5241,15 @@ function doPost(e) {
       document.getElementById("cardPhoneLink").href = drv.phone ? `tel:${drv.phone.replace(/\D/g, "")}` : "#";
       document.getElementById("cardDirectWaChatLink").href = buildWhatsappUrl(drv.phone, `مرحباً كابتن ${drv.name} (كود ${drv.code})`);
 
-      document.getElementById("cardHireDate").textContent = drv.hireDate || "غير مسجل";
+      document.getElementById("cardHireDate").textContent = formatDateDMY(drv.hireDate, "غير مسجل");
       document.getElementById("cardTenureText").textContent = tenure.label;
       renderCardExtendedHero(drv, s);
 
 
       document.getElementById("dayPicker").value = activeDay;
       document.getElementById("cardMonthLbl").textContent = monthStr;
-      document.getElementById("dailyDateTxt").textContent = activeDay;
-      document.getElementById("otDayLbl").textContent = activeDay;
+      document.getElementById("dailyDateTxt").textContent = formatDateDMY(activeDay);
+      document.getElementById("otDayLbl").textContent = formatDateDMY(activeDay);
 
       const absBtn = document.getElementById("heroAbsentBtn");
       absBtn.textContent = rec.absent ? "غائب اليوم (1)" : "حاضر اليوم";
@@ -5147,8 +5300,8 @@ function doPost(e) {
 
 
       document.getElementById("dayStatusTxt").textContent = dayHasData(rec)
-        ? `✓ يوجد سجل محفوظ ليوم ${activeDay}`
-        : `لا يوجد سجل مدخل ليوم ${activeDay} بعد`;
+        ? `✓ يوجد سجل محفوظ ليوم ${formatDateDMY(activeDay)}`
+        : `لا يوجد سجل مدخل ليوم ${formatDateDMY(activeDay)} بعد`;
 
       const shiftDispEl = document.getElementById("otCheckInDisplay");
       if (shiftDispEl) shiftDispEl.textContent = ot.checkIn || "--:--";
@@ -5181,7 +5334,7 @@ function doPost(e) {
         cumBarEl.innerHTML = `
           <div class="row-flex" style="justify-content:space-between; flex-wrap:wrap; gap:6px;">
             <div style="font-weight:800; color:var(--primary);">
-              📈 التجميع التراكمي للشهر (من ${escHtml(monthStr)}-01 حتى ${escHtml(activeDay)} • ${s.roll.loggedDaysCount} يوم مسجل):
+              📈 التجميع التراكمي للشهر (من ${escHtml(formatDateDMY(monthStr + "-01"))} حتى ${escHtml(formatDateDMY(activeDay))} • ${s.roll.loggedDaysCount} يوم مسجل):
             </div>
             <div class="row-flex" style="gap:6px; flex-wrap:wrap;">
               ${techBadge}
@@ -5221,9 +5374,9 @@ function doPost(e) {
 
       const evGrid = document.getElementById("dailyEventsGrid");
       evGrid.innerHTML = band1Html + officialBands.map(b => {
-        const pct = itemPercent(b.item, b.val);
-        const cls = badgeClass(b.item, pct, b.val);
-        const hasAny = b.counters.some(c => (Number(rec[c.key]) || 0) > 0 || (Number(s.roll.totals[c.key]) || 0) > 0);
+        const pct = s.absZeroTech ? 0 : itemPercent(b.item, b.val);
+        const cls = s.absZeroTech ? "b-red" : badgeClass(b.item, pct, b.val);
+        const hasAny = s.absZeroTech || b.counters.some(c => (Number(rec[c.key]) || 0) > 0 || (Number(s.roll.totals[c.key]) || 0) > 0);
         const countersHtml = b.counters.map(c => {
           const val = Number(rec[c.key]) || 0;
           const cumVal = Number(s.roll.totals[c.key]) || 0;
@@ -5342,7 +5495,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
     function clearDayData() {
       if (!activeCode) return;
       const lbl = document.getElementById("clearDayConfirmLabel");
-      if (lbl) lbl.textContent = activeDay;
+      if (lbl) lbl.textContent = formatDateDMY(activeDay);
       const m = document.getElementById("clearDayConfirmModal");
       if (m) m.classList.remove("hidden");
     }
@@ -5358,7 +5511,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       saveStore();
       closeClearDayConfirmModal();
       renderCard();
-      toast(`✓ تم مسح بيانات يوم ${activeDay}`);
+      toast(`✓ تم مسح بيانات يوم ${formatDateDMY(activeDay)}`);
     }
 
     let _cameraStream = null;
@@ -5627,7 +5780,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       rec.extraNote = document.getElementById("dailyExtraNote").value || "";
       saveStore();
       renderCard();
-      toast(`✓ تم حفظ سجل يوم ${activeDay}`);
+      toast(`✓ تم حفظ سجل يوم ${formatDateDMY(activeDay)}`);
     }
 
     function switchSubTab(tab) {
@@ -5767,10 +5920,11 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           </div>
         </div>
       ` : "";
+      const isAbsZero = (secKey === "tech" && roll.absDays > 0);
       box.innerHTML = absBanner + fleetRatesBanner + items.map(item => {
         const entry = bucket[item.id] || { v: item.def, n: "", m: false };
-        const pct = itemPercent(item, entry.v);
-        const cls = badgeClass(item, pct, entry.v);
+        const pct = isAbsZero ? 0 : itemPercent(item, entry.v);
+        const cls = isAbsZero ? "b-red" : badgeClass(item, pct, entry.v);
         const unitLbl = item.mode === "d50" ? "عدد المخالفات" : (item.mode === "d20" ? "جزاءات (0-5)" : "النسبة %");
 
         return `
@@ -6288,8 +6442,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             <div style="font-size:1rem; font-weight:900; color:var(--primary);">${escHtml(found.name)}</div>
             <div class="d-meta-list" style="margin-top:6px;">
               <div>📞 التليفون: <strong>${escHtml(found.phone || "--")}</strong></div>
-              <div>🗓️ تاريخ التعيين: <strong>${escHtml(found.hireDate || "--")}</strong> (${escHtml(tenure.label)})</div>
-              <div>🪪 تاريخ انتهاء الرخصة: <strong>${escHtml(found.licenseExpiry || "--")}</strong> • <span class="${escAttr(licAlert.badgeClass)}">${escHtml(licAlert.badgeText)}</span></div>
+              <div>🗓️ تاريخ التعيين: <strong>${escHtml(formatDateDMY(found.hireDate))}</strong> (${escHtml(tenure.label)})</div>
+              <div>🪪 تاريخ انتهاء الرخصة: <strong>${escHtml(formatDateDMY(found.licenseExpiry))}</strong> • <span class="${escAttr(licAlert.badgeClass)}">${escHtml(licAlert.badgeText)}</span></div>
             </div>
           </div>
         </div>
@@ -6344,7 +6498,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         <div class="kpi-row" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <div>
             <div style="font-weight:900; color:var(--primary);">كود ${escHtml(d.code)} — ${escHtml(d.name)}</div>
-            <div style="font-size:0.74rem; color:var(--muted);">تاريخ الأرشفة: ${escHtml(d.archivedAt || "--")} • تعيين: ${escHtml(d.hireDate || "--")}</div>
+            <div style="font-size:0.74rem; color:var(--muted);">تاريخ الأرشفة: ${escHtml(formatDateDMY(d.archivedAt))} • تعيين: ${escHtml(formatDateDMY(d.hireDate))}</div>
           </div>
           <div class="row-flex" style="gap:5px;">
             <button type="button" class="btn btn-excel" style="padding:5px 9px; font-size:0.72rem;" onclick="restoreArchivedDriver('${escAttr(d.code)}')">↩️ استعادة</button>
@@ -6435,10 +6589,10 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const incidents = collectDriverMonthIncidents(drv.code, s.monthStr);
 
       const lines = [
-        `*تقرير سائق - حلواني العبد*`,
+        `*تقرير سائق - شركة العبد للأغذية*`,
         `الاسم: *${drv.name}* (كود: *${drv.code}*)`,
-        `درجة الرخصة: *${lic}* | انتهاء الرخصة: *${drv.licenseExpiry || "--"}* (${licAlert.badgeText})`,
-        `تاريخ التعيين: *${drv.hireDate || "--"}* (${tenure.shortLabel})`,
+        `درجة الرخصة: *${lic}* | انتهاء الرخصة: *${formatDateDMY(drv.licenseExpiry)}* (${licAlert.badgeText})`,
+        `تاريخ التعيين: *${formatDateDMY(drv.hireDate)}* (${tenure.shortLabel})`,
         `المتوسط الشهري العام: *${s.totalScore}%* (${alertInfo(s.totalScore).label})`,
         `إضافي الشهر: *${s.monthOt.monthOtHours.toFixed(2)} / ${s.otAlarm.maxH} ساعة*`
       ];
@@ -6709,6 +6863,86 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         rows.push(rowArr);
       });
       return rows;
+    }
+
+    
+    function formatDateDMY(val, fallback = "--") {
+      const s = String(val ?? "").trim()
+        .replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c))
+        .replace(/[۰-۹]/g, c => "۰۱۲۳۴۵۶۷۸۹".indexOf(c));
+      if (!s) return fallback;
+      const mIso = s.match(/^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})(?:[T\s].*)?$/);
+      if (mIso) {
+        return `${mIso[3].padStart(2, "0")}/${mIso[2].padStart(2, "0")}/${mIso[1]}`;
+      }
+      const mDmy = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);
+      if (mDmy) {
+        const y = mDmy[3].length === 2 ? `20${mDmy[3]}` : mDmy[3];
+        return `${mDmy[1].padStart(2, "0")}/${mDmy[2].padStart(2, "0")}/${y}`;
+      }
+      return s;
+    }
+
+    function enhanceDateInputsDMY() {
+      try {
+        const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+        if (desc && !window.__dmyValueHooked) {
+          window.__dmyValueHooked = true;
+          Object.defineProperty(HTMLInputElement.prototype, "value", {
+            configurable: true,
+            enumerable: desc.enumerable,
+            get() { return desc.get.call(this); },
+            set(v) {
+              desc.set.call(this, v);
+              if (this.type === "date" && this._dmySpan) {
+                const txt = formatDateDMY(v, "");
+                this._dmySpan.textContent = txt || "DD/MM/YYYY";
+                this._dmySpan.classList.toggle("is-empty", !txt);
+              }
+            }
+          });
+        }
+      } catch (_) {}
+      document.querySelectorAll('input[type="date"]').forEach(inp => {
+        inp.setAttribute("lang", "en-GB");
+        if (inp.dataset.dmyEnhanced === "1") {
+          if (inp._dmySpan) {
+            const txt = formatDateDMY(inp.value, "");
+            inp._dmySpan.textContent = txt || "DD/MM/YYYY";
+            inp._dmySpan.classList.toggle("is-empty", !txt);
+          }
+          return;
+        }
+        inp.dataset.dmyEnhanced = "1";
+        const wrap = document.createElement("span");
+        wrap.className = "dmy-date-wrap";
+        if (inp.style.flex) { wrap.style.flex = inp.style.flex; inp.style.flex = ""; }
+        if (inp.style.width && inp.style.width !== "auto") { wrap.style.width = inp.style.width; }
+        inp.parentNode.insertBefore(wrap, inp);
+        wrap.appendChild(inp);
+        const span = document.createElement("span");
+        span.className = "dmy-date-display";
+        const initTxt = formatDateDMY(inp.value, "");
+        span.textContent = initTxt || "DD/MM/YYYY";
+        span.classList.toggle("is-empty", !initTxt);
+        wrap.appendChild(span);
+        inp._dmySpan = span;
+        const sync = () => {
+          const t = formatDateDMY(inp.value, "");
+          span.textContent = t || "DD/MM/YYYY";
+          span.classList.toggle("is-empty", !t);
+        };
+        inp.addEventListener("input", sync);
+        inp.addEventListener("change", sync);
+        inp.addEventListener("click", () => {
+          try { if (typeof inp.showPicker === "function") inp.showPicker(); } catch (_) {}
+        });
+      });
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", enhanceDateInputsDMY);
+    } else {
+      setTimeout(enhanceDateInputsDMY, 0);
     }
 
     function excelSerialToIso(val) {
@@ -6984,7 +7218,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       }).join("");
 
       const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body dir="rtl">
-        <h3>شيت إضافي وأيام السهر للسائقين - حلواني العبد (دورة ${escHtml(period.label)})</h3>
+        <h3>شيت إضافي وأيام السهر للسائقين - شركة العبد للأغذية (دورة ${escHtml(period.label)})</h3>
         <table border="1">
           <thead>
             <tr>${hdr1.map(h => `<th style="background:#583830;color:#fff;padding:6px;">${escHtml(h)}</th>`).join("")}</tr>
@@ -7054,16 +7288,16 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
     let _pendingImportPreview = null;
     function openImportPreviewModal(kind, fileName, rows) {
       const validCodes = new Set();
-      let newCount = 0;
+      const ignoredCodes = [];
       const existingSet = new Set(state.drivers.map(d => String(d.code)));
       rows.forEach(r => {
         for (let c = 0; c < Math.min(3, (r || []).length); c++) {
           const code = String(r[c] ?? "").trim().replace(/[٠-٩]/g, ch => "٠١٢٣٤٥٦٧٨٩".indexOf(ch)).replace(/\.0$/, "");
           if (/^\d{2,6}$/.test(code) && code !== EXCLUDED_CODE) {
-            if (isArchivedDriverCode(code)) continue;
-            if (!validCodes.has(code)) {
+            if (isArchivedDriverCode(code) || !existingSet.has(code)) {
+              if (!ignoredCodes.includes(code)) ignoredCodes.push(code);
+            } else {
               validCodes.add(code);
-              if (!existingSet.has(code)) newCount += 1;
             }
             break;
           }
@@ -7072,11 +7306,12 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       _pendingImportPreview = { kind, rows };
       const kindLabels = { schedule: "جدول المواعيد", overtime: "شيت الإضافي", license: "ملف الرخص" };
       document.getElementById("importPreviewTitle").textContent = `📋 معاينة استيراد ${kindLabels[kind] || "ملف"}`;
+      const ignoredPreview = ignoredCodes.length ? ` (${ignoredCodes.slice(0, 8).join("، ")}${ignoredCodes.length > 8 ? "..." : ""})` : "";
       document.getElementById("importPreviewBody").innerHTML = `
         <div><strong>اسم الملف:</strong> ${escHtml(fileName)}</div>
         <div><strong>عدد الصفوف المقروءة:</strong> ${rows.length} صف</div>
-        <div><strong>عدد السائقين المطابقين في الملف:</strong> ${validCodes.size} سائق</div>
-        <div><strong>سائقون جدد سيتم إضافتهم:</strong> ${newCount}</div>
+        <div><strong>السائقون النشطون المطابقون (سيتم سحبهم):</strong> ${validCodes.size} سائق</div>
+        <div><strong>سائقون غير مسجلين بالكشف النشط (سيتم تجاهلهم):</strong> ${ignoredCodes.length}${escHtml(ignoredPreview)}</div>
         <div style="margin-top:6px; color:#92400e; font-weight:700;">اضغط «تأكيد وتطبيق الاستيراد» لحفظ التعديلات على بياناتك.</div>
       `;
       document.getElementById("importPreviewModal").classList.remove("hidden");
@@ -7609,6 +7844,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
               const ep1 = chk.ok ? Number(await chk.json()) || 0 : 0;
               const ep2 = chkLeg.ok ? Number(await chkLeg.json()) || 0 : 0;
               const remoteEpoch = Math.max(ep1, ep2);
+              if (!showToastMsg && (!state.logs || Object.keys(state.logs).length === 0)) return false;
               if (remoteEpoch && remoteEpoch > (Number(state.savedAtEpoch) || 0)) {
                 if (!showToastMsg) return false;
                 const okOverwrite = confirm("⚠️ توجد نسخة أحدث مرفوعة على السحابة من جهاز آخر!\nهل تريد استبدالها بنسختك الحالية؟ (اضغط Cancel لسحب النسخة الأحدث أولاً)");
@@ -7686,7 +7922,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         });
         if (tm2) clearTimeout(tm2);
         if (!res.ok) throw new Error("http " + res.status);
-        if (showToastMsg) toast("☁️✓ تم الحفظ والمزامنة على Google Sheets بنجاح");
+        if (showToastMsg) toast("☁️✓ تم الحفظ والمزامنة على السحابة بنجاح");
         return true;
       } catch (_) {
         if (showToastMsg) toast("⚠️ تعذر الاتصال بالسحابة — تأكد من الإنترنت وصلاحية Rules في Firebase");
@@ -7736,11 +7972,13 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           ]);
           if (tmM) clearTimeout(tmM);
           const metaObj = resMeta && resMeta.ok ? await resMeta.json() : null;
+          const metaDrvCount = (metaObj && Array.isArray(metaObj.drivers)) ? metaObj.drivers.filter(d => d && String(d.code).trim() !== EXCLUDED_CODE).length : 0;
           const metaHcCheck = (metaObj && Array.isArray(metaObj.drivers)) ? metaObj.drivers.filter(d => d && String(d.healthCertExpiry || "").trim()).length : 0;
           const metaEpCheck = (metaObj && Array.isArray(metaObj.drivers) && metaObj.drivers.length) ? (Number(metaObj.savedAtEpoch) || 0) : -1;
+          const metaMonthsCount = (metaObj && metaObj.monthEpochs && typeof metaObj.monthEpochs === "object") ? Object.keys(metaObj.monthEpochs).length : 0;
           const legEpCheck = resLegEp && resLegEp.ok ? Number(await resLegEp.json()) || 0 : 0;
           let legacyFullObj = null;
-          if (metaEpCheck < 0 || legEpCheck > metaEpCheck || metaHcCheck === 0) {
+          if (showToastMsg || metaEpCheck < 0 || legEpCheck > metaEpCheck || metaHcCheck === 0 || metaMonthsCount === 0 || metaDrvCount < 76) {
             try {
               const ctrlL = typeof AbortController !== "undefined" ? new AbortController() : null;
               const tmL = ctrlL ? setTimeout(() => ctrlL.abort(), 20000) : null;
@@ -7752,11 +7990,18 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           const legacyEpVal = (legacyFullObj && Array.isArray(legacyFullObj.drivers) && legacyFullObj.drivers.length)
             ? (Number(legacyFullObj.savedAtEpoch) || 0)
             : legEpCheck;
+          const legDrvCount = (legacyFullObj && Array.isArray(legacyFullObj.drivers)) ? legacyFullObj.drivers.filter(d => d && String(d.code).trim() !== EXCLUDED_CODE).length : 0;
+          const legLogsCount = (legacyFullObj && legacyFullObj.logs && typeof legacyFullObj.logs === "object") ? Object.keys(legacyFullObj.logs).length : 0;
           const metaEpoch = (metaObj && Array.isArray(metaObj.drivers) && metaObj.drivers.length) ? (Number(metaObj.savedAtEpoch) || 0) : -1;
           const metaHcCount = (metaObj && Array.isArray(metaObj.drivers)) ? metaObj.drivers.filter(d => d && String(d.healthCertExpiry || "").trim()).length : 0;
           const legHcCount = (legacyFullObj && Array.isArray(legacyFullObj.drivers)) ? legacyFullObj.drivers.filter(d => d && String(d.healthCertExpiry || "").trim()).length : 0;
-          const preferLegacyBecauseHc = (metaHcCount === 0 && legHcCount > 0);
-          if (metaEpoch >= 0 && metaEpoch >= legacyEpVal && !preferLegacyBecauseHc) {
+          const preferLegacy = (
+            (legDrvCount > metaDrvCount) ||
+            (legLogsCount > 0 && metaMonthsCount === 0) ||
+            (metaHcCount === 0 && legHcCount > 0) ||
+            (legacyEpVal > metaEpoch)
+          );
+          if (metaEpoch >= 0 && !preferLegacy) {
             const remoteEpoch = metaEpoch;
             const localEpoch = Number(state.savedAtEpoch) || 0;
             if (!showToastMsg && remoteEpoch <= localEpoch) return true;
@@ -7793,12 +8038,15 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             return true;
           }
         }
-        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const tm = ctrl ? setTimeout(() => ctrl.abort(), 60000) : null;
-        const res = await fetch(url, { method: "GET", signal: ctrl ? ctrl.signal : undefined });
-        if (tm) clearTimeout(tm);
-        if (!res.ok) throw new Error("http " + res.status);
-        const obj = await res.json();
+        let obj = (typeof legacyFullObj !== "undefined" && legacyFullObj && Array.isArray(legacyFullObj.drivers) && legacyFullObj.drivers.length) ? legacyFullObj : null;
+        if (!obj) {
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const tm = ctrl ? setTimeout(() => ctrl.abort(), 60000) : null;
+          const res = await fetch(url, { method: "GET", signal: ctrl ? ctrl.signal : undefined });
+          if (tm) clearTimeout(tm);
+          if (!res.ok) throw new Error("http " + res.status);
+          obj = await res.json();
+        }
         if (obj && Array.isArray(obj.drivers) && obj.drivers.length) {
           expandLogsDefaults(obj);
           const cloudCount = obj.drivers.filter(d => d && String(d.code).trim() !== EXCLUDED_CODE).length;
@@ -7809,7 +8057,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             }
             _isApplyingCloudPull = true;
             try { applyBackup(obj); } finally { _isApplyingCloudPull = false; }
-            if (showToastMsg) toast(isFb ? "☁️✓ تم سحب أحدث نسخة من Firebase بنجاح" : "☁️✓ تم سحب أحدث نسخة من Google Sheets بنجاح");
+            if (showToastMsg) toast(isFb ? "☁️✓ تم سحب أحدث نسخة من Firebase بنجاح" : "☁️✓ تم سحب أحدث نسخة من السحابة بنجاح");
           }
           return true;
         }
@@ -7842,17 +8090,24 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       try {
         const ok = saveStore();
-        const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-        if (!ok || !saved || saved.lastSavedAt !== state.lastSavedAt) throw new Error("not saved");
-        if (state.cloudSyncUrl) {
-          cloudPushNow(false);
-          toast("✓ تم الحفظ محلياً وجاري المزامنة مع Google Sheets");
-        } else {
-          toast("✓ تم الحفظ على الجهاز — ولحفظ نسخة كاملة للتليفون اضغط «حفظ الملف كامل للتليفون»");
+        const raw = localStorage.getItem(STORE_KEY);
+        const saved = JSON.parse(raw || "null");
+        if (
+          !ok ||
+          !saved ||
+          saved.lastSavedAt !== state.lastSavedAt ||
+          Number(saved.savedAtEpoch) !== Number(state.savedAtEpoch) ||
+          !Array.isArray(saved.drivers) ||
+          saved.drivers.length !== state.drivers.length
+        ) {
+          throw new Error("not saved");
         }
+        const logsCount = saved.logs ? Object.keys(saved.logs).length : 0;
+        updateHeaderBadges(saved.lastSavedAt, true);
+        toast(`✓ تم الحفظ الفعلي على الجهاز بنجاح (${saved.drivers.length} سائق • ${logsCount} سجل • ${saved.lastSavedAt})`);
       } catch (_) {
         updateHeaderBadges("", false);
-        toast("⚠️ جاري تحميل الملف الكامل (HTML أبديت) لحفظ بياناتك...");
+        toast("⚠️ تعذر الحفظ في ذاكرة المتصفح — جاري تحميل نسخة احتياطية كاملة لحماية بياناتك...");
         exportHtmlBackup();
       }
     }
@@ -7875,7 +8130,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         );
         if (!/<\/body>/i.test(fullDoc)) fullDoc += "\n</body></html>";
       } else {
-        fullDoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>نسخة احتياطية</title></head><body><h2>نسخة احتياطية - حركة حلواني العبد (${getTodayIso()})</h2><script type="application/json" id="fleetBackup">${json}<\/script></body></html>`;
+        fullDoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>نسخة احتياطية</title></head><body><h2>نسخة احتياطية - حركة شركة العبد للأغذية (${getTodayIso()})</h2><script type="application/json" id="fleetBackup">${json}<\/script></body></html>`;
       }
       triggerFileDownload(
         new Blob([fullDoc], { type: "text/html;charset=utf-8;" }),
@@ -7893,6 +8148,13 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
     }
 
+    function isDriverActiveInMonth(d, monthStr) {
+      if (!d) return false;
+      const hd = String(d.hireDate || "").trim();
+      if (/^\d{4}-\d{2}/.test(hd) && hd.slice(0, 7) > String(monthStr || "").slice(0, 7)) return false;
+      return true;
+    }
+
     function computeFleetMonthStats(monthStr) {
       const cutoff = monthStr === activeDay.slice(0, 7) ? activeDay : `${monthStr}-99`;
       let totalScoreSum = 0;
@@ -7903,12 +8165,28 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const rows = [];
       const expiredList = [];
       const soonList = [];
+      const hcExpiredList = [];
+      const hcSoonList = [];
       const otAlertList = [];
       const absVioList = [];
+      let activeMonthDrivers = 0;
+      let hasAnyData = false;
 
       state.drivers.forEach(d => {
-        const s = calcDriverSummary(d.code, cutoff);
         const licAlert = getLicenseExpiryAlert(d.licenseExpiry, state.serviceRefDate);
+        if (licAlert.status === "expired") expiredList.push({ code: d.code, name: d.name, detail: `${formatDateDMY(d.licenseExpiry)} (${licAlert.badgeText})` });
+        else if (licAlert.status === "expiring_soon") soonList.push({ code: d.code, name: d.name, detail: `${formatDateDMY(d.licenseExpiry)} (${licAlert.badgeText})` });
+
+        const hcAlert = getHealthCertAlert(d.healthCertExpiry, state.serviceRefDate);
+        if (hcAlert.status === "expired") hcExpiredList.push({ code: d.code, name: d.name, detail: `${formatDateDMY(d.healthCertExpiry)} (${hcAlert.badgeText})` });
+        else if (hcAlert.status === "expiring_soon") hcSoonList.push({ code: d.code, name: d.name, detail: `${formatDateDMY(d.healthCertExpiry)} (${hcAlert.badgeText})` });
+
+        if (!isDriverActiveInMonth(d, monthStr)) return;
+        activeMonthDrivers += 1;
+        const drvHasData = monthHasData(d.code, monthStr);
+        if (drvHasData) hasAnyData = true;
+
+        const s = calcDriverSummary(d.code, cutoff);
         const vioCount = Math.max(0, s.roll.issuesSum - s.roll.absDays);
         totalScoreSum += s.totalScore;
         totalAbs += s.roll.absDays;
@@ -7919,10 +8197,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         else if (s.totalScore >= 50) yellowCnt += 1;
         else redCnt += 1;
 
-        rows.push({ code: d.code, name: d.name, totalScore: s.totalScore, absDays: s.roll.absDays, vioCount, otHours: s.monthOt.monthOtHours });
-
-        if (licAlert.status === "expired") expiredList.push({ code: d.code, name: d.name, detail: `${d.licenseExpiry} (${licAlert.badgeText})` });
-        else if (licAlert.status === "expiring_soon") soonList.push({ code: d.code, name: d.name, detail: `${d.licenseExpiry} (${licAlert.badgeText})` });
+        rows.push({ code: d.code, name: d.name, totalScore: s.totalScore, absDays: s.roll.absDays, vioCount, otHours: s.monthOt.monthOtHours, hasData: drvHasData });
 
         if (s.monthOt.monthOtHours >= 45) {
           const isRed = s.monthOt.monthOtHours >= s.otAlarm.maxH;
@@ -7933,14 +8208,16 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         }
       });
 
-      const count = state.drivers.length || 1;
-      const avgScore = Math.round((totalScoreSum / count) * 10) / 10;
-      const sortedDesc = rows.slice().sort((a, b) => b.totalScore - a.totalScore || a.vioCount - b.vioCount);
-      const sortedAsc = rows.slice().sort((a, b) => a.totalScore - b.totalScore || b.absDays - a.absDays || b.vioCount - a.vioCount);
+      const count = activeMonthDrivers || 1;
+      const avgScore = hasAnyData ? Math.round((totalScoreSum / count) * 10) / 10 : 0;
+      const dataRows = rows.some(r => r.hasData) ? rows.filter(r => r.hasData) : rows;
+      const sortedDesc = dataRows.slice().sort((a, b) => b.totalScore - a.totalScore || a.vioCount - b.vioCount);
+      const sortedAsc = dataRows.slice().sort((a, b) => a.totalScore - b.totalScore || b.absDays - a.absDays || b.vioCount - a.vioCount);
 
       return {
         monthStr,
-        count: state.drivers.length,
+        hasAnyData,
+        count: activeMonthDrivers,
         avgScore,
         greenCnt,
         yellowCnt,
@@ -7952,6 +8229,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         bottom5: sortedAsc.slice(0, 5),
         expiredList,
         soonList,
+        hcExpiredList,
+        hcSoonList,
         otAlertList,
         absVioList
       };
@@ -8026,10 +8305,13 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
               <div style="width:${rPct}%; background:#dc2626;"></div>
             </div>
           </div>
-          <div class="stat-box" style="border-top:3px solid ${cur.expiredList.length ? '#dc2626' : '#16a34a'};">
-            <div class="stat-lbl">تنبيهات التراخيص (30 يوم)</div>
-            <div class="stat-val" style="color:${cur.expiredList.length ? '#b91c1c' : '#15803d'};">${cur.expiredList.length} / ${cur.soonList.length}</div>
-            <div style="font-size:0.7rem; color:var(--muted); font-weight:700;">منتهية: ${cur.expiredList.length} • قريبة: ${cur.soonList.length}</div>
+          <div class="stat-box" style="border-top:3px solid ${(cur.expiredList.length + cur.hcExpiredList.length) ? '#dc2626' : '#16a34a'};">
+            <div class="stat-lbl">تنبيهات التراخيص والصحية (30 يوم)</div>
+            <div class="stat-val" style="color:${(cur.expiredList.length + cur.hcExpiredList.length) ? '#b91c1c' : '#15803d'};">${cur.expiredList.length + cur.hcExpiredList.length} / ${cur.soonList.length + cur.hcSoonList.length}</div>
+            <div style="font-size:0.68rem; color:var(--muted); font-weight:700; line-height:1.45;">
+              🪪 رخص: منتهية ${cur.expiredList.length} • قريبة ${cur.soonList.length}<br/>
+              🏥 صحية: منتهية ${cur.hcExpiredList.length} • قريبة ${cur.hcSoonList.length}
+            </div>
           </div>
           <div class="stat-box" style="border-top:3px solid ${cur.otAlertList.length ? '#d97706' : '#16a34a'};">
             <div class="stat-lbl">سقف الإضافي (45س+) والانضباط</div>
@@ -8080,7 +8362,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       state.drivers.forEach(d => {
         const hc = getHealthCertAlert(d.healthCertExpiry, state.serviceRefDate);
         if (hc.status === "expired" || hc.status === "expiring_soon") {
-          hcRows.push([d.code, d.name, "شهادة صحية", `${d.healthCertExpiry} (${hc.badgeText})`]);
+          hcRows.push([d.code, d.name, "شهادة صحية", `${formatDateDMY(d.healthCertExpiry)} (${hc.badgeText})`]);
         }
       });
       const complianceRows = [...licRows, ...hcRows];
@@ -8094,7 +8376,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
       box.innerHTML = `<div class="official-card" style="padding:14px;">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #583830; padding-bottom:6px; margin-bottom:10px;">
-          <div><strong>إدارة التوزيع • قسم الحركة — حلواني العبد</strong><br/><span style="font-size:0.82rem;">الملخص التنفيذي الأسبوعي للإدارة (${escHtml(mStr)})</span></div>
+          <div><strong>إدارة التوزيع • قسم الحركة — شركة العبد للأغذية</strong><br/><span style="font-size:0.82rem;">الملخص التنفيذي الأسبوعي للإدارة (${escHtml(mStr)})</span></div>
           <img src="${CARD_LOGO}" alt="" style="height:40px;">
         </div>
         <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-bottom:10px; font-size:0.78rem; text-align:center;">
@@ -9668,7 +9950,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         </tr>`;
       }).join("");
       const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body dir="rtl">
-        <h3>كشف أرصدة الإجازات السنوية وبدل الرسمي — حلواني العبد (سنة ${escHtml(y)})</h3>
+        <h3>كشف أرصدة الإجازات السنوية وبدل الرسمي — شركة العبد للأغذية (سنة ${escHtml(y)})</h3>
         <table border="1" style="border-collapse:collapse;">
           <thead><tr style="background:#583830;color:#fff;">
             <th>م</th><th>الكود</th><th>الاسم</th><th>الرصيد الافتتاحي</th><th>بدل رسمي مكتسب</th><th>بدل رسمي متاح</th><th>مستهلك سنوي</th><th>نصف يوم (0.5)</th><th>المتبقي</th>
@@ -9936,7 +10218,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const hcEl = document.getElementById("cardHealthCertBadge");
       if (hcEl) {
         hcEl.className = hc.badgeClass;
-        hcEl.innerHTML = `الشهادة الصحية: ${escHtml(drv.healthCertExpiry || "غير مسجلة")} (${escHtml(hc.badgeText)}) <button type="button" class="quick-renew-btn" onclick="event.stopPropagation(); quickRenewDocument('${escAttr(drv.code)}','health')">✓ تم التجديد</button>`;
+        hcEl.innerHTML = `الشهادة الصحية: ${escHtml(formatDateDMY(drv.healthCertExpiry, "غير مسجلة"))} (${escHtml(hc.badgeText)}) <button type="button" class="quick-renew-btn" onclick="event.stopPropagation(); quickRenewDocument('${escAttr(drv.code)}','health')">✓ تم التجديد</button>`;
       }
       const licStatEl = document.getElementById("cardLicenseStatusBadge");
       if (licStatEl && drv.licenseExpiry) {
@@ -10020,7 +10302,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const lbl = document.getElementById("readinessDateLbl");
       const inp = document.getElementById("readinessDateInput");
       const box = document.getElementById("readinessPillsBox");
-      if (lbl) lbl.textContent = dayIso;
+      if (lbl) lbl.textContent = formatDateDMY(dayIso);
       if (inp && inp.value !== dayIso) inp.value = dayIso;
       if (!box) return;
       const c = computeDailyReadinessStats(dayIso);
@@ -10059,8 +10341,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         if (hc.status === "expired" || hc.status === "expiring_soon") hcExp += 1;
       });
       const txt = [
-        `📋 *ملخص جاهزية السائقين — حلواني العبد (التوزيع)*`,
-        `📅 التاريخ: ${dayIso}`,
+        `📋 *ملخص جاهزية السائقين — شركة العبد للأغذية (التوزيع)*`,
+        `📅 التاريخ: ${formatDateDMY(dayIso)}`,
         `👥 إجمالي القوة النشطة: ${c.total} سائق`,
         `✅ حاضر / بالخدمة: ${c.present}`,
         `🚨 غياب: ${c.absent}`,
@@ -10134,8 +10416,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             <div style="font-size:0.78rem; color:#64748b; font-weight:700;">كود السائق: <strong>${escHtml(drv.code)}</strong></div>
           </div>
           <div><strong>📞 رقم التليفون:</strong> ${escHtml(drv.phone || "غير مسجل")}</div>
-          <div><strong>🪪 درجة الرخصة:</strong> ${escHtml(normalizeLicenseDegree(drv.licenseDegree))} — <strong>الانتهاء:</strong> ${escHtml(drv.licenseExpiry || "--")} (${escHtml(la.badgeText)})</div>
-          <div><strong>🏥 الشهادة الصحية:</strong> ${escHtml(drv.healthCertExpiry || "غير مسجلة")} (${escHtml(hc.badgeText)})</div>
+          <div><strong>🪪 درجة الرخصة:</strong> ${escHtml(normalizeLicenseDegree(drv.licenseDegree))} — <strong>الانتهاء:</strong> ${escHtml(formatDateDMY(drv.licenseExpiry))} (${escHtml(la.badgeText)})</div>
+          <div><strong>🏥 الشهادة الصحية:</strong> ${escHtml(formatDateDMY(drv.healthCertExpiry, "غير مسجلة"))} (${escHtml(hc.badgeText)})</div>
           <div class="row-flex" style="gap:8px; margin-top:6px;">
             <a href="${escAttr(telHref)}" class="btn btn-soft">📞 اتصال</a>
             <a href="${escAttr(waHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-wa">💬 واتساب</a>
@@ -10362,7 +10644,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         ...absDays.map(a => ({ date: a[0], label: a[1], detail: a[2], actionHtml: `<span class="no-print" style="font-size:0.68rem; color:var(--muted);">من الحضور اليومي</span>` }))
       ].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
       const behTableRows = allItems.length
-        ? allItems.map(r => `<tr><td>${escHtml(r.date || "--")}</td><td>${escHtml(r.label)}</td><td>${escHtml(r.detail)}</td><td class="no-print" style="text-align:center;">${r.actionHtml}</td></tr>`).join("")
+        ? allItems.map(r => `<tr><td>${escHtml(formatDateDMY(r.date))}</td><td>${escHtml(r.label)}</td><td>${escHtml(r.detail)}</td><td class="no-print" style="text-align:center;">${r.actionHtml}</td></tr>`).join("")
         : `<tr><td colspan="4" style="text-align:center; color:var(--muted);">لا توجد بنود مسجلة</td></tr>`;
       document.getElementById("driverBehModalBody").innerHTML = `
         <div class="row-flex no-print" style="gap:8px; margin-bottom:10px;">
@@ -10386,7 +10668,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const bodyHtml = document.getElementById("driverBehModalBody").innerHTML;
       box.innerHTML = `<div class="official-card" style="padding:16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #583830; padding-bottom:6px; margin-bottom:10px;">
-          <div><strong>حلواني العبد — إدارة التوزيع</strong><br/><span>ملف السجل السلوكي والانضباطي للسائق: ${escHtml(drv.name)} (كود ${escHtml(drv.code)})</span></div>
+          <div><strong>شركة العبد للأغذية — إدارة التوزيع</strong><br/><span>ملف السجل السلوكي والانضباطي للسائق: ${escHtml(drv.name)} (كود ${escHtml(drv.code)})</span></div>
           <img src="${CARD_LOGO}" alt="" style="height:40px;">
         </div>
         ${bodyHtml}
@@ -10783,7 +11065,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         </tr>`;
       }).join("");
       const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /><style>table{border-collapse:collapse;font-family:Tahoma,Arial,sans-serif;font-size:11pt;} th,td{border:1px solid #94a3b8;padding:5px 10px;text-align:center;white-space:nowrap;}</style></head><body dir="rtl">
-        <h3>كشف المؤثرات الشهري للسائقين (HR) — حلواني العبد (الدورة: ${escHtml(startIso)} ← ${escHtml(endIso)})</h3>
+        <h3>كشف المؤثرات الشهري للسائقين (HR) — شركة العبد للأغذية (الدورة: ${escHtml(startIso)} ← ${escHtml(endIso)})</h3>
         <table border="1" style="border-collapse:collapse;">
           <thead><tr style="background:#583830;color:#fff;">
             <th style="text-align:center;">م</th><th style="text-align:center;">الكود</th><th style="text-align:right;">الاسم</th><th style="text-align:center;">غياب</th><th style="text-align:center;">مرضي</th><th style="text-align:center;">على الحساب</th><th style="text-align:center;">إيقاف</th><th style="text-align:center;">إشعارات الجزاء</th><th style="text-align:center;">ساعات الإضافي (16←15)</th>
@@ -10848,16 +11130,16 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       if (!box) { box = document.createElement("div"); box.id = "singleReport"; document.body.appendChild(box); }
       box.innerHTML = `<div class="cert-sheet-print">
         <div class="cert-inner-frame">
-          <div class="cert-watermark">EL ABD FOODS • حلواني العبد</div>
+          <div class="cert-watermark">EL ABD FOODS • شركة العبد للأغذية</div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; position:relative; z-index:2;">
             <span style="color:#b45309; font-size:1.1rem;">✦ ❖ ✦</span>
             <div style="display:inline-flex; align-items:center; justify-content:center; padding:6px 14px; border-radius:999px; background:#ffffff; border:2px solid #d4a24c; box-shadow:0 3px 10px rgba(88,56,48,0.14);">
-              <img src="${CARD_LOGO}" alt="حلواني العبد" style="height:48px; display:block;">
+              <img src="${CARD_LOGO}" alt="شركة العبد للأغذية" style="height:48px; display:block;">
             </div>
             <span style="color:#b45309; font-size:1.1rem;">✦ ❖ ✦</span>
           </div>
           <div style="color:#832232; font-weight:900; font-size:0.88rem; margin-top:4px; position:relative; z-index:2;">
-            حلواني العبد • إدارة التوزيع — قسم الحركة
+            شركة العبد للأغذية • إدارة التوزيع — قسم الحركة
           </div>
           <div class="cert-ribbon" style="position:relative; z-index:2;">
             ★ شهادة تقدير وتميّز — السائق المثالي ★
@@ -10890,7 +11172,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
               <svg width="78" height="78" viewBox="0 0 100 100" aria-hidden="true">
                 <circle cx="50" cy="50" r="46" fill="#832232" stroke="#d4a24c" stroke-width="4"/>
                 <circle cx="50" cy="50" r="38" fill="none" stroke="#fde68a" stroke-width="1.5" stroke-dasharray="3 2"/>
-                <text x="50" y="42" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">حلواني العبد</text>
+                <text x="50" y="42" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">شركة العبد للأغذية</text>
                 <text x="50" y="57" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">السائق المثالي</text>
                 <text x="50" y="72" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">★ ${s.totalScore}% ★</text>
               </svg>
@@ -10918,19 +11200,20 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       for (let i = 0; i < 6; i++) { months.unshift(m); m = getPrevMonthStr(m); }
       const pts = months.map(ms => {
         const st = computeFleetMonthStats(ms);
-        return { ms, avg: st.avgScore, abs: st.totalAbs, ot: st.totalOt };
+        return { ms, avg: st.avgScore, hasData: st.hasAnyData, abs: st.totalAbs, ot: st.totalOt };
       });
       const W = 540, H = 120, padL = 30, padR = 20, padT = 18, padB = 26;
       const bw = 36;
       const gap = (W - padL - padR - bw * pts.length) / Math.max(1, pts.length - 1);
       const bars = pts.map((p, idx) => {
         const x = padL + idx * (bw + gap);
-        const barH = Math.max(6, Math.round((p.avg / 100) * (H - padT - padB)));
+        const barH = p.hasData ? Math.max(6, Math.round((p.avg / 100) * (H - padT - padB))) : 8;
         const y = H - padB - barH;
-        const fill = p.avg >= 90 ? "#16a34a" : (p.avg >= 70 ? "#d97706" : "#dc2626");
+        const fill = !p.hasData ? "#cbd5e1" : (p.avg >= 90 ? "#16a34a" : (p.avg >= 70 ? "#d97706" : "#dc2626"));
+        const lbl = p.hasData ? `${p.avg}%` : "بلا بيانات";
         return `
           <rect x="${x}" y="${y}" width="${bw}" height="${barH}" rx="5" fill="${fill}" opacity="0.88"/>
-          <text x="${x + bw / 2}" y="${y - 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#1e293b">${p.avg}%</text>
+          <text x="${x + bw / 2}" y="${y - 4}" text-anchor="middle" font-size="${p.hasData ? 10 : 8.5}" font-weight="800" fill="${p.hasData ? '#1e293b' : '#94a3b8'}">${lbl}</text>
           <text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b">${escHtml(p.ms.slice(2))}</text>
         `;
       }).join("");
@@ -11018,16 +11301,20 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       return map;
     }
 
+    function toggleAllKpiMonths(checked) {
+      document.querySelectorAll('#kpiImpMonthsGrid input[type="checkbox"]').forEach(cb => { cb.checked = !!checked; });
+    }
     function openKpiExcelImportModal() {
-      const mSel = document.getElementById("kpiImpMonthSelect");
+      const mGrid = document.getElementById("kpiImpMonthsGrid");
       const curYm = (typeof activeDay === "string" && activeDay.length >= 7) ? activeDay.slice(0, 7) : getTodayIso().slice(0, 7);
       const curYear = Number(curYm.slice(0, 4)) || 2026;
       const curMo = Number(curYm.slice(5, 7)) || 1;
-      if (mSel) {
-        mSel.innerHTML = AR_MONTH_ALIASES.map((names, idx) => {
-          const mo = String(idx + 1).padStart(2, "0");
-          const ym = `${curYear}-${mo}`;
-          return `<option value="${ym}" ${idx + 1 === curMo ? "selected" : ""}>${names[0]} (${ym})</option>`;
+      const yTech = document.getElementById("kpiImpTechYear");
+      if (yTech) yTech.value = curYear;
+      if (mGrid) {
+        mGrid.innerHTML = AR_MONTH_ALIASES.map((names, idx) => {
+          const mo = idx + 1;
+          return `<label style="display:flex; align-items:center; gap:4px; padding:4px 6px; border:1px solid #e2e8f0; border-radius:6px; background:#fff; cursor:pointer;"><input type="checkbox" value="${mo}" ${mo === curMo ? "checked" : ""}> ${mo} ${names[0]}</label>`;
         }).join("");
       }
       const yrInp = document.getElementById("kpiImpHalfYear");
@@ -11107,8 +11394,14 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         const getRows = sKey => sKey === "__csv" ? entries.__csv : parseXlsxRows(entries, sKey);
 
         if (mode === "tech") {
-          const targetYm = document.getElementById("kpiImpMonthSelect")?.value || activeDay.slice(0, 7);
-          const monthIdx0 = Math.max(0, Math.min(11, (Number(targetYm.slice(5, 7)) || 1) - 1));
+          const techYr = Number(document.getElementById("kpiImpTechYear")?.value) || Number(activeDay.slice(0, 4)) || 2026;
+          const selectedMonths = Array.from(document.querySelectorAll('#kpiImpMonthsGrid input[type="checkbox"]:checked'))
+            .map(cb => Number(cb.value))
+            .filter(m => m >= 1 && m <= 12);
+          if (!selectedMonths.length) {
+            if (prevArea) prevArea.innerHTML = `<div style="color:#b91c1c; font-weight:700;">⚠️ اختر شهراً واحداً على الأقل للاستيراد.</div>`;
+            return;
+          }
           const wanted = [
             { id: "t2", chk: "kpiChk_t2", title: "2. متوسط عدد عمليات التسليم", match: ["متوسط عدد عمليات التسليم", "عمليات التسليم"], isD50: false },
             { id: "t3", chk: "kpiChk_t3", title: "3. درجة أداء السائق", match: ["درجه اداء السائق", "اداء السائق"], isD50: true },
@@ -11116,31 +11409,39 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             { id: "t8", chk: "kpiChk_t8", title: "8. نسبة الالتزام بالدورة المستندية", match: ["الدوره المستنديه", "الالتزام بالدوره"], isD50: false, isD50Also: true }
           ].filter(w => document.getElementById(w.chk)?.checked);
 
-          const results = [];
+          const monthBatches = [];
           const sheetNames = Object.keys(sheetMap);
-          wanted.forEach(w => {
-            const matchedSheet = sheetNames.find(sn => {
-              const ns = normArSheetText(sn);
-              return w.match.some(m => ns.includes(normArSheetText(m)));
-            }) || (sheetNames.length === 1 && wanted.length === 1 ? sheetNames[0] : null);
-            if (!matchedSheet) return;
-            const parsed = parseTechKpiSheetRows(getRows(sheetMap[matchedSheet]), monthIdx0);
-            if (parsed.length) results.push({ ...w, sheetName: matchedSheet, rows: parsed });
+          selectedMonths.forEach(mo => {
+            const targetYm = `${techYr}-${String(mo).padStart(2, "0")}`;
+            const monthIdx0 = mo - 1;
+            const results = [];
+            wanted.forEach(w => {
+              const matchedSheet = sheetNames.find(sn => {
+                const ns = normArSheetText(sn);
+                return w.match.some(m => ns.includes(normArSheetText(m)));
+              }) || (sheetNames.length === 1 && wanted.length === 1 ? sheetNames[0] : null);
+              if (!matchedSheet) return;
+              const parsed = parseTechKpiSheetRows(getRows(sheetMap[matchedSheet]), monthIdx0);
+              if (parsed.length) results.push({ ...w, sheetName: matchedSheet, rows: parsed });
+            });
+            if (results.length) monthBatches.push({ targetYm, results });
           });
 
-          if (!results.length) {
-            if (prevArea) prevArea.innerHTML = `<div style="color:#b91c1c; font-weight:700;">⚠️ لم يتم العثور على تابات مطابقة للشهر (${targetYm}) في هذا الملف.</div>`;
+          if (!monthBatches.length) {
+            if (prevArea) prevArea.innerHTML = `<div style="color:#b91c1c; font-weight:700;">⚠️ لم يتم العثور على تابات مطابقة للشهور المختارة في هذا الملف.</div>`;
             return;
           }
-          window.__pendingKpiImport = { mode: "tech", targetYm, results };
-          const summaryHtml = results.map(r => `<li><strong>${escHtml(r.title)}</strong> (من ورقة: <code>${escHtml(r.sheetName)}</code>) — ${r.rows.length} سائق</li>`).join("");
+          window.__pendingKpiImport = { mode: "tech", monthBatches };
+          const summaryHtml = monthBatches.map(b =>
+            `<li><strong>${escHtml(b.targetYm)}</strong>: ${b.results.map(r => `${escHtml(r.title)} (${r.rows.length} سائق)`).join(" • ")}</li>`
+          ).join("");
           if (prevArea) {
             prevArea.innerHTML = `
               <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:8px; padding:8px; margin-bottom:8px;">
-                <div style="font-weight:800; color:#166534; margin-bottom:4px;">✓ جاهز للاستيراد لشهر ${escHtml(targetYm)}:</div>
+                <div style="font-weight:800; color:#166534; margin-bottom:4px;">✓ جاهز للاستيراد لعدد ${monthBatches.length} شهر:</div>
                 <ul style="margin:0; padding-right:18px;">${summaryHtml}</ul>
               </div>
-              <button type="button" class="btn btn-primary" onclick="applyPendingKpiExcelImport()">✅ اعتماد وحفظ في بطاقات الشهر</button>
+              <button type="button" class="btn btn-primary" onclick="applyPendingKpiExcelImport()">✅ اعتماد وحفظ في بطاقات الشهور</button>
             `;
           }
         } else if (mode === "admin") {
@@ -11245,24 +11546,26 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       if (!p) return;
       if (p.mode === "tech") {
         let count = 0;
-        p.results.forEach(res => {
-          res.rows.forEach(r => {
-            const mk = getMonthKpi(r.code, p.targetYm);
-            if (res.id === "t2") {
-              mk.tech.t2 = { v: r.pct, m: true };
-            } else {
-              // t3, t5, t8 use d50 mode: 100 - v * 50 === r.pct
-              const d50Val = Math.max(0, Math.round(((100 - r.pct) / 50) * 1000) / 1000);
-              mk.tech[res.id] = { v: d50Val, m: true };
-            }
-            count++;
+        const batches = Array.isArray(p.monthBatches) ? p.monthBatches : [{ targetYm: p.targetYm, results: p.results || [] }];
+        batches.forEach(b => {
+          (b.results || []).forEach(res => {
+            res.rows.forEach(r => {
+              const mk = getMonthKpi(r.code, b.targetYm);
+              if (res.id === "t2") {
+                mk.tech.t2 = { v: r.pct, m: true };
+              } else {
+                const d50Val = Math.max(0, Math.round(((100 - r.pct) / 50) * 1000) / 1000);
+                mk.tech[res.id] = { v: d50Val, m: true };
+              }
+              count++;
+            });
           });
         });
         saveStore();
         renderDriversGrid();
         if (activeCode) renderCard();
         closeKpiExcelImportModal();
-        toast(`✓ تم استيراد بنود التقييم الفني (${count} تحديث) لشهر ${p.targetYm}`);
+        toast(`✓ تم استيراد بنود التقييم الفني (${count} تحديث لـ ${batches.length} شهر)`);
       } else if (p.mode === "admin") {
         const startM = p.half === 1 ? 1 : 7;
         p.rows.forEach(r => {
