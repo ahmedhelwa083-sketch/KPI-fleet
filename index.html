@@ -7826,25 +7826,22 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         toast("⏳ جاري إكمال الحفظ السابق على السحابة...");
         return false;
       }
+      if (!showToastMsg && (!state.logs || Object.keys(state.logs).length === 0)) {
+        return false;
+      }
       _isCloudPushInFlight = true;
       const isFb = isFirebaseRtdbUrl(url);
-      if (showToastMsg) toast("⏳ جاري الحفظ السريع على السحابة...");
+      if (showToastMsg) toast("⏳ جاري الحفظ على السحابة...");
       try {
         if (isFb) {
           const fbUrls = getFirebaseSplitUrls(url);
           try {
             const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
             const tm = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
-            const [chk, chkLeg] = await Promise.all([
-              fetch(fbUrls.epoch, { method: "GET", signal: ctrl ? ctrl.signal : undefined }).catch(() => ({ ok: false })),
-              fetch(fbUrls.legacyEpoch, { method: "GET", signal: ctrl ? ctrl.signal : undefined }).catch(() => ({ ok: false }))
-            ]);
+            const chk = await fetch(fbUrls.legacyEpoch, { method: "GET", signal: ctrl ? ctrl.signal : undefined }).catch(() => ({ ok: false }));
             if (tm) clearTimeout(tm);
-            if (chk.ok || chkLeg.ok) {
-              const ep1 = chk.ok ? Number(await chk.json()) || 0 : 0;
-              const ep2 = chkLeg.ok ? Number(await chkLeg.json()) || 0 : 0;
-              const remoteEpoch = Math.max(ep1, ep2);
-              if (!showToastMsg && (!state.logs || Object.keys(state.logs).length === 0)) return false;
+            if (chk && chk.ok) {
+              const remoteEpoch = Number(await chk.json()) || 0;
               if (remoteEpoch && remoteEpoch > (Number(state.savedAtEpoch) || 0)) {
                 if (!showToastMsg) return false;
                 const okOverwrite = confirm("⚠️ توجد نسخة أحدث مرفوعة على السحابة من جهاز آخر!\nهل تريد استبدالها بنسختك الحالية؟ (اضغط Cancel لسحب النسخة الأحدث أولاً)");
@@ -7853,67 +7850,21 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             }
           } catch (_) {}
           const compacted = compactStateForCloud(state);
-          const byMonth = splitLogsByMonth(compacted.logs);
-          const monthEpochs = Object.assign({}, _syncedCloudMonthEpochs);
-          const dirtyMonths = [];
-          const nowEp = Number(state.savedAtEpoch) || Date.now();
-          for (const [ym, mData] of Object.entries(byMonth)) {
-            const sig = JSON.stringify(mData);
-            if (_lastPushedMonthSigs[ym] !== sig || !monthEpochs[ym]) {
-              dirtyMonths.push({ ym, sig });
-              monthEpochs[ym] = nowEp;
-            }
-          }
-          for (const prevYm of Object.keys(_lastPushedMonthSigs)) {
-            if (!byMonth[prevYm]) {
-              dirtyMonths.push({ ym: prevYm, sig: "{}" });
-              monthEpochs[prevYm] = nowEp;
-            }
-          }
-          const metaObj = Object.assign({}, compacted, { logs: undefined, monthEpochs, cloudSchema: 2 });
-          delete metaObj.logs;
-          const monthPromises = dirtyMonths.map(async ({ ym, sig }) => {
-            const ctrlM = typeof AbortController !== "undefined" ? new AbortController() : null;
-            const tmM = ctrlM ? setTimeout(() => ctrlM.abort(), 20000) : null;
-            const rM = await fetch(fbUrls.month(ym), {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: sig,
-              signal: ctrlM ? ctrlM.signal : undefined
-            });
-            if (tmM) clearTimeout(tmM);
-            if (!rM.ok) throw new Error("http month " + rM.status);
-            _lastPushedMonthSigs[ym] = sig;
+          const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const tm2 = ctrl2 ? setTimeout(() => ctrl2.abort(), 45000) : null;
+          const res = await fetch(url, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(compacted),
+            signal: ctrl2 ? ctrl2.signal : undefined
           });
-          const metaPromise = (async () => {
-            const ctrlMeta = typeof AbortController !== "undefined" ? new AbortController() : null;
-            const tmMeta = ctrlMeta ? setTimeout(() => ctrlMeta.abort(), 20000) : null;
-            const resMeta = await fetch(fbUrls.meta, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(metaObj),
-              signal: ctrlMeta ? ctrlMeta.signal : undefined
-            });
-            if (tmMeta) clearTimeout(tmMeta);
-            if (!resMeta.ok) throw new Error("http meta " + resMeta.status);
-          })();
-          await Promise.all([...monthPromises, metaPromise]);
-          _syncedCloudMonthEpochs = monthEpochs;
-          if (showToastMsg) {
-            const mTxt = dirtyMonths.length ? ` (${dirtyMonths.length} شهر)` : " (البيانات محدثة)";
-            toast(`☁️✓ تم الحفظ السريع على Firebase${mTxt}`);
-            try {
-              fetch(url, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(compacted)
-              }).catch(() => {});
-            } catch (_) {}
-          }
+          if (tm2) clearTimeout(tm2);
+          if (!res.ok) throw new Error("http " + res.status);
+          if (showToastMsg) toast(`☁️✓ تم الحفظ على السحابة بنجاح (${state.drivers.length} سائق)`);
           return true;
         }
         const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const tm2 = ctrl2 ? setTimeout(() => ctrl2.abort(), 60000) : null;
+        const tm2 = ctrl2 ? setTimeout(() => ctrl2.abort(), 45000) : null;
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -7943,110 +7894,28 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         return false;
       }
       const isFb = isFirebaseRtdbUrl(url);
-      if (showToastMsg) toast("⏳ جاري السحب السريع من السحابة...");
+      if (showToastMsg) toast("⏳ جاري السحب من السحابة...");
       try {
         if (isFb) {
           const fbUrls = getFirebaseSplitUrls(url);
           const localEpoch = Number(state.savedAtEpoch) || 0;
-          const localHasHc = Array.isArray(state.drivers) && state.drivers.some(d => d && String(d.healthCertExpiry || "").trim());
-          if (!showToastMsg && localEpoch > 0 && localHasHc) {
+          if (!showToastMsg && localEpoch > 0) {
             try {
               const ctrlEp = typeof AbortController !== "undefined" ? new AbortController() : null;
               const tmEp = ctrlEp ? setTimeout(() => ctrlEp.abort(), 6000) : null;
-              const [epMetaRes, epLegRes] = await Promise.all([
-                fetch(fbUrls.epoch, { method: "GET", signal: ctrlEp ? ctrlEp.signal : undefined }).catch(() => ({ ok: false })),
-                fetch(fbUrls.legacyEpoch, { method: "GET", signal: ctrlEp ? ctrlEp.signal : undefined }).catch(() => ({ ok: false }))
-              ]);
+              const epRes = await fetch(fbUrls.legacyEpoch, { method: "GET", signal: ctrlEp ? ctrlEp.signal : undefined }).catch(() => ({ ok: false }));
               if (tmEp) clearTimeout(tmEp);
-              const ep1 = epMetaRes && epMetaRes.ok ? Number(await epMetaRes.json()) || 0 : 0;
-              const ep2 = epLegRes && epLegRes.ok ? Number(await epLegRes.json()) || 0 : 0;
-              const maxRemoteEp = Math.max(ep1, ep2);
-              if (maxRemoteEp > 0 && maxRemoteEp <= localEpoch) return true;
+              const remoteEp = epRes && epRes.ok ? (Number(await epRes.json()) || 0) : 0;
+              if (remoteEp > 0 && remoteEp <= localEpoch) return true;
             } catch (_) {}
           }
-          const ctrlM = typeof AbortController !== "undefined" ? new AbortController() : null;
-          const tmM = ctrlM ? setTimeout(() => ctrlM.abort(), 20000) : null;
-          const [resMeta, resLegEp] = await Promise.all([
-            fetch(fbUrls.meta, { method: "GET", signal: ctrlM ? ctrlM.signal : undefined }).catch(() => ({ ok: false })),
-            fetch(fbUrls.legacyEpoch, { method: "GET", signal: ctrlM ? ctrlM.signal : undefined }).catch(() => ({ ok: false }))
-          ]);
-          if (tmM) clearTimeout(tmM);
-          const metaObj = resMeta && resMeta.ok ? await resMeta.json() : null;
-          const metaDrvCount = (metaObj && Array.isArray(metaObj.drivers)) ? metaObj.drivers.filter(d => d && String(d.code).trim() !== EXCLUDED_CODE).length : 0;
-          const metaHcCheck = (metaObj && Array.isArray(metaObj.drivers)) ? metaObj.drivers.filter(d => d && String(d.healthCertExpiry || "").trim()).length : 0;
-          const metaEpCheck = (metaObj && Array.isArray(metaObj.drivers) && metaObj.drivers.length) ? (Number(metaObj.savedAtEpoch) || 0) : -1;
-          const metaMonthsCount = (metaObj && metaObj.monthEpochs && typeof metaObj.monthEpochs === "object") ? Object.keys(metaObj.monthEpochs).length : 0;
-          const legEpCheck = resLegEp && resLegEp.ok ? Number(await resLegEp.json()) || 0 : 0;
-          let legacyFullObj = null;
-          if (showToastMsg || metaEpCheck < 0 || legEpCheck > metaEpCheck || metaHcCheck === 0 || metaMonthsCount === 0 || metaDrvCount < 76) {
-            try {
-              const ctrlL = typeof AbortController !== "undefined" ? new AbortController() : null;
-              const tmL = ctrlL ? setTimeout(() => ctrlL.abort(), 20000) : null;
-              const resLegFull = await fetch(url, { method: "GET", signal: ctrlL ? ctrlL.signal : undefined }).catch(() => ({ ok: false }));
-              if (tmL) clearTimeout(tmL);
-              if (resLegFull && resLegFull.ok) legacyFullObj = await resLegFull.json();
-            } catch (_) {}
-          }
-          const legacyEpVal = (legacyFullObj && Array.isArray(legacyFullObj.drivers) && legacyFullObj.drivers.length)
-            ? (Number(legacyFullObj.savedAtEpoch) || 0)
-            : legEpCheck;
-          const legDrvCount = (legacyFullObj && Array.isArray(legacyFullObj.drivers)) ? legacyFullObj.drivers.filter(d => d && String(d.code).trim() !== EXCLUDED_CODE).length : 0;
-          const legLogsCount = (legacyFullObj && legacyFullObj.logs && typeof legacyFullObj.logs === "object") ? Object.keys(legacyFullObj.logs).length : 0;
-          const metaEpoch = (metaObj && Array.isArray(metaObj.drivers) && metaObj.drivers.length) ? (Number(metaObj.savedAtEpoch) || 0) : -1;
-          const metaHcCount = (metaObj && Array.isArray(metaObj.drivers)) ? metaObj.drivers.filter(d => d && String(d.healthCertExpiry || "").trim()).length : 0;
-          const legHcCount = (legacyFullObj && Array.isArray(legacyFullObj.drivers)) ? legacyFullObj.drivers.filter(d => d && String(d.healthCertExpiry || "").trim()).length : 0;
-          const preferLegacy = (
-            (legDrvCount > metaDrvCount) ||
-            (legLogsCount > 0 && metaMonthsCount === 0) ||
-            (metaHcCount === 0 && legHcCount > 0) ||
-            (legacyEpVal > metaEpoch)
-          );
-          if (metaEpoch >= 0 && !preferLegacy) {
-            const remoteEpoch = metaEpoch;
-            const localEpoch = Number(state.savedAtEpoch) || 0;
-            if (!showToastMsg && remoteEpoch <= localEpoch) return true;
-            const cloudCount = metaObj.drivers.filter(d => d && String(d.code).trim() !== EXCLUDED_CODE).length;
-            if (!showToastMsg && state.drivers.length - cloudCount >= 5) {
-              const okDrop = confirm(`⚠️ النسخة السحابية تحتوي على ${cloudCount} سائق (أقل من المحلي ${state.drivers.length}). هل تريد تطبيقها؟`);
-              if (!okDrop) return false;
-            }
-            const rEpochs = (metaObj.monthEpochs && typeof metaObj.monthEpochs === "object") ? metaObj.monthEpochs : {};
-            const localByMonth = splitLogsByMonth(compactStateForCloud(state).logs);
-            const monthsToFetch = Object.keys(rEpochs).filter(ym => showToastMsg || Number(rEpochs[ym]) !== Number(_syncedCloudMonthEpochs[ym]) || !localByMonth[ym]);
-            const fetchedByMonth = Object.assign({}, localByMonth);
-            await Promise.all(monthsToFetch.map(async ym => {
-              const cF = typeof AbortController !== "undefined" ? new AbortController() : null;
-              const tF = cF ? setTimeout(() => cF.abort(), 30000) : null;
-              const rF = await fetch(fbUrls.month(ym), { method: "GET", signal: cF ? cF.signal : undefined });
-              if (tF) clearTimeout(tF);
-              if (rF.ok) {
-                const mData = await rF.json();
-                if (mData && typeof mData === "object") {
-                  fetchedByMonth[ym] = mData;
-                  _lastPushedMonthSigs[ym] = JSON.stringify(mData);
-                } else {
-                  delete fetchedByMonth[ym];
-                }
-              }
-            }));
-            metaObj.logs = mergeLogsFromMonths(fetchedByMonth);
-            expandLogsDefaults(metaObj);
-            _syncedCloudMonthEpochs = Object.assign({}, rEpochs);
-            _isApplyingCloudPull = true;
-            try { applyBackup(metaObj); } finally { _isApplyingCloudPull = false; }
-            if (showToastMsg) toast(`☁️✓ تم سحب أحدث نسخة من Firebase (${monthsToFetch.length} شهر)`);
-            return true;
-          }
         }
-        let obj = (typeof legacyFullObj !== "undefined" && legacyFullObj && Array.isArray(legacyFullObj.drivers) && legacyFullObj.drivers.length) ? legacyFullObj : null;
-        if (!obj) {
-          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-          const tm = ctrl ? setTimeout(() => ctrl.abort(), 60000) : null;
-          const res = await fetch(url, { method: "GET", signal: ctrl ? ctrl.signal : undefined });
-          if (tm) clearTimeout(tm);
-          if (!res.ok) throw new Error("http " + res.status);
-          obj = await res.json();
-        }
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const tm = ctrl ? setTimeout(() => ctrl.abort(), 45000) : null;
+        const res = await fetch(url, { method: "GET", signal: ctrl ? ctrl.signal : undefined });
+        if (tm) clearTimeout(tm);
+        if (!res.ok) throw new Error("http " + res.status);
+        const obj = await res.json();
         if (obj && Array.isArray(obj.drivers) && obj.drivers.length) {
           expandLogsDefaults(obj);
           const cloudCount = obj.drivers.filter(d => d && String(d.code).trim() !== EXCLUDED_CODE).length;
@@ -8057,7 +7926,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             }
             _isApplyingCloudPull = true;
             try { applyBackup(obj); } finally { _isApplyingCloudPull = false; }
-            if (showToastMsg) toast(isFb ? "☁️✓ تم سحب أحدث نسخة من Firebase بنجاح" : "☁️✓ تم سحب أحدث نسخة من السحابة بنجاح");
+            if (showToastMsg) toast(`☁️✓ تم سحب النسخة من السحابة بنجاح (${cloudCount} سائق)`);
           }
           return true;
         }
