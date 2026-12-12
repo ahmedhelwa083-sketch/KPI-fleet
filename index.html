@@ -7379,7 +7379,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       state.serviceRefDate = getTodayIso();
       state.lastSavedAt = String(obj.lastSavedAt || "");
       state.savedAtEpoch = Number(obj.savedAtEpoch) || Date.now();
-      state.cloudSyncUrl = isValidCloudSyncUrl(obj.cloudSyncUrl) ? String(obj.cloudSyncUrl).trim() : "";
+      state.cloudSyncUrl = isValidCloudSyncUrl(obj.cloudSyncUrl) ? String(obj.cloudSyncUrl).trim() : (state.cloudSyncUrl || DEFAULT_FIREBASE_RTDB_URL);
       const cloudInp = document.getElementById("cloudSyncUrlInput");
       if (cloudInp) cloudInp.value = state.cloudSyncUrl;
       saveStore();
@@ -7515,7 +7515,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       return {
         meta: `${origin}/fleet_cloud/meta.json`,
         month: (ym) => `${origin}/fleet_cloud/months/${ym}.json`,
-        epoch: `${origin}/fleet_cloud/meta/savedAtEpoch.json`
+        epoch: `${origin}/fleet_cloud/meta/savedAtEpoch.json`,
+        legacyEpoch: `${origin}/fleet_state/savedAtEpoch.json`
       };
     }
 
@@ -7544,11 +7545,16 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             try {
               const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
               const tm = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
-              const chk = await fetch(fbUrls.epoch, { method: "GET", signal: ctrl ? ctrl.signal : undefined });
+              const [chk, chkLeg] = await Promise.all([
+                fetch(fbUrls.epoch, { method: "GET", signal: ctrl ? ctrl.signal : undefined }),
+                fetch(fbUrls.legacyEpoch, { method: "GET", signal: ctrl ? ctrl.signal : undefined })
+              ]);
               if (tm) clearTimeout(tm);
-              if (chk.ok) {
-                const remoteEpoch = await chk.json();
-                if (remoteEpoch && Number(remoteEpoch) > (Number(state.savedAtEpoch) || 0)) {
+              if (chk.ok || chkLeg.ok) {
+                const ep1 = chk.ok ? Number(await chk.json()) || 0 : 0;
+                const ep2 = chkLeg.ok ? Number(await chkLeg.json()) || 0 : 0;
+                const remoteEpoch = Math.max(ep1, ep2);
+                if (remoteEpoch && remoteEpoch > (Number(state.savedAtEpoch) || 0)) {
                   const okOverwrite = confirm("⚠️ توجد نسخة أحدث مرفوعة على السحابة من جهاز آخر!\nهل تريد استبدالها بنسختك الحالية؟ (اضغط Cancel لسحب النسخة الأحدث أولاً)");
                   if (!okOverwrite) return false;
                 }
@@ -7600,6 +7606,17 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           if (!resMeta.ok) throw new Error("http meta " + resMeta.status);
           _syncedCloudMonthEpochs = monthEpochs;
           if (showToastMsg) {
+            try {
+              const ctrlLeg = typeof AbortController !== "undefined" ? new AbortController() : null;
+              const tmLeg = ctrlLeg ? setTimeout(() => ctrlLeg.abort(), 30000) : null;
+              await fetch(url, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(compacted),
+                signal: ctrlLeg ? ctrlLeg.signal : undefined
+              });
+              if (tmLeg) clearTimeout(tmLeg);
+            } catch (_) {}
             const mTxt = dirtyMonths.length ? ` (${dirtyMonths.length} شهر)` : " (البيانات محدثة)";
             toast(`☁️✓ تم الحفظ السريع على Firebase${mTxt}`);
           }
@@ -7642,11 +7659,16 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           const fbUrls = getFirebaseSplitUrls(url);
           const ctrlM = typeof AbortController !== "undefined" ? new AbortController() : null;
           const tmM = ctrlM ? setTimeout(() => ctrlM.abort(), 20000) : null;
-          const resMeta = await fetch(fbUrls.meta, { method: "GET", signal: ctrlM ? ctrlM.signal : undefined });
+          const [resMeta, resLegEp] = await Promise.all([
+            fetch(fbUrls.meta, { method: "GET", signal: ctrlM ? ctrlM.signal : undefined }),
+            fetch(fbUrls.legacyEpoch, { method: "GET", signal: ctrlM ? ctrlM.signal : undefined }).catch(() => ({ ok: false }))
+          ]);
           if (tmM) clearTimeout(tmM);
           const metaObj = resMeta.ok ? await resMeta.json() : null;
-          if (metaObj && Array.isArray(metaObj.drivers) && metaObj.drivers.length) {
-            const remoteEpoch = Number(metaObj.savedAtEpoch) || 0;
+          const legacyEpVal = resLegEp && resLegEp.ok ? Number(await resLegEp.json()) || 0 : 0;
+          const metaEpoch = (metaObj && Array.isArray(metaObj.drivers) && metaObj.drivers.length) ? (Number(metaObj.savedAtEpoch) || 0) : -1;
+          if (metaEpoch >= 0 && metaEpoch >= legacyEpVal) {
+            const remoteEpoch = metaEpoch;
             const localEpoch = Number(state.savedAtEpoch) || 0;
             if (!showToastMsg && remoteEpoch <= localEpoch) return true;
             const cloudCount = metaObj.drivers.filter(d => d && String(d.code).trim() !== EXCLUDED_CODE).length;
