@@ -7541,26 +7541,25 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       try {
         if (isFb) {
           const fbUrls = getFirebaseSplitUrls(url);
-          if (showToastMsg) {
-            try {
-              const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-              const tm = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
-              const [chk, chkLeg] = await Promise.all([
-                fetch(fbUrls.epoch, { method: "GET", signal: ctrl ? ctrl.signal : undefined }),
-                fetch(fbUrls.legacyEpoch, { method: "GET", signal: ctrl ? ctrl.signal : undefined })
-              ]);
-              if (tm) clearTimeout(tm);
-              if (chk.ok || chkLeg.ok) {
-                const ep1 = chk.ok ? Number(await chk.json()) || 0 : 0;
-                const ep2 = chkLeg.ok ? Number(await chkLeg.json()) || 0 : 0;
-                const remoteEpoch = Math.max(ep1, ep2);
-                if (remoteEpoch && remoteEpoch > (Number(state.savedAtEpoch) || 0)) {
-                  const okOverwrite = confirm("⚠️ توجد نسخة أحدث مرفوعة على السحابة من جهاز آخر!\nهل تريد استبدالها بنسختك الحالية؟ (اضغط Cancel لسحب النسخة الأحدث أولاً)");
-                  if (!okOverwrite) return false;
-                }
+          try {
+            const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+            const tm = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+            const [chk, chkLeg] = await Promise.all([
+              fetch(fbUrls.epoch, { method: "GET", signal: ctrl ? ctrl.signal : undefined }).catch(() => ({ ok: false })),
+              fetch(fbUrls.legacyEpoch, { method: "GET", signal: ctrl ? ctrl.signal : undefined }).catch(() => ({ ok: false }))
+            ]);
+            if (tm) clearTimeout(tm);
+            if (chk.ok || chkLeg.ok) {
+              const ep1 = chk.ok ? Number(await chk.json()) || 0 : 0;
+              const ep2 = chkLeg.ok ? Number(await chkLeg.json()) || 0 : 0;
+              const remoteEpoch = Math.max(ep1, ep2);
+              if (remoteEpoch && remoteEpoch > (Number(state.savedAtEpoch) || 0)) {
+                if (!showToastMsg) return false;
+                const okOverwrite = confirm("⚠️ توجد نسخة أحدث مرفوعة على السحابة من جهاز آخر!\nهل تريد استبدالها بنسختك الحالية؟ (اضغط Cancel لسحب النسخة الأحدث أولاً)");
+                if (!okOverwrite) return false;
               }
-            } catch (_) {}
-          }
+            }
+          } catch (_) {}
           const compacted = compactStateForCloud(state);
           const byMonth = splitLogsByMonth(compacted.logs);
           const monthEpochs = Object.assign({}, _syncedCloudMonthEpochs);
@@ -7659,15 +7658,22 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           const fbUrls = getFirebaseSplitUrls(url);
           const ctrlM = typeof AbortController !== "undefined" ? new AbortController() : null;
           const tmM = ctrlM ? setTimeout(() => ctrlM.abort(), 20000) : null;
-          const [resMeta, resLegEp] = await Promise.all([
-            fetch(fbUrls.meta, { method: "GET", signal: ctrlM ? ctrlM.signal : undefined }),
-            fetch(fbUrls.legacyEpoch, { method: "GET", signal: ctrlM ? ctrlM.signal : undefined }).catch(() => ({ ok: false }))
+          const [resMeta, resLegEp, resLegFull] = await Promise.all([
+            fetch(fbUrls.meta, { method: "GET", signal: ctrlM ? ctrlM.signal : undefined }).catch(() => ({ ok: false })),
+            fetch(fbUrls.legacyEpoch, { method: "GET", signal: ctrlM ? ctrlM.signal : undefined }).catch(() => ({ ok: false })),
+            showToastMsg ? fetch(url, { method: "GET", signal: ctrlM ? ctrlM.signal : undefined }).catch(() => ({ ok: false })) : Promise.resolve(null)
           ]);
           if (tmM) clearTimeout(tmM);
-          const metaObj = resMeta.ok ? await resMeta.json() : null;
-          const legacyEpVal = resLegEp && resLegEp.ok ? Number(await resLegEp.json()) || 0 : 0;
+          const metaObj = resMeta && resMeta.ok ? await resMeta.json() : null;
+          const legacyFullObj = resLegFull && resLegFull.ok ? await resLegFull.json() : null;
+          const legacyEpVal = (legacyFullObj && Array.isArray(legacyFullObj.drivers) && legacyFullObj.drivers.length)
+            ? (Number(legacyFullObj.savedAtEpoch) || 0)
+            : (resLegEp && resLegEp.ok ? Number(await resLegEp.json()) || 0 : 0);
           const metaEpoch = (metaObj && Array.isArray(metaObj.drivers) && metaObj.drivers.length) ? (Number(metaObj.savedAtEpoch) || 0) : -1;
-          if (metaEpoch >= 0 && metaEpoch >= legacyEpVal) {
+          const metaHcCount = (metaObj && Array.isArray(metaObj.drivers)) ? metaObj.drivers.filter(d => d && String(d.healthCertExpiry || "").trim()).length : 0;
+          const legHcCount = (legacyFullObj && Array.isArray(legacyFullObj.drivers)) ? legacyFullObj.drivers.filter(d => d && String(d.healthCertExpiry || "").trim()).length : 0;
+          const preferLegacyBecauseHc = (metaHcCount === 0 && legHcCount > 0);
+          if (metaEpoch >= 0 && metaEpoch >= legacyEpVal && !preferLegacyBecauseHc) {
             const remoteEpoch = metaEpoch;
             const localEpoch = Number(state.savedAtEpoch) || 0;
             if (!showToastMsg && remoteEpoch <= localEpoch) return true;
