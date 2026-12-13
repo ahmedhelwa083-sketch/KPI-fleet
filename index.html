@@ -6952,8 +6952,18 @@
         </select>
         <input type="file" id="gpsFileInput" accept=".xlsx,.csv" class="hidden" onchange="handleGpsFileSelect(event)">
         <button type="button" class="btn btn-primary" onclick="document.getElementById('gpsFileInput').click()">📂 رفع شيت الإكسيل (شهر واحد أو عدة شهور)</button>
-        <select id="gpsSheetSelect" class="select hidden" style="width:auto; font-weight:800;" onchange="onGpsModeOrSheetChange()"></select>
+        <select id="gpsSheetSelect" class="select hidden" style="width:auto; font-weight:800;" onchange="onGpsDropdownChange()"></select>
         <span id="gpsFileNameLbl" style="font-size:0.78rem; color:var(--muted); font-weight:700;"></span>
+      </div>
+      <div id="gpsMultiSheetsBox" class="hidden" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:8px 10px; margin-bottom:10px;">
+        <div class="row-flex" style="justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+          <span style="font-size:0.76rem; font-weight:900; color:#583830;">📅 اختر الشهور / التابات المطلوب استيرادها (شهر واحد أو عدة شهور):</span>
+          <div class="row-flex" style="gap:5px;">
+            <button type="button" class="btn btn-soft" style="padding:3px 8px; font-size:0.7rem;" onclick="toggleAllGpsSheets(true)">تحديد كل الشهور</button>
+            <button type="button" class="btn btn-soft" style="padding:3px 8px; font-size:0.7rem;" onclick="toggleAllGpsSheets(false)">إلغاء الكل</button>
+          </div>
+        </div>
+        <div id="gpsMultiSheetsGrid" class="row-flex" style="gap:8px; flex-wrap:wrap;"></div>
       </div>
       <div id="gpsSummaryBar" style="margin-bottom:10px; font-size:0.8rem; font-weight:800; color:#583830;"></div>
       <div id="gpsPreviewWrap" style="max-height:46vh; overflow:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--border); border-radius:10px; padding:6px;">
@@ -13987,6 +13997,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           window._gpsEntries = null;
           window._gpsSheets = [{ name: "CSV", rows }];
           const sel = document.getElementById("gpsSheetSelect");
+          const multiBox = document.getElementById("gpsMultiSheetsBox");
+          if (multiBox) multiBox.classList.add("hidden");
           sel.innerHTML = `<option value="0">CSV</option>`;
           sel.classList.add("hidden");
           buildGpsPreviewFromRows(rows, true);
@@ -13996,20 +14008,39 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           const sheets = getXlsxWorkbookSheets(entries);
           window._gpsSheets = sheets;
           const sel = document.getElementById("gpsSheetSelect");
-          sel.innerHTML = sheets.map((sh, i) => `<option value="${i}">${escHtml(sh.name)}</option>`).join("");
-          sel.classList.remove("hidden");
+          const multiBox = document.getElementById("gpsMultiSheetsBox");
+          const multiGrid = document.getElementById("gpsMultiSheetsGrid");
           if (sheets.length > 1) {
+            sel.innerHTML = `<option value="MULTI">📅 شهور محددة (متعدد)</option>` +
+              `<option value="ALL">🌐 كل الشهور دفعة واحدة (${sheets.length})</option>` +
+              sheets.map((sh, i) => `<option value="${i}">${escHtml(sh.name)}</option>`).join("");
             const mNum = Number((activeDay || getTodayIso()).slice(5, 7));
             const arMonths = ["", "يناير", "فبراير", "مارس", "ابريل", "مايو", "يونيو", "يوليو", "اغسطس", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"];
             const targetM = normGpsName(arMonths[mNum] || "");
-            let idx = sheets.findIndex(sh => normGpsName(sh.name).includes(targetM));
-            if (idx < 0) idx = sheets.length - 1;
-            sel.value = String(idx);
+            let defIdx = sheets.findIndex(sh => normGpsName(sh.name).includes(targetM));
+            if (defIdx < 0) defIdx = sheets.length - 1;
+            window._gpsSelectedSheetIndices = [defIdx];
+            if (multiGrid) {
+              multiGrid.innerHTML = sheets.map((sh, i) => `
+                <label style="display:inline-flex; align-items:center; gap:5px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:4px 9px; font-size:0.75rem; font-weight:800; cursor:pointer;">
+                  <input type="checkbox" class="gps-sheet-cb" value="${i}" ${i === defIdx ? "checked" : ""} onchange="onGpsSheetCheckboxChange()">
+                  <span>${escHtml(sh.name)}</span>
+                </label>`).join("");
+            }
+            if (multiBox) multiBox.classList.remove("hidden");
+            sel.value = "MULTI";
+            sel.classList.remove("hidden");
+          } else {
+            window._gpsSelectedSheetIndices = [0];
+            if (multiBox) multiBox.classList.add("hidden");
+            sel.innerHTML = sheets.map((sh, i) => `<option value="${i}">${escHtml(sh.name)}</option>`).join("");
+            sel.classList.remove("hidden");
           }
           onGpsModeOrSheetChange();
           if (sheets.length > 1 && (!window._gpsPreviewRows || !window._gpsPreviewRows.length)) {
             for (let k = sheets.length - 1; k >= 0; k--) {
-              sel.value = String(k);
+              window._gpsSelectedSheetIndices = [k];
+              document.querySelectorAll(".gps-sheet-cb").forEach(cb => { cb.checked = Number(cb.value) === k; });
               onGpsModeOrSheetChange();
               if (window._gpsPreviewRows && window._gpsPreviewRows.length) break;
             }
@@ -14022,17 +14053,65 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       ev.target.value = "";
     }
 
-    function onGpsModeOrSheetChange() {
+    function onGpsDropdownChange() {
       const sel = document.getElementById("gpsSheetSelect");
-      const idx = Number(sel ? sel.value : 0) || 0;
-      const sh = window._gpsSheets[idx];
-      if (!sh) return;
-      const rows = sh.rows || parseXlsxRows(window._gpsEntries, sh.key);
-      buildGpsPreviewFromRows(rows, !window._gpsManualMode);
-      window._gpsManualMode = false;
+      const val = sel ? sel.value : "0";
+      const sheets = window._gpsSheets || [];
+      if (val === "ALL") {
+        window._gpsSelectedSheetIndices = sheets.map((_, i) => i);
+        document.querySelectorAll(".gps-sheet-cb").forEach(cb => { cb.checked = true; });
+      } else if (val !== "MULTI") {
+        const idx = Number(val) || 0;
+        window._gpsSelectedSheetIndices = [idx];
+        document.querySelectorAll(".gps-sheet-cb").forEach(cb => { cb.checked = Number(cb.value) === idx; });
+      }
+      onGpsModeOrSheetChange();
     }
 
-    function buildGpsPreviewFromRows(rows, autoDetectMode = false) {
+    function onGpsSheetCheckboxChange() {
+      const checked = Array.from(document.querySelectorAll(".gps-sheet-cb:checked")).map(cb => Number(cb.value));
+      window._gpsSelectedSheetIndices = checked;
+      const sel = document.getElementById("gpsSheetSelect");
+      const total = (window._gpsSheets || []).length;
+      if (sel) {
+        if (checked.length === total && total > 1) sel.value = "ALL";
+        else if (checked.length === 1) sel.value = String(checked[0]);
+        else sel.value = "MULTI";
+      }
+      onGpsModeOrSheetChange();
+    }
+
+    function toggleAllGpsSheets(checkAll) {
+      document.querySelectorAll(".gps-sheet-cb").forEach(cb => { cb.checked = Boolean(checkAll); });
+      onGpsSheetCheckboxChange();
+    }
+
+    function onGpsModeOrSheetChange() {
+      const sheets = window._gpsSheets || [];
+      if (!sheets.length) return;
+      const indices = Array.isArray(window._gpsSelectedSheetIndices) && window._gpsSelectedSheetIndices.length
+        ? window._gpsSelectedSheetIndices
+        : (document.querySelectorAll(".gps-sheet-cb").length ? [] : [Number(document.getElementById("gpsSheetSelect")?.value || 0) || 0]);
+      if (!indices.length) {
+        window._gpsPreviewRows = [];
+        renderGpsPreviewTable();
+        return;
+      }
+      const combined = [];
+      const autoMode = !window._gpsManualMode;
+      indices.forEach((idx, pos) => {
+        const sh = sheets[idx];
+        if (!sh) return;
+        const rows = sh.rows || parseXlsxRows(window._gpsEntries, sh.key);
+        const part = buildGpsPreviewFromRows(rows, autoMode && pos === 0, true);
+        if (Array.isArray(part) && part.length) combined.push(...part);
+      });
+      window._gpsPreviewRows = combined;
+      window._gpsManualMode = false;
+      renderGpsPreviewTable();
+    }
+
+    function buildGpsPreviewFromRows(rows, autoDetectMode = false, returnOnly = false) {
       const modeSel = document.getElementById("gpsReportTypeSelect");
       if (!rows || !rows.length) {
         window._gpsPreviewRows = [];
@@ -14092,6 +14171,11 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
           const matchedCode = excludedReason ? "" : matchDriverByGpsName(rawDriver);
           if (!excludedReason && !matchedCode) excludedReason = "غير مسجل بكشف السائقين";
+          const existingRec = matchedCode ? getDayLog(matchedCode, iso, false) : null;
+          if (!excludedReason && isNonPresentDay(existingRec)) {
+            const stBadge = getBatchDayStatusBadge(existingRec);
+            excludedReason = `السائق غير حاضر (${stBadge ? stBadge.txt : "غياب/إجازة/راحة"})`;
+          }
           let checked = !excludedReason && Boolean(matchedCode) && (nNote === "مخالفه" || nNote === "");
           const nVio = normGpsName(vioType);
           const counterKey = nVio.includes("سرعه") ? "speeding" : (nVio.includes("تلكع") ? "lateDep" : "route");
@@ -14100,7 +14184,6 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           const gpsKey = `vio|${iso}|${counterKey}|${normGpsName(placeVal)}|${r}`;
           const rowSlot = `vio|${iso}|${r}`;
           const rowHash = `${counterKey}|${vioLabel}|${detailStr}`;
-          const existingRec = matchedCode ? getDayLog(matchedCode, iso, false) : null;
           const prevEntry = (existingRec && existingRec._gpsEntries && existingRec._gpsEntries[rowSlot]) ? existingRec._gpsEntries[rowSlot] : null;
           const isLegacySynced = !prevEntry && existingRec && Array.isArray(existingRec._gpsKeys) && existingRec._gpsKeys.includes(gpsKey);
           const isSameSynced = Boolean((prevEntry && prevEntry.hash === rowHash) || isLegacySynced);
@@ -14144,12 +14227,16 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             const matchedCode = excludedReason ? "" : matchDriverByGpsName(part);
             let rowExcludedReason = excludedReason;
             if (!rowExcludedReason && !matchedCode) rowExcludedReason = "غير مسجل بكشف السائقين";
+            const existingRec = matchedCode ? getDayLog(matchedCode, iso, false) : null;
+            if (!rowExcludedReason && isNonPresentDay(existingRec)) {
+              const stBadge = getBatchDayStatusBadge(existingRec);
+              rowExcludedReason = `السائق غير حاضر (${stBadge ? stBadge.txt : "غياب/إجازة/راحة"})`;
+            }
             let checked = !rowExcludedReason && isDriverFault && Boolean(matchedCode);
             const detailStr = [branch, dur, reason || "سبب فاضي"].filter(Boolean).join(" • ");
             const gpsKey = `del|${iso}|${normGpsName(branch)}|${r}|${idxPart}`;
             const rowSlot = `del|${iso}|${r}|${idxPart}`;
             const rowHash = `deliveryTime|تأخير سائق (تسليم الطلب)|${detailStr}`;
-            const existingRec = matchedCode ? getDayLog(matchedCode, iso, false) : null;
             const prevEntry = (existingRec && existingRec._gpsEntries && existingRec._gpsEntries[rowSlot]) ? existingRec._gpsEntries[rowSlot] : null;
             const isLegacySynced = !prevEntry && existingRec && Array.isArray(existingRec._gpsKeys) && existingRec._gpsKeys.includes(gpsKey);
             const isSameSynced = Boolean((prevEntry && prevEntry.hash === rowHash) || isLegacySynced);
@@ -14181,6 +14268,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           });
         }
       }
+      if (returnOnly) return preview;
       window._gpsPreviewRows = preview;
       renderGpsPreviewTable();
     }
@@ -14252,8 +14340,10 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
     function confirmGpsImport() {
       const rows = (window._gpsPreviewRows || []).filter(x => x.checked && x.matchedCode && x.iso);
       if (!rows.length) { toast("⚠️ لا توجد صفوف محددة بسائقين مطابقين للحفظ"); return; }
-      let saved = 0, updated = 0, skippedDup = 0;
+      let saved = 0, updated = 0, skippedDup = 0, skippedNonPresent = 0;
       rows.forEach(x => {
+        const existingCheck = getDayLog(x.matchedCode, x.iso, false);
+        if (isNonPresentDay(existingCheck)) { skippedNonPresent++; return; }
         const rec = getDayLog(x.matchedCode, x.iso, true);
         if (!Array.isArray(rec._gpsKeys)) rec._gpsKeys = [];
         if (!rec._gpsEntries || typeof rec._gpsEntries !== "object") rec._gpsEntries = {};
@@ -14264,7 +14354,6 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           if (prev.counterKey && rec[prev.counterKey]) {
             rec[prev.counterKey] = Math.max(0, (Number(rec[prev.counterKey]) || 0) - 1);
           }
-          rec.absent = false;
           rec[x.counterKey] = (Number(rec[x.counterKey]) || 0) + 1;
           rec._gpsEntries[x.rowSlot] = { counterKey: x.counterKey, hash: x.rowHash, vioType: x.vioType, detail: x.detail };
           if (!rec._gpsKeys.includes(x.gpsKey)) rec._gpsKeys.push(x.gpsKey);
@@ -14274,7 +14363,6 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         } else {
           rec._gpsKeys.push(x.gpsKey);
           if (x.rowSlot) rec._gpsEntries[x.rowSlot] = { counterKey: x.counterKey, hash: x.rowHash, vioType: x.vioType, detail: x.detail };
-          rec.absent = false;
           rec[x.counterKey] = (Number(rec[x.counterKey]) || 0) + 1;
           const notePart = `GPS: ${x.vioType}${x.detail ? " (" + x.detail + ")" : ""}`;
           rec.extraNote = rec.extraNote ? `${rec.extraNote} | ${notePart}` : notePart;
@@ -14288,6 +14376,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const parts = [`✓ تم اعتماد ${saved} بند جديد`];
       if (updated) parts.push(`تحديث ${updated} صف معدّل`);
       if (skippedDup) parts.push(`تخطي ${skippedDup} مكرر`);
+      if (skippedNonPresent) parts.push(`استبعاد ${skippedNonPresent} (غير حاضر)`);
       toast(parts.join(" • "));
     }
 
@@ -15147,6 +15236,12 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const sigStatus = document.getElementById("penSigStatus").value;
       const drv = findDriverByCode(code);
       if (!drv || !date || !reason) { toast("⚠️ أدخل كود السائق وتاريخ المخالفة وأسباب الجزاء"); return; }
+      const dayRec = getDayLog(drv.code, date, false);
+      if (isNonPresentDay(dayRec)) {
+        const st = getBatchDayStatusBadge(dayRec);
+        toast(`⛔ مرفوض: السائق ${drv.name} مسجل (${st ? st.txt : "غير حاضر / إجازة"}) في يوم ${date} ولا يمكن تسجيل جزاء`);
+        return;
+      }
       if (!Array.isArray(state.behavioralLogs)) state.behavioralLogs = [];
       state.behavioralLogs.push({
         id: "pen_" + Date.now(),
