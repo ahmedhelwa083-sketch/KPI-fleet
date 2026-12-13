@@ -12493,7 +12493,10 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       if (!isDriverActiveInMonth(d, monthStr)) return false;
       const hd = String(d.hireDate || "").trim();
       const ym = String(monthStr || "").slice(0, 7);
-      if (/^\d{4}-\d{2}/.test(hd) && hd.slice(0, 7) >= ym) return false;
+      const yr = ym.slice(0, 4);
+      const mo = Number(ym.slice(5, 7)) || 1;
+      const halfStartYm = `${yr}-${mo <= 6 ? "01" : "07"}`;
+      if (/^\d{4}-\d{2}/.test(hd) && hd.slice(0, 7) > halfStartYm) return false;
       const k = state.kpi[`${d.code}_${ym}`];
       const hasTechData = Boolean(k && k.tech && Object.values(k.tech).some(x => x && (x.m || x.n)));
       return hasTechData || loggedDaysCount >= 10;
@@ -12506,7 +12509,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       let totalVio = 0;
       let totalOt = 0;
       let greenCnt = 0, yellowCnt = 0, redCnt = 0;
-      const gradeCounts = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
+      const gradeCounts = { A: 0, B: 0, D: 0, E: 0 };
       const rows = [];
       const expiredList = [];
       const soonList = [];
@@ -12544,10 +12547,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
         if (s.totalScore >= 90) gradeCounts.A += 1;
         else if (s.totalScore >= 80) gradeCounts.B += 1;
-        else if (s.totalScore >= 70) gradeCounts.C += 1;
         else if (s.totalScore >= 60) gradeCounts.D += 1;
-        else if (s.totalScore >= 50) gradeCounts.E += 1;
-        else gradeCounts.F += 1;
+        else gradeCounts.E += 1;
 
         rows.push({ code: d.code, name: d.name, totalScore: s.totalScore, absDays: s.roll.absDays, vioCount, otHours: s.monthOt.monthOtHours, hasData: drvHasData, eligibleTop: isEligibleForTopDriver(d, monthStr, s.roll.loggedDaysCount) });
 
@@ -12563,26 +12564,27 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const count = activeMonthDrivers || 1;
       const avgScore = hasAnyData ? Math.round((totalScoreSum / count) * 10) / 10 : 0;
       const excellencePct = hasAnyData ? Math.round(((gradeCounts.A + gradeCounts.B) / count) * 1000) / 10 : 0;
-      const dataRows = rows.some(r => r.hasData) ? rows.filter(r => r.hasData) : rows;
-      const topPool = dataRows.some(r => r.eligibleTop) ? dataRows.filter(r => r.eligibleTop) : dataRows;
+      const finalGrades = hasAnyData ? gradeCounts : { A: 0, B: 0, D: 0, E: 0 };
+      const dataRows = hasAnyData ? rows.filter(r => r.hasData) : [];
+      const topPool = dataRows.filter(r => r.eligibleTop);
       const sortedDesc = topPool.slice().sort((a, b) => b.totalScore - a.totalScore || a.vioCount - b.vioCount);
       const sortedAsc = dataRows.slice().sort((a, b) => a.totalScore - b.totalScore || b.absDays - a.absDays || b.vioCount - a.vioCount);
 
       return {
         monthStr,
         hasAnyData,
-        count: activeMonthDrivers,
+        count: hasAnyData ? activeMonthDrivers : 0,
         avgScore,
         excellencePct,
-        gradeCounts,
-        greenCnt,
-        yellowCnt,
-        redCnt,
+        gradeCounts: finalGrades,
+        greenCnt: hasAnyData ? greenCnt : 0,
+        yellowCnt: hasAnyData ? yellowCnt : 0,
+        redCnt: hasAnyData ? redCnt : 0,
         totalAbs,
         totalVio,
         totalOt: Math.round(totalOt * 100) / 100,
-        top5: sortedDesc.slice(0, 5),
-        bottom5: sortedAsc.slice(0, 5),
+        top5: hasAnyData ? sortedDesc.slice(0, 5) : [],
+        bottom5: hasAnyData ? sortedAsc.slice(0, 5) : [],
         expiredList,
         soonList,
         hcExpiredList,
@@ -12651,20 +12653,18 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         : `<div style="font-size:0.78rem; color:#64748b; text-align:center; padding:12px;">لا توجد بيانات مسجلة لهذا الشهر.</div>`;
 
       const gradeMeta = [
-        { g: "A", lbl: "90%+", col: "#166534", bg: "#dcfce7" },
-        { g: "B", lbl: "80-89%", col: "#0369a1", bg: "#e0f2fe" },
-        { g: "C", lbl: "70-79%", col: "#a16207", bg: "#fef9c3" },
-        { g: "D", lbl: "60-69%", col: "#c2410c", bg: "#ffedd5" },
-        { g: "E", lbl: "50-59%", col: "#b91c1c", bg: "#fee2e2" },
-        { g: "F", lbl: "<50%", col: "#7f1d1d", bg: "#fecaca" }
+        { g: "A", title: "A — ممتاز", lbl: "90%+", col: "#166534", bg: "#dcfce7" },
+        { g: "B", title: "B — جيد جداً", lbl: "80-89%", col: "#a16207", bg: "#fef9c3" },
+        { g: "D", title: "D — جيد", lbl: "60-79%", col: "#0369a1", bg: "#e0f2fe" },
+        { g: "E", title: "E — ضعيف", lbl: "<60%", col: "#b91c1c", bg: "#fee2e2" }
       ];
       const totalN = Math.max(1, cur.count);
       const gradesHtml = gradeMeta.map(gm => {
         const cnt = cur.gradeCounts[gm.g] || 0;
-        const pct = Math.round((cnt / totalN) * 100);
+        const pct = cur.count ? Math.round((cnt / totalN) * 100) : 0;
         return `
-          <div style="background:${gm.bg}; border-radius:11px; padding:8px 6px; text-align:center; border:1px solid rgba(15,23,42,0.06);">
-            <div style="font-size:0.95rem; font-weight:900; color:${gm.col};">${gm.g}</div>
+          <div style="background:${gm.bg}; border-radius:11px; padding:9px 6px; text-align:center; border:1px solid rgba(15,23,42,0.06);">
+            <div style="font-size:0.86rem; font-weight:900; color:${gm.col};">${gm.title}</div>
             <div style="font-size:1.15rem; font-weight:900; color:#1e293b; line-height:1.2;">${cnt}</div>
             <div style="font-size:0.65rem; font-weight:800; color:#475569;">${gm.lbl} (${pct}%)</div>
           </div>`;
@@ -12730,10 +12730,10 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
         <div style="background:#fff; border:1px solid #e7d1cd; border-radius:14px; padding:13px; box-shadow:0 4px 14px rgba(88,56,48,0.04);">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
-            <div style="font-weight:900; color:#583830; font-size:0.88rem;">📊 توزيع التقديرات (A إلى F)</div>
+            <div style="font-weight:900; color:#583830; font-size:0.88rem;">📊 توزيع التقديرات (4 مستويات: A • B • D • E)</div>
             <span style="font-size:0.72rem; font-weight:800; color:#64748b;">إجمالي ${cur.count} سائق</span>
           </div>
-          <div class="exec-grades-grid">
+          <div class="exec-grades-grid" style="grid-template-columns:repeat(auto-fit, minmax(125px, 1fr));">
             ${gradesHtml}
           </div>
         </div>
