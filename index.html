@@ -17349,8 +17349,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 </script>
 
   <!-- ==================== نافذة رحلات الشهر (بند 2) ==================== -->
-  <div id="tripsCenterModal" class="modal-overlay hidden" onclick="if(event.target===this) closeTripsCenterModal()">
-    <div class="modal-card" style="max-width:640px;">
+  <div id="tripsCenterModal" class="modal-bg hidden" style="z-index:1266;" onclick="if(event.target===this) closeTripsCenterModal()">
+    <div class="modal-box" style="max-width:640px; max-height:92vh; overflow-y:auto;">
       <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
         <h3 style="margin:0; font-size:1rem; font-weight:900; color:#583830;">🚚 رحلات الشهر — بند 2 (متوسط عمليات التسليم)</h3>
         <button type="button" class="btn btn-soft" style="padding:4px 10px;" onclick="closeTripsCenterModal()">✕</button>
@@ -17374,8 +17374,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
   </div>
 
   <!-- ==================== نافذة نتيجة التحقيق ==================== -->
-  <div id="investigationModal" class="modal-overlay hidden" onclick="if(event.target===this) closeInvestigationModal()">
-    <div class="modal-card" style="max-width:720px;">
+  <div id="investigationModal" class="modal-bg hidden" style="z-index:1267;" onclick="if(event.target===this) closeInvestigationModal()">
+    <div class="modal-box" style="max-width:720px; max-height:92vh; overflow-y:auto;">
       <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
         <h3 style="margin:0; font-size:1rem; font-weight:900; color:#583830;">⚖️ تسجيل نتيجة التحقيق (لفت نظر / جزاءات)</h3>
         <button type="button" class="btn btn-soft" style="padding:4px 10px;" onclick="closeInvestigationModal()">✕</button>
