@@ -6884,6 +6884,14 @@
         <button type="button" class="btn btn-soft" style="padding:4px 10px;" onclick="closeAdminToolsHub()">✕</button>
       </div>
       <div class="admin-hub-grid">
+        <button type="button" class="admin-hub-card" onclick="closeAdminToolsHub(); openTripsCenterModal()">
+          <div class="admin-hub-card-title">🚚 رحلات الشهر — بند 2 (تصدير / استيراد Excel)</div>
+          <div class="admin-hub-card-desc">تصدير كشف بأيام العمل من الجدول، إدخال عدد الرحلات، واستيرادها لحساب بند 2 تلقائياً.</div>
+        </button>
+        <button type="button" class="admin-hub-card" onclick="closeAdminToolsHub(); openInvestigationModal()">
+          <div class="admin-hub-card-title">⚖️ نتيجة التحقيق (لفت نظر / جزاءات)</div>
+          <div class="admin-hub-card-desc">لفت النظر يخصم 1 درجة من الجدارات، والجزاء بالأيام يسمّع في بند 3 (درجة أداء السائق).</div>
+        </button>
         <button type="button" class="admin-hub-card" onclick="closeAdminToolsHub(); openGpsImportModal()">
           <div class="admin-hub-card-title">🛰️ استيراد تقارير الـ GPS (المخالفات + الفروع)</div>
           <div class="admin-hub-card-desc">سحب شيتات السرعة وخط السير والتلكع وتأخيرات الفروع، واستبعاد «مصرح بها» و«تحميل» تلقائياً قبل الحفظ.</div>
@@ -7837,7 +7845,7 @@ function doPost(e) {
 
     const TECH_ITEMS = [
       { id: "t1", title: "1. نسبة الالتزام بمعدل الحضور", desc: "المستهدف 22 يوم عمل فعلي شهرياً (أيام العمل ÷ 22 × 100) — وأي غياب يصفّر التقييم الفني بالكامل", w: 0.10, mode: "pct", def: 100 },
-      { id: "t2", title: "2. متوسط عدد عمليات التسليم لكل سائق", desc: "عدد الرحلات المنفذة ÷ عدد ساعات العمل × 100 (شهري)", w: 0.15, mode: "pct", def: 100 },
+      { id: "t2", title: "2. متوسط عدد عمليات التسليم لكل سائق", desc: "عدد الرحلات المنفذة ÷ عدد أيام العمل الفعلية من الجدول × 100 (المخطط: رحلة/وردية • بحد أقصى 100%)", w: 0.15, mode: "pct", def: 100 },
       { id: "t3", title: "3. درجة أداء السائق", desc: "الحفاظ على سيارات الأسطول والتبريد — مرتبطة بعدد المخالفات/التلفيات (المستهدف 3 • -33.3%/مخالفة)", w: 0.15, mode: "d33", def: 0 },
       { id: "t4", title: "4. نسبة السائقين الذين يتبعون حدود السرعة واللوائح", desc: "مرتبطة بمخالفات السرعة واللوائح × -50% (0=100%، 1=50%، 2+=0%)", w: 0.10, mode: "d50", def: 0 },
       { id: "t5", title: "5. درجة رضا العملاء", desc: "عدم شكوى العملاء — مرتبطة بعدد الشكاوى × -50%", w: 0.10, mode: "d50", def: 0 },
@@ -7926,6 +7934,8 @@ function doPost(e) {
       logs: JSON.parse(JSON.stringify(STARTER_LOGS)),
       kpi: {},
       compHalf: {},
+      investigationLogs: [],
+      tripsTargets: {},
       photos: {},
       shiftPresets: EXACT_ORDERED_SHIFT_PRESETS.map(p => ({ ...p })),
       maxMonthlyOvertime: 60,
@@ -8216,6 +8226,8 @@ function doPost(e) {
         state.kpi = parsed.kpi && typeof parsed.kpi === "object" ? parsed.kpi : {};
         state.compHalf = parsed.compHalf && typeof parsed.compHalf === "object" ? parsed.compHalf : {};
         state.behavioralLogs = Array.isArray(parsed.behavioralLogs) ? parsed.behavioralLogs : [];
+        state.investigationLogs = Array.isArray(parsed.investigationLogs) ? parsed.investigationLogs : [];
+        state.tripsTargets = (parsed.tripsTargets && typeof parsed.tripsTargets === "object") ? parsed.tripsTargets : {};
         state.officialHolidays = (parsed.officialHolidays && typeof parsed.officialHolidays === "object" && !Array.isArray(parsed.officialHolidays)) ? parsed.officialHolidays : { ...DEFAULT_EGYPT_HOLIDAYS };
         state.deletedOfficialHolidays = (parsed.deletedOfficialHolidays && typeof parsed.deletedOfficialHolidays === "object" && !Array.isArray(parsed.deletedOfficialHolidays)) ? parsed.deletedOfficialHolidays : {};
         state.photos = parsed.photos && typeof parsed.photos === "object" ? parsed.photos : {};
@@ -9090,8 +9102,17 @@ function doPost(e) {
         }
       }
       const _fRates = (typeof getMonthFleetRates === "function") ? getMonthFleetRates(monthStr) : { t6: 100, t7: 100 };
-      if (!m.tech.t2.m) m.tech.t2.v = 100;
-      if (!m.tech.t3.m) m.tech.t3.v = totals.vehicle;
+      const _t2Trips = m.tech.t2.trips;
+      const _t2Target = (typeof getMonthTripsTarget === "function") ? getMonthTripsTarget(monthStr) : 1;
+      if (_t2Trips !== undefined && _t2Trips !== null && _t2Trips !== "") {
+        if (workDays > 0 && _t2Target > 0) {
+          m.tech.t2.v = Math.min(100, Math.round((((Number(_t2Trips) / workDays) / _t2Target) * 100) * 10) / 10);
+        }
+      } else if (!m.tech.t2.m) {
+        m.tech.t2.v = 100;
+      }
+      const _invPenDays = (typeof getMonthInvestigationPenaltyDays === "function") ? getMonthInvestigationPenaltyDays(code, monthStr) : 0;
+      if (!m.tech.t3.m) m.tech.t3.v = totals.vehicle + _invPenDays;
       if (!m.tech.t4.m) m.tech.t4.v = totals.speeding + totals.uniform + totals.route;
       if (!m.tech.t5.m) m.tech.t5.v = totals.complaint;
       if (!m.tech.t6.m) m.tech.t6.v = Math.max(0, _fRates.t6 - totals.deliveryTime * 10);
@@ -9101,7 +9122,7 @@ function doPost(e) {
 
       const issuesSum = Object.values(totals).reduce((acc, n) => acc + n, 0) + absDays;
       const loggedDaysCount = monthDays.filter(d => dayHasData(dayMap[d])).length;
-      return { absDays, restDays, annualDays, sickDays, excessRest, excessAnnual, totals, issuesSum, loggedDaysCount, upToDay: upToDay || `${monthStr}-99` };
+      return { absDays, restDays, annualDays, sickDays, workDays, excessRest, excessAnnual, totals, issuesSum, loggedDaysCount, upToDay: upToDay || `${monthStr}-99` };
     }
 
     function itemPercent(item, rawVal) {
@@ -9874,7 +9895,31 @@ function doPost(e) {
       ];
 
       const evGrid = document.getElementById("dailyEventsGrid");
-      evGrid.innerHTML = band1Html + officialBands.map(b => {
+      const t2Pct = s.absZeroTech ? 0 : itemPercent(TECH_ITEMS[1], mKpiLive.tech.t2?.v ?? 100);
+      const t2Cls = s.absZeroTech ? "b-red" : badgeClass(TECH_ITEMS[1], t2Pct, mKpiLive.tech.t2?.v ?? 100);
+      const t2TripsVal = (mKpiLive.tech.t2?.trips !== undefined && mKpiLive.tech.t2?.trips !== null && mKpiLive.tech.t2?.trips !== "") ? mKpiLive.tech.t2.trips : "";
+      const t2WorkDays = s.roll.workDays || 0;
+      const t2AvgStr = (t2TripsVal !== "" && t2WorkDays > 0) ? (Number(t2TripsVal) / t2WorkDays).toFixed(2) : "—";
+      const band2Html = `
+        <div class="ev-box ${s.absZeroTech ? 'alert' : ''}" style="grid-column: 1 / -1; background:#f8fafc; border-color:#cbd5e1;">
+          <div class="ev-head">
+            <span class="ev-title">2️⃣ ${escHtml(TECH_ITEMS[1].title)} <span class="w-pill">وزن 15%</span></span>
+            <span class="alert-chip ${t2Cls}" style="margin:0;">${s.absZeroTech ? '0% (غياب)' : `${t2Pct}%`}</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:6px; font-size:0.75rem; font-weight:700; color:#334155;">
+            <div>
+              أيام العمل من الجدول: <strong>${t2WorkDays} يوم</strong>
+              • المتوسط / وردية: <strong>${t2AvgStr}</strong>
+              <span style="color:#64748b;">(المخطط: 1 رحلة/وردية • سقف 100%)</span>
+            </div>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-weight:800; color:var(--primary);">
+              عدد الرحلات:
+              <input type="number" min="0" step="1" class="input" style="width:82px; padding:4px 8px; font-weight:900;" placeholder="الرحلات" value="${escAttr(t2TripsVal)}" onchange="onKpiTripsChange(this.value)" />
+            </label>
+          </div>
+        </div>
+      `;
+      evGrid.innerHTML = band1Html + band2Html + officialBands.map(b => {
         const pct = s.absZeroTech ? 0 : itemPercent(b.item, b.val);
         const cls = s.absZeroTech ? "b-red" : badgeClass(b.item, pct, b.val);
         const hasAny = s.absZeroTech || b.counters.some(c => (Number(rec[c.key]) || 0) > 0 || (Number(s.roll.totals[c.key]) || 0) > 0);
@@ -10462,6 +10507,13 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
               <input type="number" min="0" max="100" step="0.1" class="input" style="width:74px; display:inline-block; padding:4px 6px; margin-right:4px;" value="${_fr.t7}" onchange="setMonthFleetRate('${escAttr(monthStr)}','t7',this.value)" />
             </label>
           </div>
+          <div style="width:100%; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px dashed #cbd5e1;">
+            <span style="font-size:0.74rem; font-weight:800; color:#334155;">🚚 رحلات الشهر (بند 2 — يقسم تلقائياً على أيام العمل من الجدول):</span>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn btn-excel" style="padding:5px 10px; font-size:0.72rem;" onclick="exportMonthlyTripsExcel('${escAttr(monthStr)}')">📤 تصدير إكسيل الرحلات</button>
+              <button type="button" class="btn btn-soft" style="padding:5px 10px; font-size:0.72rem;" onclick="triggerTripsExcelImport('${escAttr(monthStr)}')">📥 استيراد إكسيل الرحلات</button>
+            </div>
+          </div>
         </div>
       ` : "";
       const isAbsZero = (secKey === "tech" && roll.absDays > 0);
@@ -10483,6 +10535,21 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
               </div>
               <span class="w-pill">وزن ${item.w.toFixed(2)}</span>
             </div>
+            ${(secKey === 'tech' && item.id === 't2') ? (() => {
+              const _tr = (entry.trips !== undefined && entry.trips !== null && entry.trips !== "") ? entry.trips : "";
+              const _wd = roll.workDays || 0;
+              const _avg = (_tr !== "" && _wd > 0) ? (Number(_tr) / _wd).toFixed(2) : "—";
+              return `
+                <div style="margin-top:8px; padding:8px 10px; border-radius:8px; background:#f8fafc; border:1px solid #cbd5e1; display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:0.75rem; font-weight:800; color:#334155;">
+                  <label style="display:inline-flex; align-items:center; gap:6px; color:var(--primary);">
+                    عدد الرحلات المنفذة:
+                    <input type="number" min="0" step="1" class="input" style="width:90px; padding:4px 8px; font-weight:900;" placeholder="مثلاً 22" value="${escAttr(_tr)}" onchange="onKpiTripsChange(this.value)" />
+                  </label>
+                  <span>أيام العمل من الجدول: <strong>${_wd} يوم</strong></span>
+                  <span>المتوسط / وردية: <strong>${_avg}</strong></span>
+                </div>
+              `;
+            })() : ""}
             <div class="kpi-inputs">
               <div>
                 <label class="ot-lbl">${unitLbl}</label>
@@ -10523,9 +10590,139 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         const m = getMonthKpi(activeCode, monthStr);
         m.tech[itemId].v = numVal;
         m.tech[itemId].m = true;
+        if (itemId === "t2") m.tech.t2.trips = null;
       }
       saveStore();
       renderCard();
+    }
+
+
+    function onKpiTripsChange(val) {
+      if (!activeCode) return;
+      const monthStr = (activeDay || getTodayIso()).slice(0, 7);
+      const m = getMonthKpi(activeCode, monthStr);
+      const trimmed = String(val ?? "").trim();
+      if (trimmed === "") {
+        m.tech.t2.trips = null;
+        m.tech.t2.m = false;
+        m.tech.t2.v = 100;
+      } else {
+        const trips = Math.max(0, Number(trimmed) || 0);
+        const roll = syncMonthRollup(activeCode, monthStr, 22, activeDay);
+        const wd = roll.workDays || 0;
+        m.tech.t2.trips = trips;
+        m.tech.t2.m = true;
+        if (wd > 0) {
+          const _tgt = getMonthTripsTarget(monthStr); m.tech.t2.v = Math.min(100, Math.round((((trips / wd) / _tgt) * 100) * 10) / 10);
+        } else {
+          alert("⚠️ لا توجد أيام عمل مسجلة في الجدول لهذا السائق في هذا الشهر؛ تم حفظ عدد الرحلات لحين رفع الجدول.");
+        }
+      }
+      saveStore();
+      renderCard();
+    }
+
+    function exportMonthlyTripsExcel(monthStr) {
+      if (typeof XLSX === "undefined") { alert("⚠️ مكتبة Excel غير محملة."); return; }
+      const mStr = monthStr || (activeDay || getTodayIso()).slice(0, 7);
+      const drivers = getActiveDrivers();
+      const rows = drivers.map((drv, idx) => {
+        const roll = syncMonthRollup(drv.code, mStr, 22);
+        const mk = getMonthKpi(drv.code, mStr);
+        const trips = (mk.tech.t2?.trips !== undefined && mk.tech.t2?.trips !== null && mk.tech.t2?.trips !== "") ? Number(mk.tech.t2.trips) : "";
+        const wd = roll.workDays || 0;
+        const avg = (trips !== "" && wd > 0) ? Number((trips / wd).toFixed(2)) : "";
+        const pct = itemPercent(TECH_ITEMS[1], mk.tech.t2?.v ?? 100);
+        return {
+          "#": idx + 1,
+          "الكود الوظيفي": Number(drv.code) || drv.code,
+          "اسم السائق": drv.name || "",
+          "الشهر": mStr,
+          "أيام العمل من الجدول": wd,
+          "عدد الرحلات المنفذة": trips,
+          "المتوسط / وردية": avg,
+          "النسبة % (المخطط 1)": pct
+        };
+      });
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws["!cols"] = [{ wch: 5 }, { wch: 14 }, { wch: 28 }, { wch: 11 }, { wch: 20 }, { wch: 20 }, { wch: 16 }, { wch: 20 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "رحلات الشهر");
+      XLSX.writeFile(wb, `كشف_رحلات_السائقين_${mStr}.xlsx`);
+    }
+
+    function triggerTripsExcelImport(monthStr) {
+      window._tripsImportMonth = monthStr || (activeDay || getTodayIso()).slice(0, 7);
+      let inp = document.getElementById("tripsExcelFileInput");
+      if (!inp) {
+        inp = document.createElement("input");
+        inp.type = "file";
+        inp.id = "tripsExcelFileInput";
+        inp.accept = ".xlsx,.xls,.csv";
+        inp.style.display = "none";
+        inp.onchange = handleTripsExcelImport;
+        document.body.appendChild(inp);
+      }
+      inp.value = "";
+      inp.click();
+    }
+
+    function handleTripsExcelImport(e) {
+      const file = e.target?.files?.[0];
+      if (!file) return;
+      if (typeof XLSX === "undefined") { alert("⚠️ مكتبة Excel غير محملة."); return; }
+      const mStr = window._tripsImportMonth || (activeDay || getTodayIso()).slice(0, 7);
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+          let updated = 0;
+          let noWorkDays = 0;
+          const drivers = getActiveDrivers();
+          rows.forEach(row => {
+            const keys = Object.keys(row);
+            const codeKey = keys.find(k => /كود|code/i.test(k));
+            const nameKey = keys.find(k => /اسم|سائق|driver|name/i.test(k));
+            const tripsKey = keys.find(k => /رحلات|رحل|نقلات|تسليم|trips/i.test(k));
+            if (!tripsKey || row[tripsKey] === "" || row[tripsKey] === null || row[tripsKey] === undefined) return;
+            const tripsVal = Number(row[tripsKey]);
+            if (!Number.isFinite(tripsVal) || tripsVal < 0) return;
+
+            let drv = null;
+            if (codeKey && row[codeKey] !== "") {
+              const cStr = String(row[codeKey]).trim();
+              drv = drivers.find(d => String(d.code).trim() === cStr);
+            }
+            if (!drv && nameKey && row[nameKey]) {
+              const nStr = String(row[nameKey]).trim();
+              drv = drivers.find(d => String(d.name || "").trim() === nStr);
+            }
+            if (!drv) return;
+
+            const mk = getMonthKpi(drv.code, mStr);
+            const roll = syncMonthRollup(drv.code, mStr, 22);
+            const wd = roll.workDays || 0;
+            mk.tech.t2.trips = tripsVal;
+            mk.tech.t2.m = true;
+            if (wd > 0) {
+              const _tgt = getMonthTripsTarget(mStr); mk.tech.t2.v = Math.min(100, Math.round((((tripsVal / wd) / _tgt) * 100) * 10) / 10);
+            } else {
+              noWorkDays++;
+            }
+            updated++;
+          });
+          saveStore();
+          if (typeof renderCard === "function") renderCard();
+          if (typeof renderExecDashboardIfOpen === "function") renderExecDashboardIfOpen();
+          alert(`✅ تم استيراد رحلات شهر ${mStr} لعدد ${updated} سائق بنجاح.` + (noWorkDays > 0 ? `
+⚠️ تنبيه: ${noWorkDays} سائق بدون أيام عمل في الجدول لهذا الشهر.` : ""));
+        } catch (err) {
+          alert("⚠️ تعذر قراءة ملف الإكسيل: " + (err?.message || err));
+        }
+      };
+      reader.readAsArrayBuffer(file);
     }
 
     function onKpiNoteChange(secKey, itemId, val) {
@@ -12242,6 +12439,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       state.monthFleetRates = (_rates && typeof _rates === "object" && !Array.isArray(_rates)) ? _rates : {};
       state.compHalf = (obj.compHalf && typeof obj.compHalf === "object" && !Array.isArray(obj.compHalf)) ? obj.compHalf : {};
       state.behavioralLogs = Array.isArray(obj.behavioralLogs) ? obj.behavioralLogs : [];
+      state.investigationLogs = Array.isArray(obj.investigationLogs) ? obj.investigationLogs : [];
+      state.tripsTargets = (obj.tripsTargets && typeof obj.tripsTargets === "object" && !Array.isArray(obj.tripsTargets)) ? obj.tripsTargets : {};
       state.officialHolidays = (obj.officialHolidays && typeof obj.officialHolidays === "object" && !Array.isArray(obj.officialHolidays)) ? obj.officialHolidays : { ...DEFAULT_EGYPT_HOLIDAYS };
       state.deletedOfficialHolidays = (obj.deletedOfficialHolidays && typeof obj.deletedOfficialHolidays === "object" && !Array.isArray(obj.deletedOfficialHolidays)) ? obj.deletedOfficialHolidays : {};
       state.photos = (obj.photos && typeof obj.photos === "object" && !Array.isArray(obj.photos)) ? obj.photos : {};
@@ -16928,5 +17127,295 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       obs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
       window.addEventListener("DOMContentLoaded", () => { try { window.syncBodyScrollLock(); } catch (_) {} });
     })();
-  </script>
+  
+    function getMonthTripsTarget(monthStr) {
+      const mStr = monthStr || (activeDay || getTodayIso()).slice(0, 7);
+      const t = state.tripsTargets && state.tripsTargets[mStr];
+      return (Number(t) > 0) ? Number(t) : 1;
+    }
+
+    function onTripsModalTargetChange(val) {
+      const mStr = document.getElementById("tripsModalMonth")?.value || (activeDay || getTodayIso()).slice(0, 7);
+      const n = Number(val);
+      if (!state.tripsTargets || typeof state.tripsTargets !== "object") state.tripsTargets = {};
+      state.tripsTargets[mStr] = (Number.isFinite(n) && n > 0) ? n : 1;
+      saveStore();
+      refreshTripsCenterPreview();
+      if (typeof renderCard === "function" && activeCode) renderCard();
+    }
+
+    function openTripsCenterModal() {
+      const mStr = (activeDay || getTodayIso()).slice(0, 7);
+      document.getElementById("tripsModalMonth").value = mStr;
+      document.getElementById("tripsModalTarget").value = getMonthTripsTarget(mStr);
+      refreshTripsCenterPreview();
+      document.getElementById("tripsCenterModal").classList.remove("hidden");
+    }
+    function closeTripsCenterModal() { document.getElementById("tripsCenterModal").classList.add("hidden"); }
+
+    function refreshTripsCenterPreview() {
+      const mStr = document.getElementById("tripsModalMonth").value || (activeDay || getTodayIso()).slice(0, 7);
+      document.getElementById("tripsModalTarget").value = getMonthTripsTarget(mStr);
+      const drivers = getActiveDrivers();
+      let withDays = 0;
+      let withTrips = 0;
+      drivers.forEach(d => {
+        const roll = syncMonthRollup(d.code, mStr, 22);
+        if ((roll.workDays || 0) > 0) withDays++;
+        const mk = getMonthKpi(d.code, mStr);
+        if (mk.tech.t2?.trips !== undefined && mk.tech.t2?.trips !== null && mk.tech.t2?.trips !== "") withTrips++;
+      });
+      document.getElementById("tripsCenterSummary").innerHTML =
+        `الشهر: <strong>${escHtml(mStr)}</strong> • السائقون النشطون: <strong>${drivers.length}</strong> • لهم أيام عمل بالجدول: <strong>${withDays}</strong> • مسجل لهم رحلات: <strong>${withTrips}</strong><br><span style="color:#64748b;">1) اضغط «تصدير إكسيل الرحلات» ليخرج لك الكشف بأيام العمل من الجدول. 2) املأ عمود «عدد الرحلات المنفذة» واحفظه. 3) اضغط «استيراد إكسيل الرحلات».</span>`;
+    }
+
+    function getMonthInvestigationPenaltyDays(code, monthStr) {
+      if (!Array.isArray(state.investigationLogs)) return 0;
+      return state.investigationLogs
+        .filter(x => x && String(x.code) === String(code) && x.monthStr === monthStr && x.resultType === "penalty")
+        .reduce((sum, x) => sum + Math.max(0, Number(x.penaltyDays) || 0), 0);
+    }
+
+    function openInvestigationModal(prefillCode) {
+      document.getElementById("invCode").value = prefillCode || "";
+      document.getElementById("invDate").value = activeDay || getTodayIso();
+      document.getElementById("invResultType").value = "notice";
+      document.getElementById("invPenaltyDays").value = "1";
+      document.getElementById("invNote").value = "";
+      toggleInvPenaltyDays();
+      lookupInvestigationDriver();
+      renderInvestigationList();
+      document.getElementById("investigationModal").classList.remove("hidden");
+    }
+    function closeInvestigationModal() { document.getElementById("investigationModal").classList.add("hidden"); }
+
+    function toggleInvPenaltyDays() {
+      const tp = document.getElementById("invResultType").value;
+      document.getElementById("invDaysWrap").style.display = (tp === "penalty") ? "block" : "none";
+    }
+
+    function lookupInvestigationDriver() {
+      const code = normalizeRosterCode(document.getElementById("invCode").value);
+      const drv = findDriverByCode(code);
+      const box = document.getElementById("invDriverBox");
+      if (!drv) {
+        box.style.background = "#f8fafc"; box.style.borderColor = "#e2e8f0"; box.style.color = "#583830";
+        box.textContent = "أدخل كود السائق لعرض الاسم...";
+      } else {
+        box.style.background = "#f0fdf4"; box.style.borderColor = "#86efac"; box.style.color = "#166534";
+        box.textContent = `✓ السائق: ${drv.name} (كود ${drv.code})`;
+      }
+      renderInvestigationList();
+    }
+
+    function adjustHalfYearCompScoreByDelta(code, monthStr, delta) {
+      const info = getHalfYearKey(code, monthStr);
+      if (!state.compHalf || typeof state.compHalf !== "object") state.compHalf = {};
+      const prev = getHalfYearCompEntry(code, monthStr);
+      const behaviors = Array.isArray(prev.behaviors) && prev.behaviors.length === 10
+        ? prev.behaviors.map(v => Math.max(0, Math.min(3, Number(v) || 0)))
+        : Array(10).fill(Math.round(((Number(prev.score20 ?? 20) / 20) * 3) * 100) / 100);
+
+      // خصم/استرجاع درجة لفت النظر من جدارة "4. المساءلة (Accountability)" — السلوكين 7 و 8 (index 6, 7)
+      let rem = Number(delta) || 0;
+      if (rem < 0) {
+        let take = Math.abs(rem);
+        const take7 = Math.min(behaviors[7], take);
+        behaviors[7] = Math.round((behaviors[7] - take7) * 100) / 100;
+        take = Math.round((take - take7) * 100) / 100;
+        if (take > 0) {
+          const take6 = Math.min(behaviors[6], take);
+          behaviors[6] = Math.round((behaviors[6] - take6) * 100) / 100;
+        }
+      } else if (rem > 0) {
+        let add = rem;
+        const add6 = Math.min(3 - behaviors[6], add);
+        behaviors[6] = Math.round((behaviors[6] + add6) * 100) / 100;
+        add = Math.round((add - add6) * 100) / 100;
+        if (add > 0) {
+          const add7 = Math.min(3 - behaviors[7], add);
+          behaviors[7] = Math.round((behaviors[7] + add7) * 100) / 100;
+        }
+      }
+
+      const total30 = behaviors.reduce((a, b) => a + b, 0);
+      const nextScore20 = Math.round(((total30 / 30) * 20) * 10) / 10;
+      state.compHalf[info.key] = {
+        behaviors,
+        score20: nextScore20,
+        manual: true,
+        note: prev.note || "",
+        updatedAt: activeDay || getTodayIso()
+      };
+      const startM = info.half === 1 ? 1 : 7;
+      for (let mo = startM; mo < startM + 6; mo++) {
+        const mStr = `${info.year}-${String(mo).padStart(2, "0")}`;
+        const mk = getMonthKpi(code, mStr);
+        COMP_ITEMS.forEach((item, idx) => {
+          const v6 = Math.round((behaviors[idx * 2] + behaviors[idx * 2 + 1]) * 100) / 100;
+          mk.comp[item.id] = { v: v6, n: mk.comp[item.id]?.n || "" };
+        });
+      }
+      return nextScore20;
+    }
+
+    function saveInvestigationEntry() {
+      const code = normalizeRosterCode(document.getElementById("invCode").value);
+      const drv = findDriverByCode(code);
+      if (!drv) { alert("⚠️ من فضلك أدخل كود سائق صحيح."); return; }
+      const date = (document.getElementById("invDate").value || activeDay || getTodayIso()).trim();
+      const monthStr = date.slice(0, 7);
+      const resultType = document.getElementById("invResultType").value;
+      const penaltyDays = resultType === "penalty" ? Math.max(1, parseInt(document.getElementById("invPenaltyDays").value, 10) || 1) : 0;
+      const note = (document.getElementById("invNote").value || "").trim();
+
+      if (!Array.isArray(state.investigationLogs)) state.investigationLogs = [];
+      const entry = {
+        id: "inv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        code: drv.code,
+        name: drv.name,
+        date,
+        monthStr,
+        resultType,
+        penaltyDays,
+        note,
+        createdAt: new Date().toISOString()
+      };
+      state.investigationLogs.push(entry);
+
+      if (resultType === "notice") {
+        const newScore = adjustHalfYearCompScoreByDelta(drv.code, monthStr, -1);
+        alert(`✅ تم تسجيل «لفت نظر» للسائق ${drv.name} بتاريخ ${date}.
+تم خصم 1 درجة من الجدارات نصف السنوية (الرصيد الحالي: ${newScore}/20).`);
+      } else {
+        const mk = getMonthKpi(drv.code, monthStr);
+        mk.tech.t3.m = false;
+        syncMonthRollup(drv.code, monthStr, 22);
+        alert(`✅ تم تسجيل جزاء (${penaltyDays} يوم) للسائق ${drv.name} في شهر ${monthStr}.
+تم ترحيل ${penaltyDays} في بند 3 (درجة أداء السائق) لهذا الشهر.`);
+      }
+
+      saveStore();
+      document.getElementById("invNote").value = "";
+      renderInvestigationList();
+      if (typeof renderCard === "function" && activeCode) renderCard();
+      if (typeof renderExecDashboardIfOpen === "function") renderExecDashboardIfOpen();
+    }
+
+    function deleteInvestigationEntry(id) {
+      if (!Array.isArray(state.investigationLogs)) return;
+      const idx = state.investigationLogs.findIndex(x => x && x.id === id);
+      if (idx === -1) return;
+      const item = state.investigationLogs[idx];
+      state.investigationLogs.splice(idx, 1);
+      if (item.resultType === "notice") {
+        adjustHalfYearCompScoreByDelta(item.code, item.monthStr, +1);
+      } else {
+        const mk = getMonthKpi(item.code, item.monthStr);
+        mk.tech.t3.m = false;
+        syncMonthRollup(item.code, item.monthStr, 22);
+      }
+      saveStore();
+      renderInvestigationList();
+      if (typeof renderCard === "function" && activeCode) renderCard();
+      if (typeof renderExecDashboardIfOpen === "function") renderExecDashboardIfOpen();
+    }
+
+    function renderInvestigationList() {
+      const box = document.getElementById("invListBox");
+      if (!box) return;
+      const date = (document.getElementById("invDate").value || activeDay || getTodayIso()).trim();
+      const monthStr = date.slice(0, 7);
+      const codeFilter = normalizeRosterCode(document.getElementById("invCode").value);
+      const list = (state.investigationLogs || []).filter(x => x && x.monthStr === monthStr && (!codeFilter || String(x.code) === String(codeFilter)));
+      if (!list.length) {
+        box.innerHTML = `<div style="padding:12px; text-align:center; color:#64748b; font-size:0.78rem; font-weight:700;">لا توجد نتائج تحقيق مسجلة لشهر ${escHtml(monthStr)}.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(x => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px; background:#fff; font-size:0.76rem;">
+          <div>
+            <strong>${escHtml(x.name)} (${escHtml(x.code)})</strong> • ${escHtml(x.date)}<br>
+            <span style="color:${x.resultType === 'notice' ? '#b45309' : '#991b1b'}; font-weight:800;">
+              ${x.resultType === 'notice' ? '⚠️ لفت نظر (-1 درجة جدارات)' : `⚖️ جزاء ${x.penaltyDays} يوم (بند 3: درجة أداء السائق)`}
+            </span>
+            ${x.note ? ` — <span style="color:#475569;">${escHtml(x.note)}</span>` : ''}
+          </div>
+          <button type="button" class="btn btn-soft" style="padding:4px 8px; font-size:0.7rem; color:#991b1b;" onclick="deleteInvestigationEntry('${escAttr(x.id)}')">🗑️ حذف</button>
+        </div>
+      `).join("");
+    }
+
+</script>
+
+  <!-- ==================== نافذة رحلات الشهر (بند 2) ==================== -->
+  <div id="tripsCenterModal" class="modal-overlay hidden" onclick="if(event.target===this) closeTripsCenterModal()">
+    <div class="modal-card" style="max-width:640px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:1rem; font-weight:900; color:#583830;">🚚 رحلات الشهر — بند 2 (متوسط عمليات التسليم)</h3>
+        <button type="button" class="btn btn-soft" style="padding:4px 10px;" onclick="closeTripsCenterModal()">✕</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+        <div>
+          <label class="ot-lbl">الشهر</label>
+          <input type="month" id="tripsModalMonth" class="input" onchange="refreshTripsCenterPreview()" />
+        </div>
+        <div>
+          <label class="ot-lbl">المستهدف (رحلة / وردية)</label>
+          <input type="number" id="tripsModalTarget" min="0.1" step="0.1" class="input" value="1" onchange="onTripsModalTargetChange(this.value)" />
+        </div>
+      </div>
+      <div id="tripsCenterSummary" style="padding:10px 12px; border-radius:10px; background:#f8fafc; border:1px solid #cbd5e1; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:12px;"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-start;">
+        <button type="button" class="btn btn-excel" onclick="exportMonthlyTripsExcel(document.getElementById('tripsModalMonth').value)">📤 تصدير إكسيل الرحلات (بأيام العمل)</button>
+        <button type="button" class="btn btn-primary" onclick="triggerTripsExcelImport(document.getElementById('tripsModalMonth').value)">📥 استيراد إكسيل الرحلات وحساب بند 2</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة نتيجة التحقيق ==================== -->
+  <div id="investigationModal" class="modal-overlay hidden" onclick="if(event.target===this) closeInvestigationModal()">
+    <div class="modal-card" style="max-width:720px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:1rem; font-weight:900; color:#583830;">⚖️ تسجيل نتيجة التحقيق (لفت نظر / جزاءات)</h3>
+        <button type="button" class="btn btn-soft" style="padding:4px 10px;" onclick="closeInvestigationModal()">✕</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+        <div>
+          <label class="ot-lbl">كود السائق</label>
+          <input type="text" id="invCode" class="input" placeholder="مثلاً 504" oninput="lookupInvestigationDriver()" />
+        </div>
+        <div>
+          <label class="ot-lbl">التاريخ</label>
+          <input type="date" id="invDate" class="input" onchange="renderInvestigationList()" />
+        </div>
+      </div>
+      <div id="invDriverBox" style="padding:8px 12px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0; font-size:0.8rem; font-weight:800; color:#583830; margin-bottom:10px;">أدخل كود السائق لعرض الاسم...</div>
+      <div style="display:grid; grid-template-columns:2fr 1fr; gap:10px; margin-bottom:10px;">
+        <div>
+          <label class="ot-lbl">نتيجة التحقيق</label>
+          <select id="invResultType" class="input" onchange="toggleInvPenaltyDays()">
+            <option value="notice">لفت نظر (يخصم 1 درجة من الجدارات نصف السنوية)</option>
+            <option value="penalty">جزاء خصم أيام (يسمّع في بند 3: درجة أداء السائق)</option>
+          </select>
+        </div>
+        <div id="invDaysWrap" style="display:none;">
+          <label class="ot-lbl">عدد أيام الجزاء</label>
+          <input type="number" id="invPenaltyDays" min="1" step="1" class="input" value="1" />
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="ot-lbl">سبب / ملخص التحقيق</label>
+        <input type="text" id="invNote" class="input" placeholder="مثال: تحقيق رقم ... بسبب ..." />
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button type="button" class="btn btn-primary" onclick="saveInvestigationEntry()">✅ حفظ نتيجة التحقيق</button>
+      </div>
+      <div style="border-top:1px solid #e2e8f0; padding-top:10px;">
+        <div style="font-size:0.82rem; font-weight:900; color:#583830; margin-bottom:8px;">📋 سجل التحقيقات المسجلة لشهر التاريخ المختار</div>
+        <div id="invListBox" style="max-height:220px; overflow:auto;"></div>
+      </div>
+    </div>
+  </div>
+
 </body></html>
