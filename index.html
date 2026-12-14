@@ -10623,32 +10623,38 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
     }
 
     function exportMonthlyTripsExcel(monthStr) {
-      if (typeof XLSX === "undefined") { alert("⚠️ مكتبة Excel غير محملة."); return; }
       const mStr = monthStr || (activeDay || getTodayIso()).slice(0, 7);
-      const drivers = (Array.isArray(state.drivers) ? state.drivers : []);
-      const rows = drivers.map((drv, idx) => {
+      const target = getMonthTripsTarget(mStr);
+      const drivers = Array.isArray(state.drivers) ? state.drivers : [];
+      const rowsHtml = drivers.map((drv, idx) => {
         const roll = syncMonthRollup(drv.code, mStr, 22);
         const mk = getMonthKpi(drv.code, mStr);
         const trips = (mk.tech.t2?.trips !== undefined && mk.tech.t2?.trips !== null && mk.tech.t2?.trips !== "") ? Number(mk.tech.t2.trips) : "";
         const wd = roll.workDays || 0;
-        const avg = (trips !== "" && wd > 0) ? Number((trips / wd).toFixed(2)) : "";
+        const avg = (trips !== "" && wd > 0) ? (trips / wd).toFixed(2) : "";
         const pct = itemPercent(TECH_ITEMS[1], mk.tech.t2?.v ?? 100);
-        return {
-          "#": idx + 1,
-          "الكود الوظيفي": Number(drv.code) || drv.code,
-          "اسم السائق": drv.name || "",
-          "الشهر": mStr,
-          "أيام العمل من الجدول": wd,
-          "عدد الرحلات المنفذة": trips,
-          "المتوسط / وردية": avg,
-          "النسبة % (المخطط 1)": pct
-        };
-      });
-      const ws = XLSX.utils.json_to_sheet(rows);
-      ws["!cols"] = [{ wch: 5 }, { wch: 14 }, { wch: 28 }, { wch: 11 }, { wch: 20 }, { wch: 20 }, { wch: 16 }, { wch: 20 }];
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "رحلات الشهر");
-      XLSX.writeFile(wb, `كشف_رحلات_السائقين_${mStr}.xlsx`);
+        return `<tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td style="text-align:center;">${escHtml(drv.code)}</td>
+          <td style="text-align:right; padding:4px 10px;">${escHtml(drv.name || "")}</td>
+          <td style="text-align:center;">${escHtml(mStr)}</td>
+          <td style="text-align:center;">${wd}</td>
+          <td style="text-align:center; background:#fffbeb; font-weight:bold;">${trips}</td>
+          <td style="text-align:center;">${avg}</td>
+          <td style="text-align:center;">${trips !== "" ? pct + "%" : ""}</td>
+        </tr>`;
+      }).join("");
+      const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /><style>table{border-collapse:collapse;font-family:Tahoma,Arial,sans-serif;font-size:11pt;} th,td{border:1px solid #94a3b8;padding:5px 10px;text-align:center;white-space:nowrap;}</style></head><body dir="rtl">
+        <h3>كشف رحلات السائقين الشهري — بند 2 (الشهر: ${escHtml(mStr)} | المستهدف: ${target} رحلة/وردية)</h3>
+        <table border="1" style="border-collapse:collapse;">
+          <thead><tr style="background:#583830;color:#fff;">
+            <th>م</th><th>الكود الوظيفي</th><th>اسم السائق</th><th>الشهر</th><th>أيام العمل من الجدول</th><th>عدد الرحلات المنفذة</th><th>المتوسط / وردية</th><th>النسبة %</th>
+          </tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table></body></html>`;
+      const blob = new Blob(["\uFEFF" + doc], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      triggerFileDownload(blob, `كشف_رحلات_السائقين_${mStr}.xls`);
+      toast(`✓ تم تصدير كشف رحلات شهر ${mStr}`);
     }
 
     function triggerTripsExcelImport(monthStr) {
@@ -10667,62 +10673,87 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       inp.click();
     }
 
-    function handleTripsExcelImport(e) {
+    async function handleTripsExcelImport(e) {
       const file = e.target?.files?.[0];
       if (!file) return;
-      if (typeof XLSX === "undefined") { alert("⚠️ مكتبة Excel غير محملة."); return; }
       const mStr = window._tripsImportMonth || (activeDay || getTodayIso()).slice(0, 7);
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        try {
-          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
-          let updated = 0;
-          let noWorkDays = 0;
-          const drivers = (Array.isArray(state.drivers) ? state.drivers : []);
-          rows.forEach(row => {
-            const keys = Object.keys(row);
-            const codeKey = keys.find(k => /كود|code/i.test(k));
-            const nameKey = keys.find(k => /اسم|سائق|driver|name/i.test(k));
-            const tripsKey = keys.find(k => /رحلات|رحل|نقلات|تسليم|trips/i.test(k));
-            if (!tripsKey || row[tripsKey] === "" || row[tripsKey] === null || row[tripsKey] === undefined) return;
-            const tripsVal = Number(row[tripsKey]);
-            if (!Number.isFinite(tripsVal) || tripsVal < 0) return;
-
-            let drv = null;
-            if (codeKey && row[codeKey] !== "") {
-              const cStr = String(row[codeKey]).trim();
-              drv = drivers.find(d => String(d.code).trim() === cStr);
-            }
-            if (!drv && nameKey && row[nameKey]) {
-              const nStr = String(row[nameKey]).trim();
-              drv = drivers.find(d => String(d.name || "").trim() === nStr);
-            }
-            if (!drv) return;
-
-            const mk = getMonthKpi(drv.code, mStr);
-            const roll = syncMonthRollup(drv.code, mStr, 22);
-            const wd = roll.workDays || 0;
-            mk.tech.t2.trips = tripsVal;
-            mk.tech.t2.m = true;
-            if (wd > 0) {
-              const _tgt = getMonthTripsTarget(mStr); mk.tech.t2.v = Math.min(100, Math.round((((tripsVal / wd) / _tgt) * 100) * 10) / 10);
-            } else {
-              noWorkDays++;
-            }
-            updated++;
-          });
-          saveStore();
-          if (typeof renderCard === "function") renderCard();
-          if (typeof renderExecDashboardIfOpen === "function") renderExecDashboardIfOpen();
-          alert(`✅ تم استيراد رحلات شهر ${mStr} لعدد ${updated} سائق بنجاح.` + (noWorkDays > 0 ? `
-⚠️ تنبيه: ${noWorkDays} سائق بدون أيام عمل في الجدول لهذا الشهر.` : ""));
-        } catch (err) {
-          alert("⚠️ تعذر قراءة ملف الإكسيل: " + (err?.message || err));
+      try {
+        let rows = [];
+        const fname = (file.name || "").toLowerCase();
+        if (fname.endsWith(".csv")) {
+          rows = parseCsvText(await file.text());
+        } else {
+          const txt = await file.text();
+          if (txt.includes("<table") || txt.includes("<tr")) {
+            const doc = new DOMParser().parseFromString(txt, "text/html");
+            rows = Array.from(doc.querySelectorAll("table tr")).map(tr =>
+              Array.from(tr.querySelectorAll("th, td")).map(td => (td.textContent || "").trim())
+            );
+          } else {
+            const entries = await unzipXlsxEntries(await file.arrayBuffer());
+            rows = parseXlsxRows(entries);
+          }
         }
-      };
-      reader.readAsArrayBuffer(file);
+        if (!rows || rows.length < 2) {
+          alert("⚠️ ملف الإكسيل فارغ أو لا يحتوي على صفوف بيانات.");
+          return;
+        }
+        let hdrIdx = rows.findIndex(r => Array.isArray(r) && r.some(c => /كود|code|اسم|سائق|رحلات|نقلات|trips/i.test(String(c || ""))));
+        if (hdrIdx === -1) hdrIdx = 0;
+        const headers = rows[hdrIdx].map(h => String(h || "").trim());
+        const codeCol = headers.findIndex(h => /كود|code/i.test(h));
+        const nameCol = headers.findIndex(h => /اسم|سائق|driver|name/i.test(h));
+        const tripsCol = headers.findIndex(h => /رحلات|رحل|نقلات|تسليم|trips/i.test(h));
+        if (tripsCol === -1) {
+          alert("⚠️ لم يتم العثور على عمود «عدد الرحلات المنفذة» في الملف.");
+          return;
+        }
+
+        const drivers = Array.isArray(state.drivers) ? state.drivers : [];
+        const _tgt = getMonthTripsTarget(mStr);
+        let updated = 0;
+        let noWorkDays = 0;
+
+        for (let r = hdrIdx + 1; r < rows.length; r++) {
+          const row = rows[r];
+          if (!Array.isArray(row)) continue;
+          const rawTrips = String(row[tripsCol] ?? "").trim();
+          if (rawTrips === "") continue;
+          const tripsVal = Number(rawTrips);
+          if (!Number.isFinite(tripsVal) || tripsVal < 0) continue;
+
+          let drv = null;
+          if (codeCol !== -1 && String(row[codeCol] ?? "").trim() !== "") {
+            const cStr = normalizeRosterCode(String(row[codeCol]).trim());
+            drv = drivers.find(d => normalizeRosterCode(String(d.code)) === cStr);
+          }
+          if (!drv && nameCol !== -1 && String(row[nameCol] ?? "").trim() !== "") {
+            const nStr = String(row[nameCol]).trim();
+            drv = drivers.find(d => String(d.name || "").trim() === nStr);
+          }
+          if (!drv) continue;
+
+          const mk = getMonthKpi(drv.code, mStr);
+          const roll = syncMonthRollup(drv.code, mStr, 22);
+          const wd = roll.workDays || 0;
+          mk.tech.t2.trips = tripsVal;
+          mk.tech.t2.m = true;
+          if (wd > 0 && _tgt > 0) {
+            mk.tech.t2.v = Math.min(100, Math.round((((tripsVal / wd) / _tgt) * 100) * 10) / 10);
+          } else {
+            noWorkDays++;
+          }
+          updated++;
+        }
+
+        saveStore();
+        if (typeof refreshTripsCenterPreview === "function") refreshTripsCenterPreview();
+        if (typeof renderCard === "function" && activeCode) renderCard();
+        if (typeof renderExecDashboardIfOpen === "function") renderExecDashboardIfOpen();
+        alert(`✅ تم استيراد رحلات شهر ${mStr} لعدد ${updated} سائق بنجاح.` + (noWorkDays > 0 ? `\n⚠️ تنبيه: ${noWorkDays} سائق بدون أيام عمل في الجدول لهذا الشهر.` : ""));
+      } catch (err) {
+        alert("⚠️ تعذر قراءة ملف الإكسيل: " + (err?.message || err));
+      }
     }
 
     function onKpiNoteChange(secKey, itemId, val) {
