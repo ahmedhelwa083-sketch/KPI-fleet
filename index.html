@@ -10625,7 +10625,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
     function exportMonthlyTripsExcel(monthStr) {
       if (typeof XLSX === "undefined") { alert("⚠️ مكتبة Excel غير محملة."); return; }
       const mStr = monthStr || (activeDay || getTodayIso()).slice(0, 7);
-      const drivers = getActiveDrivers();
+      const drivers = (Array.isArray(state.drivers) ? state.drivers : []);
       const rows = drivers.map((drv, idx) => {
         const roll = syncMonthRollup(drv.code, mStr, 22);
         const mk = getMonthKpi(drv.code, mStr);
@@ -10680,7 +10680,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           const rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
           let updated = 0;
           let noWorkDays = 0;
-          const drivers = getActiveDrivers();
+          const drivers = (Array.isArray(state.drivers) ? state.drivers : []);
           rows.forEach(row => {
             const keys = Object.keys(row);
             const codeKey = keys.find(k => /كود|code/i.test(k));
@@ -17156,7 +17156,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
     function refreshTripsCenterPreview() {
       const mStr = document.getElementById("tripsModalMonth").value || (activeDay || getTodayIso()).slice(0, 7);
       document.getElementById("tripsModalTarget").value = getMonthTripsTarget(mStr);
-      const drivers = getActiveDrivers();
+      const drivers = (Array.isArray(state.drivers) ? state.drivers : []);
       let withDays = 0;
       let withTrips = 0;
       drivers.forEach(d => {
