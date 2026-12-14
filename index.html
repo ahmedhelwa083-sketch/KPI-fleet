@@ -7798,7 +7798,7 @@ function doPost(e) {
 
     const ADMIN_ITEMS = [
       { id: "a1", title: "1. نسبة الالتزام بالحضور والانصراف", desc: "تأخيرات (بعد التأخير السادس) ÷ إجمالي ساعات الحضور المستهدفة (>70% أخضر • كل 6 شهور)", w: 0.05, mode: "admPct", def: 100 },
-      { id: "a2", title: "2. الالتزام بالسياسات واللوائح", desc: "فريق العمل، العملاء، الزي الرسمي — (1=90%، 2=70%، 3=50%، 4=30%، 5=10%، >5=0% • كل 6 شهور)", w: 0.05, mode: "d20", def: 0 }
+      { id: "a2", title: "2. الالتزام بالسياسات واللوائح", desc: "فريق العمل، العملاء، الزي الرسمي — (1=80%، 2=60%، 3=40%، 4=20%، 5=0% • كل 6 شهور)", w: 0.05, mode: "d20", def: 0 }
     ];
 
     const COMP_ITEMS = [
@@ -8109,7 +8109,10 @@ function doPost(e) {
       });
     }
 
+    let _postUnlockDone = false;
+    let _storeHydrated = false;
     function loadStore() {
+      _storeHydrated = true;
       try {
         if (!localStorage.getItem(STORE_KEY)) {
           for (const k of LEGACY_KEYS) {
@@ -8161,6 +8164,7 @@ function doPost(e) {
         state.kpi = parsed.kpi && typeof parsed.kpi === "object" ? parsed.kpi : {};
         state.compHalf = parsed.compHalf && typeof parsed.compHalf === "object" ? parsed.compHalf : {};
         state.behavioralLogs = Array.isArray(parsed.behavioralLogs) ? parsed.behavioralLogs : [];
+        state.officialHolidays = (parsed.officialHolidays && typeof parsed.officialHolidays === "object" && !Array.isArray(parsed.officialHolidays)) ? parsed.officialHolidays : { ...DEFAULT_EGYPT_HOLIDAYS };
         state.photos = parsed.photos && typeof parsed.photos === "object" ? parsed.photos : {};
         const rawRates = parsed.monthFleetRates || parsed.fleetMonthRates;
         state.monthFleetRates = (rawRates && typeof rawRates === "object" && !Array.isArray(rawRates)) ? rawRates : {};
@@ -8237,20 +8241,22 @@ function doPost(e) {
     }
 
     function saveStore() {
+      if (!_postUnlockDone || !_storeHydrated) return false;
       const nowStr = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       state.lastSavedAt = nowStr;
       state.savedAtEpoch = Date.now();
       window.__fleetState = state;
       idbPutState(state);
+      let lsOk = false;
       try {
         localStorage.setItem(STORE_KEY, JSON.stringify(state));
         updateHeaderBadges(nowStr, true);
-        scheduleAutoCloudPush();
-        return true;
+        lsOk = true;
       } catch (err) {
         updateHeaderBadges(nowStr, false);
-        return false;
       }
+      scheduleAutoCloudPush();
+      return lsOk;
     }
 
 
@@ -8278,6 +8284,7 @@ function doPost(e) {
       state.kpi = {};
       state.compHalf = {};
       state.monthFleetRates = {};
+      state.behavioralLogs = [];
       saveStore();
       closeZeroAllCardsModal();
       if (activeCode) renderCard();
@@ -8299,6 +8306,8 @@ function doPost(e) {
       state.logs = JSON.parse(JSON.stringify(STARTER_LOGS));
       state.kpi = {};
       state.compHalf = {};
+      state.behavioralLogs = [];
+      state.officialHolidays = { ...DEFAULT_EGYPT_HOLIDAYS };
       state.photos = {};
       state.shiftPresets = EXACT_ORDERED_SHIFT_PRESETS.map(p => ({ ...p }));
       state.maxMonthlyOvertime = 60;
@@ -10780,6 +10789,9 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             }
           });
         }
+        if (Array.isArray(state.behavioralLogs)) {
+          state.behavioralLogs.forEach(b => { if (b && String(b.code) === editingDriverCode) b.code = code; });
+        }
       }
 
       const existingIdx = state.drivers.findIndex(d => String(d.code) === code);
@@ -10961,6 +10973,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       delete state.photos[drv.code];
       Object.keys(state.kpi).forEach(k => { if (k.startsWith(drv.code + "_")) delete state.kpi[k]; });
       if (state.compHalf) Object.keys(state.compHalf).forEach(k => { if (k.startsWith(drv.code + "_")) delete state.compHalf[k]; });
+      if (Array.isArray(state.behavioralLogs)) state.behavioralLogs = state.behavioralLogs.filter(b => !b || String(b.code) !== String(drv.code));
       saveStore();
       renderArchiveList();
       updateHeaderBadges();
@@ -12108,6 +12121,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       state.monthFleetRates = (_rates && typeof _rates === "object" && !Array.isArray(_rates)) ? _rates : {};
       state.compHalf = (obj.compHalf && typeof obj.compHalf === "object" && !Array.isArray(obj.compHalf)) ? obj.compHalf : {};
       state.behavioralLogs = Array.isArray(obj.behavioralLogs) ? obj.behavioralLogs : [];
+      state.officialHolidays = (obj.officialHolidays && typeof obj.officialHolidays === "object" && !Array.isArray(obj.officialHolidays)) ? obj.officialHolidays : { ...DEFAULT_EGYPT_HOLIDAYS };
       state.photos = (obj.photos && typeof obj.photos === "object" && !Array.isArray(obj.photos)) ? obj.photos : {};
       state.shiftPresets = Array.isArray(obj.shiftPresets)
         ? obj.shiftPresets.map((sp, idx) => ({ time: String(sp.time || "").trim(), label: String(sp.label || `وردية ${idx + 1}`).trim() })).filter(sp => sp.time)
@@ -12128,6 +12142,9 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
     const DEFAULT_FIREBASE_RTDB_URL = "https://fleet--kpi-default-rtdb.firebaseio.com/fleet_state.json";
     let _isApplyingCloudPull = false;
+    let _isInitialCloudPullPending = false;
+    let _lastKnownCloudDriverCount = 0;
+    let _lastSyncedCloudEpoch = 0;
     let _autoCloudPushTimer = null;
 
     function isFirebaseRtdbUrl(val) {
@@ -12174,7 +12191,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             if (!rec || typeof rec !== "object") continue;
             const cr = {};
             for (const [k, v] of Object.entries(rec)) {
-              if (v === "" || v === false || v === 0 || v === null || v === undefined) continue;
+              if (k !== "otManualHours" && (v === "" || v === false || v === 0 || v === null || v === undefined)) continue;
               if (k === "shiftHours" && v === 8) continue;
               cr[k] = v;
             }
@@ -12209,7 +12226,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
     let _hasPendingCloudPush = false;
     function scheduleAutoCloudPush() {
-      if (_isApplyingCloudPull) return;
+      if (_isApplyingCloudPull || !_postUnlockDone || !_storeHydrated) return;
       const url = normalizeCloudUrl(state.cloudSyncUrl || DEFAULT_FIREBASE_RTDB_URL);
       if (!isFirebaseRtdbUrl(url)) return;
       _hasPendingCloudPush = true;
@@ -12222,6 +12239,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
     if (typeof window !== "undefined" && !window.__cloudFlushBound) {
       window.__cloudFlushBound = true;
       const flushPendingCloud = () => {
+        if (!_postUnlockDone || !_storeHydrated) return;
         if (!_hasPendingCloudPush || _isCloudPushInFlight) return;
         _hasPendingCloudPush = false;
         clearTimeout(_autoCloudPushTimer);
@@ -12288,8 +12306,17 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         toast("⏳ جاري إكمال الحفظ السابق على السحابة...");
         return false;
       }
+      if (!showToastMsg && _isInitialCloudPullPending) {
+        _cloudPushQueued = true;
+        return false;
+      }
       if (!showToastMsg && (!state.logs || Object.keys(state.logs).length === 0)) {
         return false;
+      }
+      if (_lastKnownCloudDriverCount > 0 && (_lastKnownCloudDriverCount - state.drivers.length) >= 5) {
+        if (!showToastMsg) return false;
+        const okDropPush = confirm(`⚠️ السحابة تحتوي على ${_lastKnownCloudDriverCount} سائق بينما نسختك الحالية ${state.drivers.length} سائق فقط. هل تريد استبدال السحابة؟`);
+        if (!okDropPush) return false;
       }
       _isCloudPushInFlight = true;
       const isFb = isFirebaseRtdbUrl(url);
@@ -12304,8 +12331,12 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             if (tm) clearTimeout(tm);
             if (chk && chk.ok) {
               const remoteEpoch = Number(await chk.json()) || 0;
-              if (remoteEpoch && remoteEpoch > (Number(state.savedAtEpoch) || 0)) {
-                if (!showToastMsg) return false;
+              const conflictWithAnotherDevice = remoteEpoch > 0 && ((_lastSyncedCloudEpoch > 0 && remoteEpoch > _lastSyncedCloudEpoch) || remoteEpoch > (Number(state.savedAtEpoch) || 0));
+              if (conflictWithAnotherDevice) {
+                if (!showToastMsg) {
+                  toast("⚠️ توجد تعديلات أحدث على السحابة من جهاز آخر — اضغط «سحب» أولاً لحماية البيانات");
+                  return false;
+                }
                 const okOverwrite = confirm("⚠️ توجد نسخة أحدث مرفوعة على السحابة من جهاز آخر!\nهل تريد استبدالها بنسختك الحالية؟ (اضغط Cancel لسحب النسخة الأحدث أولاً)");
                 if (!okOverwrite) return false;
               }
@@ -12322,6 +12353,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           });
           if (tm2) clearTimeout(tm2);
           if (!res.ok) throw new Error("http " + res.status);
+          _lastSyncedCloudEpoch = Number(state.savedAtEpoch) || Date.now();
           if (showToastMsg) toast(`☁️✓ تم الحفظ على السحابة بنجاح (${state.drivers.length} سائق)`);
           return true;
         }
@@ -12368,6 +12400,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
               const epRes = await fetch(fbUrls.legacyEpoch, { method: "GET", signal: ctrlEp ? ctrlEp.signal : undefined }).catch(() => ({ ok: false }));
               if (tmEp) clearTimeout(tmEp);
               const remoteEp = epRes && epRes.ok ? (Number(await epRes.json()) || 0) : 0;
+              if (remoteEp > 0) _lastSyncedCloudEpoch = Math.max(_lastSyncedCloudEpoch, remoteEp);
               if (remoteEp > 0 && remoteEp <= localEpoch) return true;
             } catch (_) {}
           }
@@ -12381,11 +12414,14 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         if (obj && Array.isArray(obj.drivers) && obj.drivers.length) {
           expandLogsDefaults(obj);
           const cloudCount = obj.drivers.filter(d => d && String(d.code).trim() !== EXCLUDED_CODE).length;
+          _lastKnownCloudDriverCount = Math.max(_lastKnownCloudDriverCount, cloudCount);
           if (showToastMsg || (Number(obj.savedAtEpoch) || 0) > (Number(state.savedAtEpoch) || 0)) {
             if (!showToastMsg && state.drivers.length - cloudCount >= 5) {
               const okDrop = confirm(`⚠️ النسخة السحابية تحتوي على ${cloudCount} سائق (أقل من المحلي ${state.drivers.length}). هل تريد تطبيقها؟`);
               if (!okDrop) return false;
             }
+            _cloudPushQueued = false;
+            _lastSyncedCloudEpoch = Math.max(_lastSyncedCloudEpoch, Number(obj.savedAtEpoch) || 0);
             _isApplyingCloudPull = true;
             try { applyBackup(obj); } finally { _isApplyingCloudPull = false; }
             toast(showToastMsg
@@ -12400,6 +12436,12 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       } catch (_) {
         if (showToastMsg) toast("⚠️ تعذر السحب من السحابة — يعمل حالياً بالنسخة المحلية");
         return false;
+      } finally {
+        _isInitialCloudPullPending = false;
+        if (_cloudPushQueued) {
+          _cloudPushQueued = false;
+          scheduleAutoCloudPush();
+        }
       }
     }
 
@@ -12446,6 +12488,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       }
     }
     window.addEventListener("pagehide", () => {
+      if (!_postUnlockDone || !_storeHydrated) return;
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       saveStore();
     });
@@ -12503,7 +12546,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
     }
 
     function computeFleetMonthStats(monthStr) {
-      const cutoff = monthStr === activeDay.slice(0, 7) ? activeDay : `${monthStr}-99`;
+      const todayIso = getTodayIso(); const cutoff = monthStr === todayIso.slice(0, 7) ? todayIso : `${monthStr}-99`;
       let totalScoreSum = 0;
       let totalAbs = 0;
       let totalVio = 0;
@@ -12961,8 +13004,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
     function penaltyResult(n) {
       if (n < 1) return 1;
-      const steps = [0.9, 0.7, 0.5, 0.3, 0.1];
-      return steps[Math.ceil(n) - 1] || 0;
+      return Math.max(0, Math.round((1 - Math.ceil(n) * 0.2) * 1000) / 1000);
     }
 
     function cardValues(code, monthStr, upToDay = null) {
@@ -13075,7 +13117,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       let absMonthsCount = 0, totalAbsDays = 0;
 
       months.forEach(m => {
-        const cutoff = m === activeDay.slice(0, 7) ? activeDay : `${m}-99`;
+        const todayIso = getTodayIso(); const cutoff = m === todayIso.slice(0, 7) ? todayIso : `${m}-99`;
         const cv = cardValues(code, m, cutoff);
         if (cv.absZeroTech) {
           absMonthsCount += 1;
@@ -13466,7 +13508,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const period = parseCardPeriod(customMonth);
       const month = period.compMonth;
       const year = period.isHalf ? period.year : month.slice(0, 4);
-      const cutoff = month === activeDay.slice(0, 7) ? activeDay : `${month}-99`;
+      const todayIso = getTodayIso(); const cutoff = month === todayIso.slice(0, 7) ? todayIso : `${month}-99`;
       const v = period.isHalf
         ? halfYearCardValues(drv.code, period.year, period.half)
         : cardValues(drv.code, month, cutoff);
@@ -13651,7 +13693,6 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       return sha256Hex(APP_LOCK_SALT + ":" + String(val || "").trim()) === APP_LOCK_HASH;
     }
 
-    let _postUnlockDone = false;
     function runPostUnlockInit() {
       if (_postUnlockDone) return;
       _postUnlockDone = true;
@@ -13661,6 +13702,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       if (cloudInp) cloudInp.value = state.cloudSyncUrl;
       state.serviceRefDate = getTodayIso();
       renderDriversGrid();
+      if (state.cloudSyncUrl) _isInitialCloudPullPending = true;
       setTimeout(() => {
         if (state.cloudSyncUrl) cloudPullNow(false);
       }, 0);
@@ -14990,8 +15032,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             return `<tr>
               <td><strong>${escHtml(d.code)}</strong></td>
               <td style="text-align:right;">${escHtml(d.name)}${stHtml}</td>
-              <td><input type="time" class="input batch-ot-in" data-code="${escAttr(d.code)}" value="${escAttr(rec.checkIn || '')}" oninput="updateBatchOtRowCalc('${escAttr(d.code)}', '${escAttr(dayIso)}', 'in')" style="padding:3px 5px; width:105px;"></td>
-              <td><input type="time" class="input batch-ot-out" data-code="${escAttr(d.code)}" data-auto="${isAutoOut ? '1' : '0'}" value="${escAttr(dispOut)}" oninput="updateBatchOtRowCalc('${escAttr(d.code)}', '${escAttr(dayIso)}', 'out')" style="padding:3px 5px; width:105px;"></td>
+              <td><input type="time" class="input batch-ot-in" data-code="${escAttr(d.code)}" value="${escAttr(rec.checkIn || '')}" ${st ? 'disabled title="غير متاح في يوم إجازة أو غياب"' : ''} oninput="updateBatchOtRowCalc('${escAttr(d.code)}', '${escAttr(dayIso)}', 'in')" style="padding:3px 5px; width:105px;${st ? ' opacity:0.5;' : ''}"></td>
+              <td><input type="time" class="input batch-ot-out" data-code="${escAttr(d.code)}" data-auto="${isAutoOut ? '1' : '0'}" value="${escAttr(dispOut)}" ${st ? 'disabled title="غير متاح في يوم إجازة أو غياب"' : ''} oninput="updateBatchOtRowCalc('${escAttr(d.code)}', '${escAttr(dayIso)}', 'out')" style="padding:3px 5px; width:105px;${st ? ' opacity:0.5;' : ''}"></td>
               <td id="batchOtCell_${escAttr(d.code)}" style="font-weight:800; color:#583830;">${otText}</td>
             </tr>`;
           }).join("")}
@@ -15027,13 +15069,15 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const outs = document.querySelectorAll(".batch-ot-out");
       const outMap = {};
       outs.forEach(el => { outMap[el.dataset.code] = { val: el.value, auto: el.dataset.auto === "1" }; });
-      let updated = 0;
+      let updated = 0, skippedNonPresent = 0;
       ins.forEach(el => {
         const code = el.dataset.code;
         const ci = (el.value || "").trim();
         const outInfo = outMap[code] || { val: "", auto: true };
         const co = outInfo.auto ? "" : (outInfo.val || "").trim();
         if (ci || co) {
+          const existingRec = getDayLog(code, dayIso, false);
+          if (isNonPresentDay(existingRec)) { skippedNonPresent += 1; return; }
           const rec = getDayLog(code, dayIso, true);
           const changed = (ci && ci !== (rec.checkIn || "")) || (co && co !== (rec.checkOut || ""));
           if (ci) rec.checkIn = ci;
@@ -15047,7 +15091,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       renderBatchOtTable();
       renderDriversGrid();
       if (activeCode) renderCard();
-      toast(`✓ تم حفظ أوقات الإضافي لـ ${updated} سائق في يوم ${dayIso}`);
+      toast(`✓ تم حفظ أوقات الإضافي لـ ${updated} سائق في يوم ${dayIso}` + (skippedNonPresent ? ` (تم استبعاد ${skippedNonPresent} في إجازة/غياب)` : ""));
     }
 
     /* === التسجيل السريع لرفض الإضافي / الانصراف المبكر + السجل السلوكي === */
@@ -15743,6 +15787,9 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
     }
 
     function bootFleetApp() {
+      if (!__CLEAN_HTML_SHELL__) {
+        try { __CLEAN_HTML_SHELL__ = "<!DOCTYPE html>\n" + document.documentElement.outerHTML; } catch (_) {}
+      }
       const lockLogoEl = document.getElementById("lockElAbdLogo");
       if (lockLogoEl && typeof CARD_LOGO === "string" && CARD_LOGO) {
         lockLogoEl.src = CARD_LOGO;
@@ -15775,6 +15822,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
     /* تحديث تاريخ اليوم لو فضل البرنامج مفتوح لليوم التالي */
     document.addEventListener("visibilitychange", () => {
+      if (!_postUnlockDone || !_storeHydrated) return;
       const today = getTodayIso();
       if (document.hidden || state.serviceRefDate === today) return;
       if (activeDay === state.serviceRefDate) activeDay = today;
