@@ -8142,7 +8142,8 @@ function doPost(e) {
         if (raw) {
           try { parsed = JSON.parse(raw); } catch (_) { parsed = null; }
         }
-        if (embedded && (!parsed || (Number(embedded.savedAtEpoch) || 0) >= (Number(parsed.savedAtEpoch) || 0))) {
+        const APP_BUILD_TAG = "2026-12-14-v2";
+        if (embedded && (!parsed || (!parsed._localBuildTag && (Number(embedded.savedAtEpoch) || 0) >= (Number(parsed.savedAtEpoch) || 0)))) {
           parsed = embedded;
         }
         if (!parsed) {
@@ -8247,6 +8248,8 @@ function doPost(e) {
       const nowStr = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       state.lastSavedAt = nowStr;
       state.savedAtEpoch = Date.now();
+      state._localBuildTag = "2026-12-14-v2";
+      if (!_isApplyingCloudPull) _hasLocalUnpushedEdits = true;
       window.__fleetState = state;
       idbPutState(state);
       let lsOk = false;
@@ -9736,7 +9739,10 @@ function doPost(e) {
         : `لا يوجد سجل مدخل ليوم ${formatDateDMY(activeDay)} بعد`;
 
       const shiftDispEl = document.getElementById("otCheckInDisplay");
-      if (shiftDispEl) shiftDispEl.textContent = ot.checkIn || "--:--";
+      if (shiftDispEl) {
+        shiftDispEl.dataset.rawTime = ot.checkIn || "";
+        shiftDispEl.textContent = formatShiftDisplayLabel(ot.checkIn || "");
+      }
       renderShiftArrivalChips(ot.checkIn || "");
       const startDateEl = document.getElementById("otShiftStartDate");
       if (startDateEl) startDateEl.value = rec.shiftStartDate || activeDay;
@@ -9901,8 +9907,12 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       } else if (!rec.shiftStartDate) {
         rec.shiftStartDate = activeDay;
       }
-      const dispTxt = (document.getElementById("otCheckInDisplay")?.textContent || "").trim();
-      if (dispTxt && dispTxt !== "--:--") {
+      const shiftEl = document.getElementById("otCheckInDisplay");
+      const rawT = (shiftEl?.dataset?.rawTime || "").trim();
+      const dispTxt = (shiftEl?.textContent || "").trim();
+      if (rawT) {
+        rec.checkIn = rawT;
+      } else if (/^\d{1,2}:\d{2}$/.test(dispTxt)) {
         rec.checkIn = dispTxt;
       }
       rec.checkOut = document.getElementById("otCheckOut").value || "";
@@ -10172,6 +10182,14 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       if (activeCode) renderCard();
     }
 
+    function formatShiftDisplayLabel(timeStr) {
+      const t = String(timeStr || "").trim();
+      if (!t) return "--:--";
+      if (t === "22:00") return "10 مساء";
+      const sp = (state.shiftPresets || []).find(p => p && p.time === t);
+      return sp && sp.label ? `${t} (${sp.label})` : t;
+    }
+
     function toggleShiftArrivalMenu() {
       const menu = document.getElementById("shiftArrivalMenu");
       if (!menu) return;
@@ -10215,8 +10233,10 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const rec = getDayLog(activeCode, activeDay, true);
       const startDateEl = document.getElementById("otShiftStartDate");
       rec.shiftStartDate = startDateEl ? (startDateEl.value || activeDay) : (rec.shiftStartDate || activeDay);
-      const dispTxt = (document.getElementById("otCheckInDisplay")?.textContent || "").trim();
-      rec.checkIn = (dispTxt && dispTxt !== "--:--") ? dispTxt : (rec.checkIn || "");
+      const shiftEl = document.getElementById("otCheckInDisplay");
+      const rawT = (shiftEl?.dataset?.rawTime || "").trim();
+      const dispTxt = (shiftEl?.textContent || "").trim();
+      rec.checkIn = rawT || (/^\d{1,2}:\d{2}$/.test(dispTxt) ? dispTxt : (rec.checkIn || ""));
       rec.checkOut = document.getElementById("otCheckOut").value || "";
       rec.shiftHours = 8;
       rec.extraNote = document.getElementById("dailyExtraNote").value || "";
@@ -11473,15 +11493,22 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
     }
 
     function normalizeScheduleShiftVal(raw) {
-      let s = String(raw ?? "").trim()
+      let s = String(raw ?? "")
+        .replace(/[\u200E\u200F\u202A-\u202E\u00A0\uFEFF\u0640]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
         .replace(/[٠-٩]/g, ch => "٠١٢٣٤٥٦٧٨٩".indexOf(ch))
         .replace(/[۰-۹]/g, ch => "۰۱۲۳۴۵۶۷۸۹".indexOf(ch));
       if (!s) return null;
+      if (s === "ش") return { type: "shift", time: "08:00" };
       const num = Number(s);
       if (Number.isFinite(num) && num > 0 && num < 1) {
         const totalMins = Math.round(num * 24 * 60);
-        const hh = String(Math.floor(totalMins / 60) % 24).padStart(2, "0");
-        const mm = String(totalMins % 60).padStart(2, "0");
+        let hNum = Math.floor(totalMins / 60) % 24;
+        const mNum = totalMins % 60;
+        if (hNum === 10 && mNum === 0) hNum = 22;
+        const hh = String(hNum).padStart(2, "0");
+        const mm = String(mNum).padStart(2, "0");
         return { type: "shift", time: `${hh}:${mm}` };
       }
       if (s === "غ" || s === "غياب") return { type: "absent" };
@@ -11493,18 +11520,19 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       if (s === "على الحساب" || s === "ع.حساب" || s === "ع الحساب" || s === "بدون أجر" || s === "بدون اجر") return { type: "status", status: "unpaid" };
       if (s === "إيقاف" || s === "ايقاف" || s === "موقوف") return { type: "status", status: "suspended" };
 
-      const map = { "3": "03:00", "3.0": "03:00", "3ف": "03:00", "6": "06:00", "6.0": "06:00", "6.3": "06:30", "6:30": "06:30", "7": "07:00", "7.0": "07:00", "7.3": "07:30", "7:30": "07:30", "8": "08:00", "8.0": "08:00", "9": "09:00", "9.0": "09:00", "19": "19:00", "19.0": "19:00", "19:00:00": "19:00", "19:00": "19:00", "22": "22:00", "22.0": "22:00", "22:00:00": "22:00", "22:00": "22:00" };
+      const map = { "3": "03:00", "3.0": "03:00", "3ف": "03:00", "6": "06:00", "6.0": "06:00", "6.3": "06:30", "6:30": "06:30", "7": "07:00", "7.0": "07:00", "7.3": "07:30", "7:30": "07:30", "8": "08:00", "8.0": "08:00", "9": "09:00", "9.0": "09:00", "10": "22:00", "10.0": "22:00", "10:00": "22:00", "10:00:00": "22:00", "10م": "22:00", "10 م": "22:00", "19": "19:00", "19.0": "19:00", "19:00:00": "19:00", "19:00": "19:00", "22": "22:00", "22.0": "22:00", "22:00:00": "22:00", "22:00": "22:00" };
       if (map[s]) return { type: "shift", time: map[s] };
 
-      const tm = s.match(/^(\d{1,2})(?:[:.](\d{1,2})(?::\d{1,2})?)?\s*(ص|صباحا|صباحاً|ف|فجرا|فجراً|م|مساء|مساءً|am|pm)?$/i);
+      const tm = s.match(/^(\d{1,2})(?:[:.](\d{1,2})(?::\d{1,2})?)?\s*(ص|صباحا|صباحاً|ف|فجرا|فجراً|م|مساء|مساءا|مساءً|am|pm)?\.?$/i);
       if (tm) {
         let hh = Number(tm[1]);
         let mm = tm[2] !== undefined ? Number(tm[2]) : 0;
         if (tm[2] !== undefined && tm[2].length === 1 && s.includes(".")) mm = mm * 10;
         const suffix = (tm[3] || "").toLowerCase();
         if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
-          if ((suffix === "م" || suffix === "مساء" || suffix === "مساءً" || suffix === "pm") && hh < 12) hh += 12;
+          if ((suffix === "م" || suffix === "مساء" || suffix === "مساءا" || suffix === "مساءً" || suffix === "pm") && hh < 12) hh += 12;
           else if ((suffix === "ص" || suffix === "صباحا" || suffix === "صباحاً" || suffix === "ف" || suffix === "فجرا" || suffix === "فجراً" || suffix === "am") && hh === 12) hh = 0;
+          else if (!suffix && hh === 10 && mm === 0) hh = 22;
           return { type: "shift", time: `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}` };
         }
       }
@@ -12237,6 +12265,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
     let _cloudPushQueued = false;
 
     let _hasPendingCloudPush = false;
+    let _hasLocalUnpushedEdits = false;
     function scheduleAutoCloudPush() {
       if (_isApplyingCloudPull || !_postUnlockDone || !_storeHydrated) return;
       const url = normalizeCloudUrl(state.cloudSyncUrl || DEFAULT_FIREBASE_RTDB_URL);
@@ -12255,7 +12284,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         if (!_hasPendingCloudPush || _isCloudPushInFlight) return;
         _hasPendingCloudPush = false;
         clearTimeout(_autoCloudPushTimer);
-        try { cloudPushNow(false); } catch (_) {}
+        try { cloudPushNow(false, true); } catch (_) {}
       };
       document.addEventListener("visibilitychange", () => { if (document.hidden) flushPendingCloud(); });
       window.addEventListener("pagehide", flushPendingCloud);
@@ -12306,7 +12335,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
     let _lastPushedMonthSigs = {};
     let _syncedCloudMonthEpochs = {};
 
-    async function cloudPushNow(showToastMsg = false) {
+    async function cloudPushNow(showToastMsg = false, keepaliveFlag = false) {
       const url = normalizeCloudUrl(state.cloudSyncUrl || DEFAULT_FIREBASE_RTDB_URL);
       if (!isValidCloudSyncUrl(url)) {
         if (showToastMsg) toast("⚠️ أدخل رابط المزامنة السحابية أولاً");
@@ -12378,8 +12407,18 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
               method: "PUT",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(metaPayload),
+              keepalive: !!keepaliveFlag,
               signal: ctrl2 ? ctrl2.signal : undefined
             }).then(r => { if (!r.ok) throw new Error("http " + r.status); })
+          );
+          pushTasks.push(
+            fetch(fbUrls.legacyEpoch, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(Number(state.savedAtEpoch) || Date.now()),
+              keepalive: !!keepaliveFlag,
+              signal: ctrl2 ? ctrl2.signal : undefined
+            }).catch(() => null)
           );
           await Promise.all(pushTasks);
           let res = { ok: true, status: 200 };
@@ -12394,6 +12433,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           if (tm2) clearTimeout(tm2);
           if (!res.ok) throw new Error("http " + res.status);
           _lastSyncedCloudEpoch = Number(state.savedAtEpoch) || Date.now();
+          _hasLocalUnpushedEdits = false;
           if (showToastMsg) toast(`☁️✓ تم الحفظ على السحابة بنجاح (${state.drivers.length} سائق)`);
           return true;
         }
@@ -12480,6 +12520,10 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           expandLogsDefaults(obj);
           const cloudCount = obj.drivers.filter(d => d && String(d.code).trim() !== EXCLUDED_CODE).length;
           _lastKnownCloudDriverCount = Math.max(_lastKnownCloudDriverCount, cloudCount);
+          if (!showToastMsg && _hasLocalUnpushedEdits) {
+            _cloudPushQueued = true;
+            return true;
+          }
           if (showToastMsg || (Number(obj.savedAtEpoch) || 0) > (Number(state.savedAtEpoch) || 0)) {
             if (!showToastMsg && state.drivers.length - cloudCount >= 5) {
               const okDrop = confirm(`⚠️ النسخة السحابية تحتوي على ${cloudCount} سائق (أقل من المحلي ${state.drivers.length}). هل تريد تطبيقها؟`);
@@ -12809,9 +12853,9 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
               <span style="font-size:0.74rem; font-weight:800; color:#583830;">متوسط التقييم الفني للأسطول</span>
               <span style="font-size:1rem;">🎯</span>
             </div>
-            <div style="font-size:1.65rem; font-weight:900; color:${scoreBadgeCol(cur.avgScore)}; line-height:1.1;">${cur.avgScore}%</div>
-            <div style="font-size:0.7rem; font-weight:800; color:#64748b;">نسبة التميز (A & B): <strong style="color:#15803d;">${cur.excellencePct}%</strong></div>
-            <div>${deltaBadge(diffScore, "%", false)}</div>
+            <div style="font-size:${cur.hasAnyData ? '1.65rem' : '1.15rem'}; font-weight:900; color:${cur.hasAnyData ? scoreBadgeCol(cur.avgScore) : '#64748b'}; line-height:1.2;">${cur.hasAnyData ? `${cur.avgScore}%` : 'بدون بيانات'}</div>
+            <div style="font-size:0.7rem; font-weight:800; color:#64748b;">${cur.hasAnyData ? `نسبة التميز (A & B): <strong style="color:#15803d;">${cur.excellencePct}%</strong>` : 'لا توجد سجلات أو تقييمات لهذا الشهر'}</div>
+            <div>${cur.hasAnyData ? (prev.hasAnyData ? deltaBadge(diffScore, "%", false) : `<span style="display:inline-block; padding:3px 9px; border-radius:999px; font-size:0.7rem; font-weight:800; background:#f1f5f9; color:#475569;">لا توجد بيانات للشهر السابق</span>`) : `<span style="display:inline-block; padding:3px 9px; border-radius:999px; font-size:0.7rem; font-weight:800; background:#f1f5f9; color:#64748b;">بدون بيانات</span>`}</div>
           </div>
 
           <div style="background:#fff; border-radius:14px; padding:13px; border:1px solid #e7d1cd; border-top:4px solid #dc2626; box-shadow:0 4px 14px rgba(88,56,48,0.06); display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
@@ -15869,25 +15913,20 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         const y = H - padB - barH;
         if (p.hasData) linePts.push({ cx, y, avg: p.avg });
         const fill = !p.hasData ? "#cbd5e1" : (p.avg >= 90 ? "#16a34a" : (p.avg >= 70 ? "#d97706" : "#dc2626"));
-        const lbl = p.hasData ? `${p.avg}%` : "بلا بيانات";
+        const lbl = p.hasData ? `${p.avg}%` : "بدون بيانات";
         return `
-          <rect x="${x}" y="${y}" width="${bw}" height="${barH}" rx="5" fill="${fill}" opacity="0.28"/>
+          <rect x="${x}" y="${y}" width="${bw}" height="${barH}" rx="6" fill="${fill}" opacity="${p.hasData ? '0.88' : '0.45'}"/>
           <text x="${cx}" y="${y - 7}" text-anchor="middle" font-size="${p.hasData ? 10 : 8.5}" font-weight="800" fill="${p.hasData ? '#1e293b' : '#94a3b8'}">${lbl}</text>
           <text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b">${escHtml(p.ms.slice(2))}</text>
         `;
       }).join("");
 
-      const polyline = linePts.length >= 2
-        ? `<polyline fill="none" stroke="#832232" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${linePts.map(p => `${p.cx},${p.y}`).join(" ")}" />`
-        : "";
-      const dots = linePts.map(p => `<circle cx="${p.cx}" cy="${p.y}" r="4.2" fill="#fff" stroke="#832232" stroke-width="2.4" />`).join("");
-
       return `<div style="background:#ffffff; border:1px solid #e7d1cd; border-radius:14px; padding:13px; box-shadow:0 4px 14px rgba(88,56,48,0.04);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-          <div style="font-weight:900; color:#583830; font-size:0.86rem;">📊 منحنى اتجاه التقييم الفني لآخر 6 شهور</div>
+          <div style="font-weight:900; color:#583830; font-size:0.86rem;">📊 تقييم الأداء الفني لآخر 6 شهور</div>
           ${dirBadge}
         </div>
-        <svg viewBox="0 0 ${W} ${H}" style="width:100%; max-height:155px; display:block;">${bars}${polyline}${dots}</svg>
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%; max-height:155px; display:block;">${bars}</svg>
       </div>`;
     }
 
