@@ -8165,6 +8165,7 @@ function doPost(e) {
         state.compHalf = parsed.compHalf && typeof parsed.compHalf === "object" ? parsed.compHalf : {};
         state.behavioralLogs = Array.isArray(parsed.behavioralLogs) ? parsed.behavioralLogs : [];
         state.officialHolidays = (parsed.officialHolidays && typeof parsed.officialHolidays === "object" && !Array.isArray(parsed.officialHolidays)) ? parsed.officialHolidays : { ...DEFAULT_EGYPT_HOLIDAYS };
+        state.deletedOfficialHolidays = (parsed.deletedOfficialHolidays && typeof parsed.deletedOfficialHolidays === "object" && !Array.isArray(parsed.deletedOfficialHolidays)) ? parsed.deletedOfficialHolidays : {};
         state.photos = parsed.photos && typeof parsed.photos === "object" ? parsed.photos : {};
         const rawRates = parsed.monthFleetRates || parsed.fleetMonthRates;
         state.monthFleetRates = (rawRates && typeof rawRates === "object" && !Array.isArray(rawRates)) ? rawRates : {};
@@ -8308,6 +8309,7 @@ function doPost(e) {
       state.compHalf = {};
       state.behavioralLogs = [];
       state.officialHolidays = { ...DEFAULT_EGYPT_HOLIDAYS };
+      state.deletedOfficialHolidays = {};
       state.photos = {};
       state.shiftPresets = EXACT_ORDERED_SHIFT_PRESETS.map(p => ({ ...p }));
       state.maxMonthlyOvertime = 60;
@@ -12122,6 +12124,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       state.compHalf = (obj.compHalf && typeof obj.compHalf === "object" && !Array.isArray(obj.compHalf)) ? obj.compHalf : {};
       state.behavioralLogs = Array.isArray(obj.behavioralLogs) ? obj.behavioralLogs : [];
       state.officialHolidays = (obj.officialHolidays && typeof obj.officialHolidays === "object" && !Array.isArray(obj.officialHolidays)) ? obj.officialHolidays : { ...DEFAULT_EGYPT_HOLIDAYS };
+      state.deletedOfficialHolidays = (obj.deletedOfficialHolidays && typeof obj.deletedOfficialHolidays === "object" && !Array.isArray(obj.deletedOfficialHolidays)) ? obj.deletedOfficialHolidays : {};
       state.photos = (obj.photos && typeof obj.photos === "object" && !Array.isArray(obj.photos)) ? obj.photos : {};
       state.shiftPresets = Array.isArray(obj.shiftPresets)
         ? obj.shiftPresets.map((sp, idx) => ({ time: String(sp.time || "").trim(), label: String(sp.label || `وردية ${idx + 1}`).trim() })).filter(sp => sp.time)
@@ -12561,6 +12564,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const otAlertList = [];
       const absVioList = [];
       let activeMonthDrivers = 0;
+      let scoredDriversCount = 0;
       let hasAnyData = false;
 
       state.drivers.forEach(d => {
@@ -12579,19 +12583,22 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
         const s = calcDriverSummary(d.code, cutoff);
         const vioCount = Math.max(0, s.roll.issuesSum - s.roll.absDays);
-        totalScoreSum += s.totalScore;
         totalAbs += s.roll.absDays;
         totalVio += vioCount;
         totalOt += s.monthOt.monthOtHours;
 
-        if (s.totalScore > 90) greenCnt += 1;
-        else if (s.totalScore >= 50) yellowCnt += 1;
-        else redCnt += 1;
+        if (drvHasData) {
+          scoredDriversCount += 1;
+          totalScoreSum += s.totalScore;
+          if (s.totalScore > 90) greenCnt += 1;
+          else if (s.totalScore >= 50) yellowCnt += 1;
+          else redCnt += 1;
 
-        if (s.totalScore >= 90) gradeCounts.A += 1;
-        else if (s.totalScore >= 80) gradeCounts.B += 1;
-        else if (s.totalScore >= 60) gradeCounts.D += 1;
-        else gradeCounts.E += 1;
+          if (s.totalScore >= 90) gradeCounts.A += 1;
+          else if (s.totalScore >= 80) gradeCounts.B += 1;
+          else if (s.totalScore >= 60) gradeCounts.D += 1;
+          else gradeCounts.E += 1;
+        }
 
         rows.push({ code: d.code, name: d.name, totalScore: s.totalScore, absDays: s.roll.absDays, vioCount, otHours: s.monthOt.monthOtHours, hasData: drvHasData, eligibleTop: isEligibleForTopDriver(d, monthStr, s.roll.loggedDaysCount) });
 
@@ -12604,9 +12611,9 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         }
       });
 
-      const count = activeMonthDrivers || 1;
-      const avgScore = hasAnyData ? Math.round((totalScoreSum / count) * 10) / 10 : 0;
-      const excellencePct = hasAnyData ? Math.round(((gradeCounts.A + gradeCounts.B) / count) * 1000) / 10 : 0;
+      const count = scoredDriversCount || 1;
+      const avgScore = scoredDriversCount ? Math.round((totalScoreSum / count) * 10) / 10 : 0;
+      const excellencePct = scoredDriversCount ? Math.round(((gradeCounts.A + gradeCounts.B) / count) * 1000) / 10 : 0;
       const finalGrades = hasAnyData ? gradeCounts : { A: 0, B: 0, D: 0, E: 0 };
       const dataRows = hasAnyData ? rows.filter(r => r.hasData) : [];
       const topPool = dataRows.filter(r => r.eligibleTop);
