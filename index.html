@@ -2160,6 +2160,10 @@
           شيت الإضافي
         </button>
         <input type="file" id="overtimeUploadInput" accept=".xlsx,.csv,.xls" class="hidden" onchange="importOvertimeSheetFile(event)">
+        <button type="button" class="btn btn-excel" style="padding:5px 10px; font-size:0.72rem;" onclick="exportMonthlyOvertimeExcel()">
+          <svg class="ms-ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          تصدير الإضافي (16←15)
+        </button>
         <button type="button" class="btn btn-excel" style="padding:5px 10px; font-size:0.72rem;" onclick="openExcelExportCenter()">
           <svg class="ms-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M8 13h8"></path><path d="M8 17h8"></path></svg>
           مركز الإكسيل
@@ -6892,6 +6896,10 @@
           <div class="admin-hub-card-title">⚖️ نتيجة التحقيق (لفت نظر / جزاءات)</div>
           <div class="admin-hub-card-desc">لفت النظر يخصم 1 درجة من الجدارات، والجزاء بالأيام يسمّع في بند 3 (درجة أداء السائق).</div>
         </button>
+        <button type="button" class="admin-hub-card" onclick="closeAdminToolsHub(); openTravelAllowanceModal()">
+          <div class="admin-hub-card-title">🚐 بدل سفر الإسكندرية (وردية 3 الفجر)</div>
+          <div class="admin-hub-card-desc">حصر السائقين الذين خرجوا في وردية 3 الفجر خلال الشهر أو دورة (16←15) وحساب البدل وتصدير Excel.</div>
+        </button>
         <button type="button" class="admin-hub-card" onclick="closeAdminToolsHub(); openGpsImportModal()">
           <div class="admin-hub-card-title">🛰️ استيراد تقارير الـ GPS (المخالفات + الفروع)</div>
           <div class="admin-hub-card-desc">سحب شيتات السرعة وخط السير والتلكع وتأخيرات الفروع، واستبعاد «مصرح بها» و«تحميل» تلقائياً قبل الحفظ.</div>
@@ -10651,7 +10659,76 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             <th>م</th><th>الكود الوظيفي</th><th>اسم السائق</th><th>الشهر</th><th>أيام العمل من الجدول</th><th>عدد الرحلات المنفذة</th><th>المتوسط / وردية</th><th>النسبة %</th>
           </tr></thead>
           <tbody>${rowsHtml}</tbody>
-        </table></body></html>`;
+        </table>
+  <!-- ==================== نافذة بدل سفر الإسكندرية (وردية 3 الفجر) ==================== -->
+  <datalist id="travelSupervisorList">
+    <option value="رسلان"></option>
+    <option value="عزت"></option>
+    <option value="حسان"></option>
+    <option value="مغربي"></option>
+  </datalist>
+  <div id="travelAllowanceModal" class="modal-bg hidden" style="z-index:1268;" onclick="if(event.target===this) closeTravelAllowanceModal()">
+    <div class="modal-box" style="max-width:860px; max-height:92vh; overflow-y:auto;">
+      <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:1rem; font-weight:900; color:#583830;">🚐 بدل سفر السائقين — إسكندرية (كل 10 أيام)</h3>
+        <button type="button" class="btn btn-soft" style="padding:4px 10px;" onclick="closeTravelAllowanceModal()">✕</button>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:8px; margin-bottom:10px;">
+        <div>
+          <label class="ot-lbl">فترة الصرف (10 أيام)</label>
+          <select id="travelAllowMode" class="input" onchange="syncTravelAllowanceDatesFromMode(); renderTravelAllowanceTable();">
+            <option value="p1">الفترة 1 (16 ← 25)</option>
+            <option value="p2">الفترة 2 (26 ← 5)</option>
+            <option value="p3">الفترة 3 (6 ← 15)</option>
+            <option value="month">الشهر الميلادي بالكامل</option>
+            <option value="custom">فترة مخصصة</option>
+          </select>
+        </div>
+        <div id="travelAllowMonthWrap">
+          <label class="ot-lbl">شهر الدورة</label>
+          <input type="month" id="travelAllowMonth" class="input" onchange="syncTravelAllowanceDatesFromMode(); renderTravelAllowanceTable();" />
+        </div>
+        <div>
+          <label class="ot-lbl">من تاريخ</label>
+          <input type="date" id="travelAllowFrom" class="input" onchange="document.getElementById('travelAllowMode').value='custom'; renderTravelAllowanceTable();" />
+        </div>
+        <div>
+          <label class="ot-lbl">إلى تاريخ</label>
+          <input type="date" id="travelAllowTo" class="input" onchange="document.getElementById('travelAllowMode').value='custom'; renderTravelAllowanceTable();" />
+        </div>
+        <div>
+          <label class="ot-lbl">قيمة البدل الافتراضية (ج.م)</label>
+          <input type="number" id="travelAllowRate" min="0" step="5" class="input" value="75" oninput="onTravelDefaultRateChange(this.value);" />
+        </div>
+      </div>
+
+      <div style="padding:10px; border-radius:10px; background:#fdf6f5; border:1px solid #e09890; margin-bottom:10px;">
+        <div style="font-size:0.78rem; font-weight:900; color:#583830; margin-bottom:6px;">➕ إضافة طلعة يدوياً (نص اليوم / آخر اليوم):</div>
+        <div style="display:grid; grid-template-columns:90px 1.2fr 130px 100px 75px 100px auto; gap:6px; align-items:center;">
+          <input type="text" id="travelManCode" class="input" placeholder="الكود" oninput="lookupTravelManualDriver()" />
+          <div id="travelManDriverName" style="font-size:0.78rem; font-weight:800; color:#64748b; padding:0 4px;">اكتب الكود...</div>
+          <input type="date" id="travelManDate" class="input" />
+          <input type="text" id="travelManDest" class="input" value="اسكندرية" placeholder="الجهة" />
+          <input type="number" id="travelManAmount" class="input" value="75" min="0" step="5" placeholder="المبلغ" />
+          <input type="text" id="travelManSup" list="travelSupervisorList" class="input" placeholder="المشرف" />
+          <button type="button" class="btn btn-primary" style="padding:6px 10px; font-size:0.78rem;" onclick="addManualTravelTrip()">+ إضافة</button>
+        </div>
+      </div>
+
+      <div id="travelAllowSummary" style="display:flex; flex-wrap:wrap; gap:12px; padding:8px 12px; border-radius:10px; background:#f8fafc; border:1px solid #cbd5e1; font-size:0.78rem; color:#334155; margin-bottom:10px;"></div>
+      <div id="travelAllowBody" style="max-height:320px; overflow:auto; margin-bottom:12px;"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-excel" onclick="exportTravelAllowanceExcel()">📤 تصدير شيت بدل السفر (Excel)</button>
+          <button type="button" class="btn btn-primary" onclick="document.getElementById('travelExcelUploadInput').click()">📥 استيراد شيت بدل السفر (Excel)</button>
+          <input type="file" id="travelExcelUploadInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="importTravelAllowanceExcel(event)" />
+        </div>
+        <button type="button" class="btn btn-soft" style="font-size:0.75rem;" onclick="restoreHiddenAutoTravelRows()">↺ استعادة طلعات 3 الفجر المحذوفة</button>
+      </div>
+    </div>
+  </div>
+
+</body></html>`;
       const blob = new Blob(["\uFEFF" + doc], { type: "application/vnd.ms-excel;charset=utf-8;" });
       triggerFileDownload(blob, `كشف_رحلات_السائقين_${mStr}.xls`);
       toast(`✓ تم تصدير كشف رحلات شهر ${mStr}`);
@@ -17377,7 +17454,519 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       `).join("");
     }
 
-</script>
+
+    /* === حصر ورديات 3 الفجر وبدل سفر الإسكندرية === */
+    function ensureTravelState() {
+      if (!Array.isArray(state.travelManualTrips)) state.travelManualTrips = [];
+      if (!state.travelRowOverrides || typeof state.travelRowOverrides !== "object") state.travelRowOverrides = {};
+      if (!state.travelRowHidden || typeof state.travelRowHidden !== "object") state.travelRowHidden = {};
+    }
+
+    function openTravelAllowanceModal() {
+      ensureTravelState();
+      const mStr = (typeof getActiveMonth === "function" ? getActiveMonth() : "") || (activeDay || getTodayIso()).slice(0, 7);
+      const monthInp = document.getElementById("travelAllowMonth");
+      const modeSel = document.getElementById("travelAllowMode");
+      const rateInp = document.getElementById("travelAllowRate");
+      const manDateInp = document.getElementById("travelManDate");
+      if (monthInp && !monthInp.value) monthInp.value = mStr;
+      if (modeSel && !modeSel.value) {
+        const dayNum = Number((activeDay || getTodayIso()).slice(8, 10)) || 15;
+        if (dayNum >= 16 && dayNum <= 25) modeSel.value = "p1";
+        else if (dayNum >= 26 || dayNum <= 5) modeSel.value = "p2";
+        else modeSel.value = "p3";
+      }
+      if (rateInp && !rateInp.value) rateInp.value = String(state.travelDefaultRate || 75);
+      syncTravelAllowanceDatesFromMode();
+      if (manDateInp && !manDateInp.value) {
+        manDateInp.value = (document.getElementById("travelAllowFrom") || {}).value || getTodayIso();
+      }
+      const manAmt = document.getElementById("travelManAmount");
+      if (manAmt && !manAmt.value) manAmt.value = rateInp ? rateInp.value : "75";
+      renderTravelAllowanceTable();
+      document.getElementById("travelAllowanceModal").classList.remove("hidden");
+    }
+
+    function closeTravelAllowanceModal() {
+      document.getElementById("travelAllowanceModal").classList.add("hidden");
+    }
+
+    function syncTravelAllowanceDatesFromMode() {
+      const mode = (document.getElementById("travelAllowMode") || {}).value || "p3";
+      const mStr = (document.getElementById("travelAllowMonth") || {}).value || (activeDay || getTodayIso()).slice(0, 7);
+      const fromEl = document.getElementById("travelAllowFrom");
+      const toEl = document.getElementById("travelAllowTo");
+      const monthWrap = document.getElementById("travelAllowMonthWrap");
+      if (!fromEl || !toEl) return;
+      const prevM = getPrevMonthStr(mStr);
+      if (mode === "p1") {
+        if (monthWrap) monthWrap.style.display = "block";
+        fromEl.value = `${prevM}-16`;
+        toEl.value = `${prevM}-25`;
+      } else if (mode === "p2") {
+        if (monthWrap) monthWrap.style.display = "block";
+        fromEl.value = `${prevM}-26`;
+        toEl.value = `${mStr}-05`;
+      } else if (mode === "p3") {
+        if (monthWrap) monthWrap.style.display = "block";
+        fromEl.value = `${mStr}-06`;
+        toEl.value = `${mStr}-15`;
+      } else if (mode === "month") {
+        if (monthWrap) monthWrap.style.display = "block";
+        const [yr, mo] = mStr.split("-").map(Number);
+        const lastDay = (yr && mo) ? new Date(yr, mo, 0).getDate() : 30;
+        fromEl.value = `${mStr}-01`;
+        toEl.value = `${mStr}-${String(lastDay).padStart(2, "0")}`;
+      } else {
+        if (monthWrap) monthWrap.style.display = "none";
+        if (!fromEl.value) fromEl.value = `${mStr}-06`;
+        if (!toEl.value) toEl.value = `${mStr}-15`;
+      }
+    }
+
+    function onTravelDefaultRateChange(val) {
+      const n = Math.max(0, Number(val) || 0);
+      state.travelDefaultRate = n || 75;
+      const manAmt = document.getElementById("travelManAmount");
+      if (manAmt) manAmt.value = String(state.travelDefaultRate);
+      saveStore();
+      renderTravelAllowanceTable();
+    }
+
+    function lookupTravelManualDriver() {
+      const raw = String((document.getElementById("travelManCode") || {}).value || "").trim();
+      const box = document.getElementById("travelManDriverName");
+      if (!box) return;
+      if (!raw) { box.textContent = "اكتب الكود..."; box.style.color = "#64748b"; return; }
+      const drv = findDriverByCode(normalizeRosterCode(raw)) || findDriverByCode(raw);
+      if (drv) {
+        box.textContent = drv.name;
+        box.style.color = "#166534";
+      } else {
+        box.textContent = "كود غير موجود";
+        box.style.color = "#b91c1c";
+      }
+    }
+
+    function addManualTravelTrip() {
+      ensureTravelState();
+      const rawCode = String((document.getElementById("travelManCode") || {}).value || "").trim();
+      const dt = String((document.getElementById("travelManDate") || {}).value || "").trim();
+      const dest = String((document.getElementById("travelManDest") || {}).value || "اسكندرية").trim() || "اسكندرية";
+      const rate = Math.max(0, Number((document.getElementById("travelManAmount") || {}).value || state.travelDefaultRate || 75) || 0);
+      const sup = String((document.getElementById("travelManSup") || {}).value || "").trim();
+      if (!rawCode || !dt) {
+        toast("أدخل كود السائق والتاريخ أولاً");
+        return;
+      }
+      const drv = findDriverByCode(normalizeRosterCode(rawCode)) || findDriverByCode(rawCode);
+      if (!drv) {
+        toast("كود السائق غير مسجل في قاعدة السائقين");
+        return;
+      }
+      const id = "tm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      state.travelManualTrips.push({
+        id,
+        code: drv.code,
+        name: drv.name,
+        dest,
+        date: dt,
+        amount: rate,
+        supervisor: sup
+      });
+      saveStore();
+      document.getElementById("travelManCode").value = "";
+      lookupTravelManualDriver();
+      renderTravelAllowanceTable();
+      toast(`✓ تم إضافة طلعة ${drv.name} بتاريخ ${formatDateDMY(dt)}`);
+    }
+
+    function updateTravelRowField(sourceType, keyOrId, field, value) {
+      ensureTravelState();
+      if (sourceType === "manual") {
+        const item = state.travelManualTrips.find(x => x.id === keyOrId);
+        if (!item) return;
+        if (field === "amount") item.amount = Math.max(0, Number(value) || 0);
+        else if (field === "supervisor") item.supervisor = String(value || "").trim();
+        else if (field === "dest") item.dest = String(value || "اسكندرية").trim() || "اسكندرية";
+      } else {
+        if (!state.travelRowOverrides[keyOrId]) state.travelRowOverrides[keyOrId] = {};
+        if (field === "amount") state.travelRowOverrides[keyOrId].amount = Math.max(0, Number(value) || 0);
+        else if (field === "supervisor") state.travelRowOverrides[keyOrId].supervisor = String(value || "").trim();
+        else if (field === "dest") state.travelRowOverrides[keyOrId].dest = String(value || "اسكندرية").trim() || "اسكندرية";
+      }
+      saveStore();
+      renderTravelAllowanceTable(true);
+    }
+
+    function removeTravelRow(sourceType, keyOrId) {
+      ensureTravelState();
+      if (sourceType === "manual") {
+        state.travelManualTrips = state.travelManualTrips.filter(x => x.id !== keyOrId);
+      } else {
+        state.travelRowHidden[keyOrId] = true;
+      }
+      saveStore();
+      renderTravelAllowanceTable();
+    }
+
+    function restoreHiddenAutoTravelRows() {
+      ensureTravelState();
+      state.travelRowHidden = {};
+      saveStore();
+      renderTravelAllowanceTable();
+      toast("✓ تم استعادة جميع طلعات 3 الفجر المسحوبة من الجدول");
+    }
+
+    function formatDateYMD_Slash(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || "").trim());
+      return m ? `${m[1]}/${m[2]}/${m[3]}` : String(iso || "");
+    }
+
+    function collectTravelAllowanceRows() {
+      ensureTravelState();
+      const startIso = String((document.getElementById("travelAllowFrom") || {}).value || "").trim();
+      const endIso = String((document.getElementById("travelAllowTo") || {}).value || "").trim();
+      const defaultRate = Math.max(0, Number((document.getElementById("travelAllowRate") || {}).value || state.travelDefaultRate || 75) || 0);
+      const drivers = Array.isArray(state.drivers) ? state.drivers : [];
+      const rows = [];
+
+      // 1) Auto-pull 03:00 (3 AM) shifts from schedule
+      drivers.forEach(d => {
+        const dMap = (state.logs && state.logs[d.code]) || {};
+        Object.keys(dMap).forEach(dt => {
+          if (startIso && dt < startIso) return;
+          if (endIso && dt > endIso) return;
+          const rec = dMap[dt];
+          if (!rec || isNonPresentDay(rec)) return;
+          if (String(rec.checkIn || "").trim() !== "03:00") return;
+          const key = `${d.code}|${dt}`;
+          if (state.travelRowHidden[key]) return;
+          const ov = state.travelRowOverrides[key] || {};
+          rows.push({
+            sourceType: "auto",
+            keyOrId: key,
+            code: d.code,
+            name: d.name,
+            dest: ov.dest || "اسكندرية",
+            date: dt,
+            amount: ov.amount !== undefined ? Number(ov.amount) : defaultRate,
+            supervisor: ov.supervisor !== undefined ? ov.supervisor : "رسلان"
+          });
+        });
+      });
+
+      // 2) Manual trips (mid-day / end-of-day) in the same period
+      state.travelManualTrips.forEach(item => {
+        if (!item || !item.date) return;
+        if (startIso && item.date < startIso) return;
+        if (endIso && item.date > endIso) return;
+        const drv = findDriverByCode(item.code);
+        rows.push({
+          sourceType: "manual",
+          keyOrId: item.id,
+          code: item.code,
+          name: (drv && drv.name) || item.name || "",
+          dest: item.dest || "اسكندرية",
+          date: item.date,
+          amount: item.amount !== undefined ? Number(item.amount) : defaultRate,
+          supervisor: item.supervisor || ""
+        });
+      });
+
+      // Chronological sort: oldest -> newest, then by code
+      rows.sort((a, b) => {
+        if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+        return Number(a.code) - Number(b.code) || String(a.code).localeCompare(String(b.code), "ar");
+      });
+
+      return { startIso, endIso, defaultRate, rows };
+    }
+
+    function renderTravelAllowanceTable(onlyUpdateSummary) {
+      const { startIso, endIso, rows } = collectTravelAllowanceRows();
+      const summaryEl = document.getElementById("travelAllowSummary");
+      const bodyEl = document.getElementById("travelAllowBody");
+      const totalAmount = rows.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <span>📅 الفترة: <strong>${escHtml(formatDateYMD_Slash(startIso))}</strong> ← <strong>${escHtml(formatDateYMD_Slash(endIso))}</strong></span>
+          <span>📋 عدد الصفوف: <strong>${rows.length}</strong></span>
+          <span>💰 إجمالي المبلغ: <strong style="color:#166534;">${totalAmount.toLocaleString("en-US")} ج.م</strong></span>
+        `;
+      }
+      if (onlyUpdateSummary || !bodyEl) return;
+      if (!rows.length) {
+        bodyEl.innerHTML = `<div style="padding:16px; text-align:center; font-size:0.82rem; font-weight:700; color:#64748b; background:#f8fafc; border-radius:10px; border:1px dashed #cbd5e1;">لا توجد طلعات مسجلة في هذه الفترة حتى الآن. يمكنك إضافة الطلعات يدوياً من الشريط أعلاه أو تسجيل ورديات 3 الفجر في الجدول.</div>`;
+        return;
+      }
+      bodyEl.innerHTML = `
+        <table style="width:100%; border-collapse:collapse; font-size:0.78rem;">
+          <thead>
+            <tr style="background:#583830; color:#fff;">
+              <th style="padding:7px 6px; text-align:center;">م</th>
+              <th style="padding:7px 6px; text-align:center;">الكود</th>
+              <th style="padding:7px 8px; text-align:right;">الاسم</th>
+              <th style="padding:7px 6px; text-align:center;">الجهة</th>
+              <th style="padding:7px 6px; text-align:center;">التاريخ</th>
+              <th style="padding:7px 6px; text-align:center;">المبلغ</th>
+              <th style="padding:7px 6px; text-align:center;">المشرف</th>
+              <th style="padding:7px 4px; text-align:center;">حذف</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r, i) => `
+              <tr style="border-bottom:1px solid #e2e8f0; background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+                <td style="padding:5px 6px; text-align:center; font-weight:700;">${i + 1}</td>
+                <td style="padding:5px 6px; text-align:center; font-weight:800;">${escHtml(r.code)}</td>
+                <td style="padding:5px 8px; text-align:right; font-weight:800; color:#1e293b;">${escHtml(r.name)}</td>
+                <td style="padding:4px 5px; text-align:center;">
+                  <input type="text" class="input" style="width:82px; padding:3px 5px; text-align:center; font-size:0.75rem;" value="${escAttr(r.dest)}" onchange="updateTravelRowField('${escAttr(r.sourceType)}', '${escAttr(r.keyOrId)}', 'dest', this.value)" />
+                </td>
+                <td style="padding:5px 6px; text-align:center; font-weight:700; direction:ltr;">${escHtml(formatDateYMD_Slash(r.date))}</td>
+                <td style="padding:4px 5px; text-align:center;">
+                  <input type="number" min="0" step="5" class="input" style="width:66px; padding:3px 5px; text-align:center; font-weight:900; color:#166534; font-size:0.78rem;" value="${escAttr(r.amount)}" oninput="updateTravelRowField('${escAttr(r.sourceType)}', '${escAttr(r.keyOrId)}', 'amount', this.value)" />
+                </td>
+                <td style="padding:4px 5px; text-align:center;">
+                  <input type="text" list="travelSupervisorList" class="input" style="width:84px; padding:3px 5px; text-align:center; font-size:0.75rem;" value="${escAttr(r.supervisor)}" placeholder="المشرف" onchange="updateTravelRowField('${escAttr(r.sourceType)}', '${escAttr(r.keyOrId)}', 'supervisor', this.value)" />
+                </td>
+                <td style="padding:4px 4px; text-align:center;">
+                  <button type="button" title="حذف من الكشف" style="background:none; border:none; color:#dc2626; font-weight:900; cursor:pointer; font-size:0.9rem;" onclick="removeTravelRow('${escAttr(r.sourceType)}', '${escAttr(r.keyOrId)}')">✕</button>
+                </td>
+              </tr>
+            `).join("")}
+            <tr style="background:#f1f5f9; font-weight:900; border-top:2px solid #94a3b8;">
+              <td colspan="5" style="padding:7px 8px; text-align:center; color:#583830;">الاجمالي</td>
+              <td style="padding:7px 6px; text-align:center; color:#166534;">${totalAmount.toLocaleString("en-US")}</td>
+              <td colspan="2"></td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    function exportTravelAllowanceExcel() {
+      const { startIso, endIso, rows } = collectTravelAllowanceRows();
+      if (!rows.length) {
+        toast("لا توجد طلعات مسجلة لتصديرها في هذه الفترة");
+        return;
+      }
+      const totalAmount = rows.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const lastDataRow = 2 + rows.length;
+      const rowsHtml = rows.map((r, i) => `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td style="text-align:center;">${escHtml(r.code)}</td>
+          <td style="text-align:right; padding:4px 10px;">${escHtml(r.name)}</td>
+          <td style="text-align:center;">${escHtml(r.dest)}</td>
+          <td style="text-align:center;">${escHtml(formatDateYMD_Slash(r.date))}</td>
+          <td style="text-align:center;">${Number(r.amount) || 0}</td>
+          <td style="text-align:center;">${escHtml(r.supervisor)}</td>
+        </tr>
+      `).join("");
+      const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /><style>table{border-collapse:collapse;font-family:Tahoma,Arial,sans-serif;font-size:11pt;} th,td{border:1px solid #475569;padding:5px 10px;text-align:center;white-space:nowrap;}</style></head><body dir="rtl">
+        <table border="1" style="border-collapse:collapse;">
+          <thead>
+            <tr><th colspan="7" style="background:#f8fafc;color:#1e293b;font-size:12pt;padding:8px;">سفر السائقين عن الفترة مابين ${escHtml(formatDateYMD_Slash(startIso))} وحتي ${escHtml(formatDateYMD_Slash(endIso))}</th></tr>
+            <tr style="background:#583830;color:#fff;">
+              <th>م</th><th>الكود</th><th>الاسم</th><th>الجهة</th><th>التاريخ</th><th>المبلغ</th><th>المشرف</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+            <tr style="background:#f1f5f9;font-weight:bold;">
+              <td colspan="5" style="text-align:center;">الاجمالي</td>
+              <td colspan="2" x:num="${totalAmount}" x:fmla="=SUM(F3:F${lastDataRow})">${totalAmount}</td>
+            </tr>
+            <tr>
+              <td colspan="3" style="font-weight:bold;padding-top:12px;">اداري الحركة</td>
+              <td colspan="2" style="font-weight:bold;padding-top:12px;">اخصائي GPS</td>
+              <td colspan="2" style="font-weight:bold;padding-top:12px;">مدير الاسطول</td>
+            </tr>
+          </tbody>
+        </table>
+      </body></html>`;
+      triggerFileDownload(new Blob(["\ufeff", doc], { type: "application/vnd.ms-excel;charset=utf-8;" }), `بدل_سفر_السائقين_${startIso}_الى_${endIso}.xls`);
+      toast(`✓ تم تصدير شيت بدل السفر (${rows.length} صف — ${totalAmount} ج.م)`);
+    }
+
+    function parseTravelDateCell(val) {
+      if (val === null || val === undefined || val === "") return "";
+      if (typeof val === "number" && val > 25569 && val < 80000) {
+        const dt = new Date(Math.round((val - 25569) * 86400 * 1000));
+        if (!isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
+      }
+      const s = String(val).trim();
+      let m = /^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/.exec(s);
+      if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+      m = /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/.exec(s);
+      if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+      return "";
+    }
+
+    async function importTravelAllowanceExcel(ev) {
+      const file = ev && ev.target && ev.target.files && ev.target.files[0];
+      if (!file) return;
+      try {
+        ensureTravelState();
+        let grid = [];
+        const nameLower = String(file.name || "").toLowerCase();
+        if (nameLower.endsWith(".csv")) {
+          grid = parseCsvText(await file.text());
+        } else if (nameLower.endsWith(".xlsx")) {
+          const buf = await file.arrayBuffer();
+          const entries = await unzipXlsxEntries(buf);
+          const sheetEntry = Object.keys(entries).find(k => /xl\/worksheets\/sheet\d+\.xml$/i.test(k));
+          if (!sheetEntry) throw new Error("تعذر قراءة ورقة العمل من ملف xlsx");
+          grid = parseXlsxRows(entries, sheetEntry);
+        } else {
+          const txt = await file.text();
+          if (/<tr[\s>]/i.test(txt)) {
+            const doc = new DOMParser().parseFromString(txt, "text/html");
+            grid = Array.from(doc.querySelectorAll("tr")).map(tr =>
+              Array.from(tr.querySelectorAll("th,td")).map(td => String(td.textContent || "").trim())
+            );
+          } else {
+            grid = parseCsvText(txt);
+          }
+        }
+        if (!grid.length) { toast("الملف فارغ أو غير صالح"); return; }
+
+        let headerIdx = -1;
+        let colCode = 1, colName = 2, colDest = 3, colDate = 4, colAmt = 5, colSup = 6;
+        for (let r = 0; r < Math.min(grid.length, 10); r++) {
+          const row = grid[r].map(c => String(c || "").trim());
+          const idxCode = row.findIndex(c => c.includes("الكود"));
+          const idxDate = row.findIndex(c => c.includes("التاريخ"));
+          if (idxCode !== -1 && idxDate !== -1) {
+            headerIdx = r;
+            colCode = idxCode;
+            colName = row.findIndex(c => c.includes("الاسم"));
+            colDest = row.findIndex(c => c.includes("الجهة"));
+            colDate = idxDate;
+            colAmt = row.findIndex(c => c.includes("المبلغ"));
+            colSup = row.findIndex(c => c.includes("المشرف"));
+            break;
+          }
+        }
+
+        const startRow = headerIdx >= 0 ? headerIdx + 1 : 0;
+        let importedCount = 0;
+        let minIso = "", maxIso = "";
+        for (let r = startRow; r < grid.length; r++) {
+          const row = grid[r] || [];
+          const firstCell = String(row[0] || "").trim();
+          if (firstCell.includes("الاجمالي") || firstCell.includes("الإجمالي") || firstCell.includes("اداري")) break;
+          const rawCode = normalizeRosterCode(String(row[colCode] || "").trim());
+          const isoDate = parseTravelDateCell(row[colDate]);
+          if (!rawCode || !isoDate) continue;
+          const drv = findDriverByCode(rawCode);
+          const driverName = (drv && drv.name) || (colName >= 0 ? String(row[colName] || "").trim() : "") || rawCode;
+          const dest = (colDest >= 0 ? String(row[colDest] || "").trim() : "") || "اسكندرية";
+          const amtRaw = colAmt >= 0 ? Number(row[colAmt]) : NaN;
+          const amount = (!isNaN(amtRaw) && amtRaw >= 0) ? amtRaw : (Number(state.travelDefaultRate) || 75);
+          const sup = colSup >= 0 ? String(row[colSup] || "").trim() : "";
+
+          if (!minIso || isoDate < minIso) minIso = isoDate;
+          if (!maxIso || isoDate > maxIso) maxIso = isoDate;
+
+          // If this driver already has 03:00 on this date, update override instead of duplicating
+          const dayRec = drv ? getDayLog(drv.code, isoDate, false) : null;
+          if (drv && dayRec && !isNonPresentDay(dayRec) && String(dayRec.checkIn || "").trim() === "03:00") {
+            const key = `${drv.code}|${isoDate}`;
+            delete state.travelRowHidden[key];
+            state.travelRowOverrides[key] = { dest, amount, supervisor: sup || "رسلان" };
+          } else {
+            const existing = state.travelManualTrips.find(x => x.code === (drv ? drv.code : rawCode) && x.date === isoDate);
+            if (existing) {
+              existing.dest = dest;
+              existing.amount = amount;
+              existing.supervisor = sup;
+            } else {
+              state.travelManualTrips.push({
+                id: "tm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6) + "_" + r,
+                code: drv ? drv.code : rawCode,
+                name: driverName,
+                dest,
+                date: isoDate,
+                amount,
+                supervisor: sup
+              });
+            }
+          }
+          importedCount++;
+        }
+
+        if (!importedCount) {
+          toast("لم يتم العثور على صفوف صالحة للاستيراد في الملف");
+          return;
+        }
+        if (minIso && maxIso) {
+          const modeEl = document.getElementById("travelAllowMode");
+          const fromEl = document.getElementById("travelAllowFrom");
+          const toEl = document.getElementById("travelAllowTo");
+          if (modeEl) modeEl.value = "custom";
+          if (fromEl) fromEl.value = minIso;
+          if (toEl) toEl.value = maxIso;
+        }
+        saveStore();
+        renderTravelAllowanceTable();
+        toast(`✓ تم استيراد ${importedCount} صف من شيت بدل السفر بنجاح`);
+      } catch (err) {
+        toast("تعذر استيراد الملف: " + (err && err.message ? err.message : "صيغة غير مدعومة"));
+      } finally {
+        if (ev && ev.target) ev.target.value = "";
+      }
+    }
+
+    /* === تصدير كشف الإضافي المستقل (دورة 16 ← 15 بعيداً عن كشف الـ HR) === */
+    function exportMonthlyOvertimeExcel() {
+      const mStr = (typeof getActiveMonth === "function" ? getActiveMonth() : "") || (activeDay || getTodayIso()).slice(0, 7);
+      const prevM = getPrevMonthStr(mStr);
+      const startIso = `${prevM}-16`;
+      const endIso = `${mStr}-15`;
+      const drivers = Array.isArray(state.drivers) ? state.drivers : [];
+      if (!drivers.length) { toast("لا توجد بيانات سائقين للتصدير"); return; }
+      let grandOt = 0;
+      const rowsHtml = drivers.map((d, idx) => {
+        const otRes = calculateMonthOvertime(d.code, mStr);
+        const otHrs = Number(otRes && otRes.monthOtHours) || 0;
+        const workedHrs = Number(otRes && otRes.monthWorkedHours) || 0;
+        const nightDays = Number(otRes && otRes.nightDays) || 0;
+        grandOt += otHrs;
+        return `<tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td style="text-align:center;">${escHtml(d.code)}</td>
+          <td style="text-align:right; padding:4px 10px;">${escHtml(d.name)}</td>
+          <td style="text-align:center;">${workedHrs.toFixed(2)}</td>
+          <td style="text-align:center;">${nightDays}</td>
+          <td style="text-align:center; font-weight:bold;">${otHrs.toFixed(2)}</td>
+        </tr>`;
+      }).join("");
+      const lastRow = 2 + drivers.length;
+      const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /><style>table{border-collapse:collapse;font-family:Tahoma,Arial,sans-serif;font-size:11pt;} th,td{border:1px solid #94a3b8;padding:5px 10px;text-align:center;white-space:nowrap;}</style></head><body dir="rtl">
+        <table border="1" style="border-collapse:collapse;">
+          <thead>
+            <tr><th colspan="6" style="background:#f8fafc;color:#1e293b;font-size:12pt;padding:8px;">كشف ساعات الإضافي للسائقين — شركة العبد للأغذية (الدورة: ${escHtml(formatDateDMY(startIso))} ← ${escHtml(formatDateDMY(endIso))})</th></tr>
+            <tr style="background:#583830;color:#fff;">
+              <th>م</th><th>الكود</th><th style="text-align:right;">اسم السائق</th><th>إجمالي ساعات العمل</th><th>أيام السهر (≥ 3 س)</th><th>إجمالي ساعات الإضافي (16←15)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+            <tr style="background:#f1f5f9;font-weight:bold;">
+              <td colspan="5" style="text-align:center;">الإجمالي العام (${drivers.length} سائق)</td>
+              <td x:num="${grandOt.toFixed(2)}" x:fmla="=SUM(F3:F${lastRow})">${grandOt.toFixed(2)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </body></html>`;
+      triggerFileDownload(new Blob(["\ufeff", doc], { type: "application/vnd.ms-excel;charset=utf-8;" }), `كشف_الاضافي_${startIso}_الى_${endIso}.xls`);
+      toast(`✓ تم تصدير شيت الإضافي (${startIso} ← ${endIso}) — الإجمالي ${grandOt.toFixed(2)} ساعة`);
+    }
+
+
+  </script>
 
   <!-- ==================== نافذة رحلات الشهر (بند 2) ==================== -->
   <div id="tripsCenterModal" class="modal-bg hidden" style="z-index:1266;" onclick="if(event.target===this) closeTripsCenterModal()">
