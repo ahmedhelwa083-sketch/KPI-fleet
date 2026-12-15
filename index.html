@@ -924,7 +924,7 @@
     }
     @media (min-width: 640px) {
       .readiness-grid-6 {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
       }
     }
     .readiness-bar.is-collapsed .readiness-grid-6,
@@ -1451,6 +1451,7 @@
     .r-pill-sick { background: #fffbeb; color: #92400e; border-color: #fde68a; }
     .r-pill-unpaid { background: #faf5ff; color: #6b21a8; border-color: #e9d5ff; }
     .r-pill-suspended { background: #fef2f2; color: #7f1d1d; border-color: #fca5a5; }
+    .r-pill-bereavement { background: #fef9c3; color: #854d0e; border-color: #fde047; }
     .admin-hub-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
@@ -2282,6 +2283,7 @@
         <button type="button" class="r-box r-pill-rest" onclick="setFilter(activeFilter === 'day_rest' ? 'all' : 'day_rest')"><span>راحة</span><strong>0</strong></button>
         <button type="button" class="r-box r-pill-sick" onclick="setFilter(activeFilter === 'day_sick' ? 'all' : 'day_sick')"><span>مرضي</span><strong>0</strong></button>
         <button type="button" class="r-box r-pill-suspended" onclick="setFilter(activeFilter === 'day_suspended' ? 'all' : 'day_suspended')"><span>إيقاف</span><strong>0</strong></button>
+        <button type="button" class="r-box r-pill-bereavement" onclick="setFilter(activeFilter === 'day_bereavement' ? 'all' : 'day_bereavement')"><span>حالة وفاة</span><strong>0</strong></button>
       </div>
     </div>
 
@@ -15274,7 +15276,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
     /* === لوحة الجاهزية اليومية + نسخ ملخص الواتساب === */
     function computeDailyReadinessStats(dayIso) {
-      const counts = { total: state.drivers.length, present: 0, absent: 0, rest: 0, annual: 0, sick: 0, unpaid: 0, suspended: 0 };
+      const counts = { total: state.drivers.length, present: 0, absent: 0, rest: 0, annual: 0, sick: 0, unpaid: 0, suspended: 0, bereavement: 0 };
       state.drivers.forEach(d => {
         const k = getDriverDayStatusKey(d.code, dayIso);
         if (counts[k] !== undefined) counts[k] += 1;
@@ -15368,7 +15370,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         { key: "annual", label: "سنوي", cls: "r-pill-annual", cnt: c.annual },
         { key: "rest", label: "راحة", cls: "r-pill-rest", cnt: c.rest },
         { key: "sick", label: "مرضي", cls: "r-pill-sick", cnt: c.sick },
-        { key: "suspended", label: "إيقاف", cls: "r-pill-suspended", cnt: c.suspended }
+        { key: "suspended", label: "إيقاف", cls: "r-pill-suspended", cnt: c.suspended },
+        { key: "bereavement", label: "حالة وفاة", cls: "r-pill-bereavement", cnt: c.bereavement }
       ];
       box.className = "readiness-pills readiness-grid-6";
       box.innerHTML = defs.map(x => `
@@ -15408,7 +15411,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         `✅ حضور: ${c.present}`,
         `🚨 غياب: ${c.absent}`,
         `🛌 راحة: ${c.rest} | 🌴 سنوية: ${c.annual} | 🏥 مرضي: ${c.sick}`,
-        `📌 على الحساب: ${c.unpaid} | ⛔ إيقاف: ${c.suspended}`,
+        `📌 على الحساب: ${c.unpaid} | ⛔ إيقاف: ${c.suspended} | 🕊️ حالة وفاة: ${c.bereavement}`,
         `🪪 تنبيهات الرخص (30 يوم): ${licExp} | 🏥 تنبيهات الشهادة الصحية: ${hcExp}`
       ].join("\n");
       copyTextFallback(txt);
