@@ -10660,73 +10660,6 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           </tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
-  <!-- ==================== نافذة بدل سفر الإسكندرية (وردية 3 الفجر) ==================== -->
-  <datalist id="travelSupervisorList">
-    <option value="رسلان"></option>
-    <option value="عزت"></option>
-    <option value="حسان"></option>
-    <option value="مغربي"></option>
-  </datalist>
-  <div id="travelAllowanceModal" class="modal-bg hidden" style="z-index:1268;" onclick="if(event.target===this) closeTravelAllowanceModal()">
-    <div class="modal-box" style="max-width:860px; max-height:92vh; overflow-y:auto;">
-      <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
-        <h3 style="margin:0; font-size:1rem; font-weight:900; color:#583830;">🚐 بدل سفر السائقين — إسكندرية (كل 10 أيام)</h3>
-        <button type="button" class="btn btn-soft" style="padding:4px 10px;" onclick="closeTravelAllowanceModal()">✕</button>
-      </div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:8px; margin-bottom:10px;">
-        <div>
-          <label class="ot-lbl">فترة الصرف (10 أيام)</label>
-          <select id="travelAllowMode" class="input" onchange="syncTravelAllowanceDatesFromMode(); renderTravelAllowanceTable();">
-            <option value="p1">الفترة 1 (16 ← 25)</option>
-            <option value="p2">الفترة 2 (26 ← 5)</option>
-            <option value="p3">الفترة 3 (6 ← 15)</option>
-            <option value="month">الشهر الميلادي بالكامل</option>
-            <option value="custom">فترة مخصصة</option>
-          </select>
-        </div>
-        <div id="travelAllowMonthWrap">
-          <label class="ot-lbl">شهر الدورة</label>
-          <input type="month" id="travelAllowMonth" class="input" onchange="syncTravelAllowanceDatesFromMode(); renderTravelAllowanceTable();" />
-        </div>
-        <div>
-          <label class="ot-lbl">من تاريخ</label>
-          <input type="date" id="travelAllowFrom" class="input" onchange="document.getElementById('travelAllowMode').value='custom'; renderTravelAllowanceTable();" />
-        </div>
-        <div>
-          <label class="ot-lbl">إلى تاريخ</label>
-          <input type="date" id="travelAllowTo" class="input" onchange="document.getElementById('travelAllowMode').value='custom'; renderTravelAllowanceTable();" />
-        </div>
-        <div>
-          <label class="ot-lbl">قيمة البدل الافتراضية (ج.م)</label>
-          <input type="number" id="travelAllowRate" min="0" step="5" class="input" value="75" oninput="onTravelDefaultRateChange(this.value);" />
-        </div>
-      </div>
-
-      <div style="padding:10px; border-radius:10px; background:#fdf6f5; border:1px solid #e09890; margin-bottom:10px;">
-        <div style="font-size:0.78rem; font-weight:900; color:#583830; margin-bottom:6px;">➕ إضافة طلعة يدوياً (نص اليوم / آخر اليوم):</div>
-        <div style="display:grid; grid-template-columns:90px 1.2fr 130px 100px 75px 100px auto; gap:6px; align-items:center;">
-          <input type="text" id="travelManCode" class="input" placeholder="الكود" oninput="lookupTravelManualDriver()" />
-          <div id="travelManDriverName" style="font-size:0.78rem; font-weight:800; color:#64748b; padding:0 4px;">اكتب الكود...</div>
-          <input type="date" id="travelManDate" class="input" />
-          <input type="text" id="travelManDest" class="input" value="اسكندرية" placeholder="الجهة" />
-          <input type="number" id="travelManAmount" class="input" value="75" min="0" step="5" placeholder="المبلغ" />
-          <input type="text" id="travelManSup" list="travelSupervisorList" class="input" placeholder="المشرف" />
-          <button type="button" class="btn btn-primary" style="padding:6px 10px; font-size:0.78rem;" onclick="addManualTravelTrip()">+ إضافة</button>
-        </div>
-      </div>
-
-      <div id="travelAllowSummary" style="display:flex; flex-wrap:wrap; gap:12px; padding:8px 12px; border-radius:10px; background:#f8fafc; border:1px solid #cbd5e1; font-size:0.78rem; color:#334155; margin-bottom:10px;"></div>
-      <div id="travelAllowBody" style="max-height:320px; overflow:auto; margin-bottom:12px;"></div>
-      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button type="button" class="btn btn-excel" onclick="exportTravelAllowanceExcel()">📤 تصدير شيت بدل السفر (Excel)</button>
-          <button type="button" class="btn btn-primary" onclick="document.getElementById('travelExcelUploadInput').click()">📥 استيراد شيت بدل السفر (Excel)</button>
-          <input type="file" id="travelExcelUploadInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="importTravelAllowanceExcel(event)" />
-        </div>
-        <button type="button" class="btn btn-soft" style="font-size:0.75rem;" onclick="restoreHiddenAutoTravelRows()">↺ استعادة طلعات 3 الفجر المحذوفة</button>
-      </div>
-    </div>
-  </div>
 
 </body></html>`;
       const blob = new Blob(["\uFEFF" + doc], { type: "application/vnd.ms-excel;charset=utf-8;" });
@@ -18034,6 +17967,75 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       <div style="border-top:1px solid #e2e8f0; padding-top:10px;">
         <div style="font-size:0.82rem; font-weight:900; color:#583830; margin-bottom:8px;">📋 سجل التحقيقات المسجلة لشهر التاريخ المختار</div>
         <div id="invListBox" style="max-height:220px; overflow:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== نافذة بدل سفر الإسكندرية (وردية 3 الفجر) ==================== -->
+  <datalist id="travelSupervisorList">
+    <option value="رسلان"></option>
+    <option value="عزت"></option>
+    <option value="حسان"></option>
+    <option value="مغربي"></option>
+  </datalist>
+  <div id="travelAllowanceModal" class="modal-bg hidden" style="z-index:1268;" onclick="if(event.target===this) closeTravelAllowanceModal()">
+    <div class="modal-box" style="max-width:860px; max-height:92vh; overflow-y:auto;">
+      <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:1rem; font-weight:900; color:#583830;">🚐 بدل سفر السائقين — إسكندرية (كل 10 أيام)</h3>
+        <button type="button" class="btn btn-soft" style="padding:4px 10px;" onclick="closeTravelAllowanceModal()">✕</button>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:8px; margin-bottom:10px;">
+        <div>
+          <label class="ot-lbl">فترة الصرف (10 أيام)</label>
+          <select id="travelAllowMode" class="input" onchange="syncTravelAllowanceDatesFromMode(); renderTravelAllowanceTable();">
+            <option value="p1">الفترة 1 (16 ← 25)</option>
+            <option value="p2">الفترة 2 (26 ← 5)</option>
+            <option value="p3">الفترة 3 (6 ← 15)</option>
+            <option value="month">الشهر الميلادي بالكامل</option>
+            <option value="custom">فترة مخصصة</option>
+          </select>
+        </div>
+        <div id="travelAllowMonthWrap">
+          <label class="ot-lbl">شهر الدورة</label>
+          <input type="month" id="travelAllowMonth" class="input" onchange="syncTravelAllowanceDatesFromMode(); renderTravelAllowanceTable();" />
+        </div>
+        <div>
+          <label class="ot-lbl">من تاريخ</label>
+          <input type="date" id="travelAllowFrom" class="input" onchange="document.getElementById('travelAllowMode').value='custom'; renderTravelAllowanceTable();" />
+        </div>
+        <div>
+          <label class="ot-lbl">إلى تاريخ</label>
+          <input type="date" id="travelAllowTo" class="input" onchange="document.getElementById('travelAllowMode').value='custom'; renderTravelAllowanceTable();" />
+        </div>
+        <div>
+          <label class="ot-lbl">قيمة البدل الافتراضية (ج.م)</label>
+          <input type="number" id="travelAllowRate" min="0" step="5" class="input" value="75" oninput="onTravelDefaultRateChange(this.value);" />
+        </div>
+      </div>
+
+      <div style="padding:10px; border-radius:10px; background:#fdf6f5; border:1px solid #e09890; margin-bottom:10px;">
+        <div style="font-size:0.78rem; font-weight:900; color:#583830; margin-bottom:6px;">➕ إضافة طلعة يدوياً (نص اليوم / آخر اليوم):</div>
+        <div style="display:grid; grid-template-columns:90px 1.2fr 130px 100px 75px 100px auto; gap:6px; align-items:center;">
+          <input type="text" id="travelManCode" class="input" placeholder="الكود" oninput="lookupTravelManualDriver()" />
+          <div id="travelManDriverName" style="font-size:0.78rem; font-weight:800; color:#64748b; padding:0 4px;">اكتب الكود...</div>
+          <input type="date" id="travelManDate" class="input" />
+          <input type="text" id="travelManDest" class="input" value="اسكندرية" placeholder="الجهة" />
+          <input type="number" id="travelManAmount" class="input" value="75" min="0" step="5" placeholder="المبلغ" />
+          <input type="text" id="travelManSup" list="travelSupervisorList" class="input" placeholder="المشرف" />
+          <button type="button" class="btn btn-primary" style="padding:6px 10px; font-size:0.78rem;" onclick="addManualTravelTrip()">+ إضافة</button>
+        </div>
+      </div>
+
+      <div id="travelAllowSummary" style="display:flex; flex-wrap:wrap; gap:12px; padding:8px 12px; border-radius:10px; background:#f8fafc; border:1px solid #cbd5e1; font-size:0.78rem; color:#334155; margin-bottom:10px;"></div>
+      <div id="travelAllowBody" style="max-height:320px; overflow:auto; margin-bottom:12px;"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-excel" onclick="exportTravelAllowanceExcel()">📤 تصدير شيت بدل السفر (Excel)</button>
+          <button type="button" class="btn btn-primary" onclick="document.getElementById('travelExcelUploadInput').click()">📥 استيراد شيت بدل السفر (Excel)</button>
+          <input type="file" id="travelExcelUploadInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="importTravelAllowanceExcel(event)" />
+        </div>
+        <button type="button" class="btn btn-soft" style="font-size:0.75rem;" onclick="restoreHiddenAutoTravelRows()">↺ استعادة طلعات 3 الفجر المحذوفة</button>
       </div>
     </div>
   </div>
