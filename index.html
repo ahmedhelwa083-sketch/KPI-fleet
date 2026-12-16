@@ -293,27 +293,39 @@
       height: 60px;
       border-radius: 8px;
       object-fit: cover;
-      border: 2px solid #f472b6;
-      background: #fdf2f8;
+      border: 1.5px solid #d8bbb5;
+      background: #fbf3f1;
       flex-shrink: 0;
     }
 
     .mini-cam-btn {
-      background: #fdf2f8;
-      color: #9d174d;
-      border: 1.5px solid #f472b6;
+      background: #fbf3f1;
+      color: #583830;
+      border: 1.5px solid #d8bbb5;
       font-size: 0.72rem;
       font-weight: 800;
-      padding: 4px 9px;
+      padding: 4px 8px;
       border-radius: 8px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 4px;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
     }
 
     .mini-cam-btn:hover {
-      background: #fbcfe8;
+      background: #f4e4e1;
+      border-color: #832232;
+      color: #832232;
+    }
+
+    .card-hero-ico-btn {
+      width: 30px;
+      height: 28px;
+      padding: 0 !important;
+      justify-content: center !important;
+      border-radius: 8px !important;
     }
 
     .shift-presets-panel {
@@ -483,16 +495,19 @@
       gap: 4px;
     }
 
-    .mini-tel {
-      background: #fffbeb;
-      color: var(--accent-dark);
-      border: 1px solid #f59e0b;
+    .mini-tel,
+    .mini-wa {
+      background: #fbf3f1;
+      color: #583830;
+      border: 1.5px solid #d8bbb5;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
     }
 
-    .mini-wa {
-      background: #dcfce7;
-      color: #14532d;
-      border: 1px solid #22c55e;
+    .mini-tel:hover,
+    .mini-wa:hover {
+      background: #f4e4e1;
+      border-color: #832232;
+      color: #832232;
     }
 
     .d-foot {
@@ -508,9 +523,9 @@
     }
 
     .open-btn {
-      background: #fef3c7;
-      color: var(--accent-dark);
-      border: 1px solid #f59e0b;
+      background: #f4e4e1;
+      color: #583830;
+      border: 1px solid #d8bbb5;
       border-radius: 8px;
       padding: 5px 10px;
       font-size: 0.77rem;
@@ -955,12 +970,42 @@
       color: #fff;
     }
     .r-box.r-pill-shift {
-      border-color: #e7d1cd;
-      background: #fdf6f5;
-      color: #583830;
+      flex-direction: row !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      gap: 6px !important;
+      padding: 6px 10px !important;
+      min-height: 34px !important;
+      border-radius: 9px !important;
+      border: 1.5px solid #e2cac5 !important;
+      background: #fbf3f1 !important;
+      color: #4a251e !important;
+      box-shadow: 0 1px 3px rgba(88, 56, 48, 0.05) !important;
+    }
+    .r-box.r-pill-shift span {
+      font-size: 0.78rem !important;
+      font-weight: 800 !important;
+      white-space: nowrap;
     }
     .r-box.r-pill-shift strong {
-      color: #832232;
+      color: #832232 !important;
+      background: #f4e4e1;
+      border: 1px solid #e2cac5;
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-size: 0.78rem !important;
+      font-weight: 900 !important;
+      line-height: 1.3;
+    }
+    .r-box.r-pill-shift.active {
+      background: #832232 !important;
+      border-color: #832232 !important;
+      color: #ffffff !important;
+    }
+    .r-box.r-pill-shift.active strong {
+      background: rgba(255,255,255,0.2) !important;
+      border-color: rgba(255,255,255,0.35) !important;
+      color: #ffffff !important;
     }
     .r-box {
       display: flex;
@@ -2084,11 +2129,12 @@
       gap: 15px;
     }
     .d-card {
-      border: 1px solid #e8d8d4 !important;
-      border-top: 3px solid #832232 !important;
+      background: #fef8f7 !important;
+      border: 1.5px solid #e5ccc6 !important;
+      border-top: 3px solid #9e4740 !important;
       border-radius: 16px !important;
       padding: 14px !important;
-      box-shadow: 0 4px 14px rgba(59, 28, 23, 0.06) !important;
+      box-shadow: 0 4px 14px rgba(88, 56, 48, 0.06) !important;
     }
     .d-card::before {
       display: none !important;
@@ -2096,8 +2142,8 @@
     .d-card:hover {
       transform: translateY(-3px) !important;
       border-color: #c87b75 !important;
-      border-top-color: #832232 !important;
-      box-shadow: 0 12px 26px rgba(131, 34, 50, 0.13) !important;
+      border-top-color: #9e4740 !important;
+      box-shadow: 0 10px 22px rgba(158, 71, 64, 0.14) !important;
     }
     @media (max-width: 640px) {
       .topbar { padding: 12px 14px !important; }
@@ -2525,68 +2571,118 @@
       border-color: #8c4a46 !important;
       color: #ffffff !important;
     }
-    .r-box {
-      background: #fdf9f8 !important;
-      border: 1.5px solid #e2cac5 !important;
-      color: #4a251e !important;
-    }
-    .r-box strong { color: #583830 !important; }
-    .r-box.r-pill-present {
-      background: #f4faf6 !important;
-      border-color: #c5e0cd !important;
-      color: #1f5132 !important;
-    }
-    .r-box.r-pill-present strong { color: #166534 !important; }
-    .r-box.r-pill-absent, .r-box.r-pill-suspended {
-      background: #fef4f4 !important;
-      border-color: #f4c7c7 !important;
-      color: #a94442 !important;
-    }
-    .r-box.r-pill-absent strong, .r-box.r-pill-suspended strong { color: #b94a48 !important; }
-    .r-box.r-pill-annual, .r-box.r-pill-rest, .r-box.r-pill-sick, .r-box.r-pill-unpaid, .r-box.r-pill-bereavement, .r-box.r-pill-marriage {
-      background: #fdf9f8 !important;
-      border-color: #e2cac5 !important;
-      color: #4a251e !important;
-    }
-    .r-box.r-pill-shift {
-      background: #fdf9f8 !important;
-      border: 1.5px solid #e2cac5 !important;
-      color: #4a251e !important;
-    }
-    .r-box.r-pill-shift span {
-      font-size: 0.92rem !important;
-      font-weight: 900 !important;
-      color: #4a251e !important;
-    }
-    .r-box.r-pill-shift strong {
-      font-size: 1.15rem !important;
-      color: #8c4a46 !important;
-    }
-    .r-box.r-pill-shift.active, .r-box.active {
-      background: #8c4a46 !important;
-      border-color: #763b37 !important;
+    .readiness-tab-btn.active {
+      background: #832232 !important;
+      border-color: #832232 !important;
       color: #ffffff !important;
     }
-    .r-box.r-pill-shift.active span,
-    .r-box.r-pill-shift.active strong,
+    .r-box,
+    .r-box.r-pill-present,
+    .r-box.r-pill-absent,
+    .r-box.r-pill-suspended,
+    .r-box.r-pill-annual,
+    .r-box.r-pill-rest,
+    .r-box.r-pill-sick,
+    .r-box.r-pill-unpaid,
+    .r-box.r-pill-bereavement,
+    .r-box.r-pill-marriage,
+    .r-box.r-pill-shift {
+      display: flex !important;
+      flex-direction: row !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      gap: 6px !important;
+      padding: 6px 10px !important;
+      min-height: 34px !important;
+      border-radius: 9px !important;
+      border: 1.5px solid #e2cac5 !important;
+      background: #fbf3f1 !important;
+      color: #4a251e !important;
+      box-shadow: 0 1px 3px rgba(88, 56, 48, 0.05) !important;
+      text-align: right !important;
+    }
+    .r-box span,
+    .r-box.r-pill-shift span {
+      font-size: 0.78rem !important;
+      font-weight: 800 !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+      color: inherit !important;
+    }
+    .r-box strong,
+    .r-box.r-pill-present strong,
+    .r-box.r-pill-absent strong,
+    .r-box.r-pill-suspended strong,
+    .r-box.r-pill-shift strong {
+      color: #832232 !important;
+      background: #f4e4e1 !important;
+      border: 1px solid #e2cac5 !important;
+      border-radius: 6px !important;
+      padding: 1px 7px !important;
+      font-size: 0.78rem !important;
+      font-weight: 900 !important;
+      line-height: 1.3 !important;
+    }
+    .r-box.active,
+    .r-box.r-pill-shift.active {
+      background: #832232 !important;
+      border-color: #832232 !important;
+      color: #ffffff !important;
+      transform: none !important;
+      box-shadow: 0 2px 6px rgba(131, 34, 50, 0.18) !important;
+    }
     .r-box.active span,
-    .r-box.active strong {
+    .r-box.r-pill-shift.active span {
+      color: #ffffff !important;
+    }
+    .r-box.active strong,
+    .r-box.r-pill-shift.active strong {
+      background: rgba(255, 255, 255, 0.2) !important;
+      border-color: rgba(255, 255, 255, 0.35) !important;
       color: #ffffff !important;
     }
   
     /* === توحيد أزرار التصدير والاستيراد والإعدادات بألوان مؤسسية هادية وأحجام موحدة === */
-    #mainTabPanel_import, #mainTabPanel_export, #mainTabPanel_drivers, #mainTabPanel_adv {
+    #mainTabPanel_drivers, #mainTabPanel_adv {
       display: grid !important;
       grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)) !important;
       gap: 8px !important;
       padding: 12px !important;
       align-items: stretch !important;
     }
+    #mainTabPanel_import, #mainTabPanel_export {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important;
+      gap: 6px !important;
+      padding: 9px !important;
+      align-items: stretch !important;
+    }
     #mainTabPanel_import.hidden, #mainTabPanel_export.hidden, #mainTabPanel_drivers.hidden, #mainTabPanel_adv.hidden {
       display: none !important;
     }
     #mainTabPanel_import > button.btn,
-    #mainTabPanel_export > button.btn,
+    #mainTabPanel_export > button.btn {
+      width: 100% !important;
+      min-height: 33px !important;
+      padding: 5px 8px !important;
+      font-size: 0.74rem !important;
+      font-weight: 800 !important;
+      border-radius: 8px !important;
+      justify-content: center !important;
+      text-align: center !important;
+      margin: 0 !important;
+      background: #fbf3f1 !important;
+      border: 1.5px solid #e2cac5 !important;
+      color: #583830 !important;
+      box-shadow: 0 1px 2px rgba(88, 56, 48, 0.06) !important;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+    #mainTabPanel_import > button.btn:hover,
+    #mainTabPanel_export > button.btn:hover {
+      background: #f4e4e1 !important;
+      border-color: #9e4740 !important;
+      color: #832232 !important;
+    }
     #mainTabPanel_adv > button.btn {
       width: 100% !important;
       min-height: 40px !important;
@@ -2599,29 +2695,21 @@
       margin: 0 !important;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
     }
-    #mainTabPanel_import > button.btn.btn-excel,
-    #mainTabPanel_export > button.btn.btn-excel,
     #mainTabPanel_adv > button.btn.btn-excel {
       background: #eef6f0 !important;
       border: 1.5px solid #b8d8c0 !important;
       color: #166534 !important;
     }
-    #mainTabPanel_import > button.btn.btn-pdf,
-    #mainTabPanel_export > button.btn.btn-pdf,
     #mainTabPanel_adv > button.btn.btn-red {
       background: #fdf2f2 !important;
       border: 1.5px solid #e5b8b8 !important;
       color: #991b1b !important;
     }
-    #mainTabPanel_import > button.btn.btn-primary,
-    #mainTabPanel_export > button.btn.btn-primary,
     #mainTabPanel_adv > button.btn.btn-primary {
       background: #eef4fa !important;
       border: 1.5px solid #bfd1e5 !important;
       color: #1e3f61 !important;
     }
-    #mainTabPanel_import > button.btn.btn-soft,
-    #mainTabPanel_export > button.btn.btn-soft,
     #mainTabPanel_adv > button.btn.btn-soft {
       background: #f8fafc !important;
       border: 1.5px solid #cbd5e1 !important;
@@ -2629,11 +2717,13 @@
     }
     #mainTabPanel_export > input#singleCodeInput {
       width: 100% !important;
-      min-height: 40px !important;
-      padding: 6px 10px !important;
-      font-size: 0.78rem !important;
-      border: 1.5px solid #cbd5e1 !important;
-      border-radius: 9px !important;
+      min-height: 33px !important;
+      padding: 4px 8px !important;
+      font-size: 0.74rem !important;
+      background: #ffffff !important;
+      border: 1.5px solid #e2cac5 !important;
+      color: #4a251e !important;
+      border-radius: 8px !important;
       text-align: center !important;
     }
 
@@ -2661,6 +2751,138 @@
       background: #f3f5f8 !important;
       padding: 18px 20px 36px !important;
       overflow: visible !important;
+    }
+
+
+    /* FleetPro dashboard refinement: executive and operational analytics */
+    #executiveDashboardModal, #opsAnalyticsModal { padding: 10px !important; }
+    #executiveDashboardModal .modal-box, #opsAnalyticsModal .modal-box {
+      width: min(1520px, 98vw) !important; max-width: 1520px !important;
+      max-height: 94vh !important; border: 1px solid #e4d2ce;
+      border-radius: 18px !important; box-shadow: 0 22px 70px rgba(55,24,30,.28);
+      background: #f8f5f4;
+    }
+    #executiveDashboardBody, #opsAnalyticsBody { gap: 15px !important; padding: 18px !important; }
+    #executiveDashboardBody > *, #opsAnalyticsBody > * { min-width: 0; }
+    #executiveDashboardBody .exec-kpi-grid, #opsAnalyticsBody .exec-kpi-grid { gap: 12px; }
+    #executiveDashboardBody .exec-two-col, #opsAnalyticsBody .exec-two-col { gap: 14px; }
+    #executiveDashboardBody .exec-kpi-grid > div, #opsAnalyticsBody .exec-kpi-grid > div {
+      min-height: 128px; border-radius: 15px !important; padding: 16px !important;
+      box-shadow: 0 5px 16px rgba(72,35,38,.06); transition: transform .16s ease, box-shadow .16s ease;
+    }
+    #executiveDashboardBody .exec-kpi-grid > div:hover, #opsAnalyticsBody .exec-kpi-grid > div:hover {
+      transform: translateY(-2px); box-shadow: 0 10px 22px rgba(72,35,38,.11);
+    }
+    #executiveDashboardBody .exec-two-col > div, #opsAnalyticsBody .exec-two-col > div {
+      border-radius: 15px !important; box-shadow: 0 4px 14px rgba(72,35,38,.05);
+    }
+    #executiveDashboardBody table, #opsAnalyticsBody table { font-size: .82rem !important; }
+    #executiveDashboardBody th, #opsAnalyticsBody th { position: sticky; top: 0; z-index: 1; }
+    #executiveDashboardBody tr:hover td, #opsAnalyticsBody tr:hover td { background-color: #fffaf8; }
+    #executiveDashboardBody svg, #opsAnalyticsBody svg { max-width: 100%; }
+    @media (min-width: 1100px) {
+      #executiveDashboardBody .exec-kpi-grid, #opsAnalyticsBody .exec-kpi-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    }
+    @media (max-width: 640px) {
+      #executiveDashboardModal, #opsAnalyticsModal { padding: 4px !important; }
+      #executiveDashboardModal .modal-box, #opsAnalyticsModal .modal-box { width: 100% !important; max-height: 96vh !important; }
+      #executiveDashboardBody, #opsAnalyticsBody { padding: 10px !important; gap: 10px !important; }
+      #executiveDashboardBody .exec-kpi-grid, #opsAnalyticsBody .exec-kpi-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; gap: 8px; }
+      #executiveDashboardBody .exec-kpi-grid > div, #opsAnalyticsBody .exec-kpi-grid > div { min-height: 112px; padding: 11px !important; }
+      #opsAnalyticsBody .exec-two-col { grid-template-columns: minmax(0,1fr) !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #executiveDashboardBody *, #opsAnalyticsBody * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+
+  
+    .exec-bell-variance-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #e2cac5;
+    }
+    .exec-bell-var-card {
+      background: #fdf9f8;
+      border: 1.5px solid #e2cac5;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 1px 3px rgba(88, 56, 48, 0.04);
+    }
+    .exec-bell-var-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .exec-bell-var-title {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #4a251e;
+      white-space: nowrap;
+    }
+    .exec-bell-var-diff {
+      font-size: 0.76rem;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: #f4e4e1;
+      border: 1px solid #e2cac5;
+      direction: ltr;
+      unicode-bidi: bidi-override;
+      white-space: nowrap;
+    }
+    .exec-bell-var-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #6e4e47;
+      white-space: nowrap;
+    }
+    .exec-bell-scope-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      width: 100%;
+    }
+    @media (min-width: 720px) {
+      .exec-bell-scope-bar {
+        width: auto;
+        display: inline-grid;
+      }
+    }
+    @media (max-width: 960px) {
+      .exec-bell-variance-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 560px) {
+      .exec-bell-variance-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+    }
+
+  
+    .travel-manual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      align-items: center;
+    }
+    @media (min-width: 820px) {
+      .travel-manual-grid {
+        grid-template-columns: 90px 1.2fr 130px 100px 75px 100px auto;
+        gap: 6px;
+      }
     }
 
   </style>
@@ -2887,8 +3109,8 @@
         </div>
       </div>
       <div class="readiness-tabs" id="readinessTabsRow">
-        <button type="button" class="readiness-tab-btn active" id="readinessTabStatus" onclick="setReadinessMode('status')">📋 التمام اليومي</button>
-        <button type="button" class="readiness-tab-btn" id="readinessTabShifts" onclick="setReadinessMode('shifts')">🕒 توزيع الورديات</button>
+        <button type="button" class="readiness-tab-btn active" id="readinessTabStatus" onclick="setReadinessMode('status')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg><span>التمام اليومي</span></button>
+        <button type="button" class="readiness-tab-btn" id="readinessTabShifts" onclick="setReadinessMode('shifts')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>توزيع الورديات</span></button>
       </div>
       <div class="readiness-pills readiness-grid-6" id="readinessPillsBox">
         <button type="button" class="r-box r-pill-present" onclick="setFilter(activeFilter === 'day_present' ? 'all' : 'day_present')"><span>حضور</span><strong>0</strong></button>
@@ -7086,13 +7308,16 @@
             </div>
 
             <div class="d-quick-actions" style="margin-top:8px;">
-              <a id="cardPhoneLink" href="#" class="mini-link-btn mini-tel secondary-detail">
-                📞 <span id="cardPhoneTxt">--</span>
+              <a id="cardPhoneLink" href="#" class="mini-link-btn mini-tel card-hero-ico-btn secondary-detail" title="اتصال بالسائق" aria-label="اتصال بالسائق">
+                <svg class="ms-ico" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                <span id="cardPhoneTxt" class="hidden">--</span>
               </a>
-              <a id="cardDirectWaChatLink" href="#" target="_blank" rel="noopener noreferrer" class="mini-link-btn mini-wa secondary-detail">
-                💬 واتساب السائق المباشر
+              <a id="cardDirectWaChatLink" href="#" target="_blank" rel="noopener noreferrer" class="mini-link-btn mini-wa card-hero-ico-btn secondary-detail" title="واتساب السائق" aria-label="واتساب السائق">
+                <svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.97L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.11c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.21-4.97-4.4-.15-.2-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.59-.36.79-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.2-.15.32-.29.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.15.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.7-.17 1.38z"/></svg>
               </a>
-              <button type="button" class="mini-cam-btn secondary-detail" onclick="triggerDriverCameraCapture(activeCode)" title="تصوير / رفع صورة على البطاقة">📷</button>
+              <button type="button" class="mini-cam-btn card-hero-ico-btn secondary-detail" onclick="triggerDriverCameraCapture(activeCode)" title="تصوير / رفع صورة على البطاقة" aria-label="صورة البطاقة">
+                <svg class="ms-ico" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+              </button>
               <button type="button" id="cardClearPhotoBtn" class="mini-cam-btn hidden" onclick="clearDriverPhoto(activeCode)" title="إزالة الصورة">✕</button>
             </div>
 
@@ -8344,7 +8569,7 @@ function doPost(e) {
         </div>
         <div style="margin-bottom:8px;">
           <div style="font-size:0.75rem; font-weight:800; color:var(--muted); margin-bottom:4px;">الشهور المطلوب سحبها (يمكن اختيار شهر واحد أو عدة شهور معاً):</div>
-          <div id="kpiImpMonthsGrid" style="display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:4px; font-size:0.74rem;"></div>
+          <div id="kpiImpMonthsGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(76px, 1fr)); gap:5px; font-size:0.74rem;"></div>
         </div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:6px; font-size:0.78rem; border-top:1px dashed #e2e8f0; padding-top:8px;">
           <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="kpiChk_t1" checked=""> 1. نسبة الالتزام بمعدل الحضور</label>
@@ -9432,6 +9657,19 @@ function doPost(e) {
       };
     }
 
+    function calculateCalendarMonthWorkedHours(code, monthStr, upToDay) {
+      const dayMap = state.logs[code] || {};
+      const mStr = String(monthStr || activeDay.slice(0, 7)).slice(0, 7);
+      const maxDay = (upToDay && String(upToDay).length === 10 && String(upToDay).startsWith(mStr + "-")) ? String(upToDay) : `${mStr}-99`;
+      let hrs = 0;
+      Object.keys(dayMap).forEach(d => {
+        if (!d.startsWith(mStr + "-") || d > maxDay) return;
+        const rec = dayMap[d];
+        if (rec) hrs += calculateDayOvertime(code, d, rec).totalHours;
+      });
+      return Math.round(hrs * 100) / 100;
+    }
+
     function dayHasData(rec) {
       if (!rec) return false;
       const ot = calculateDayOvertime("", "", rec);
@@ -9853,8 +10091,7 @@ function doPost(e) {
       if (_b2Mode === "km") {
         const _t2Km = m.tech.t2.km;
         const _kmTarget = (typeof getMonthKmTarget === "function") ? getMonthKmTarget(monthStr) : 12;
-        const _otInfo = (typeof calculateMonthOvertime === "function") ? calculateMonthOvertime(code, monthStr, upToDay) : { monthWorkedHours: 0 };
-        const _workedHrs = Number(_otInfo.monthWorkedHours) || 0;
+        const _workedHrs = (typeof calculateCalendarMonthWorkedHours === "function") ? calculateCalendarMonthWorkedHours(code, monthStr, upToDay) : 0;
         if (_t2Km !== undefined && _t2Km !== null && _t2Km !== "") {
           if (_workedHrs > 0 && _kmTarget > 0) {
             m.tech.t2.v = Math.min(100, Math.round((((Number(_t2Km) / _workedHrs) / _kmTarget) * 100) * 10) / 10);
@@ -10153,6 +10390,7 @@ function doPost(e) {
         
 
 
+
 </body>
         </html>
       `;
@@ -10312,7 +10550,7 @@ function doPost(e) {
         }
         if (activeFilter === "lic_alert") return licAlert.status === "expired" || licAlert.status === "expiring_soon";
         if (activeFilter === "hc_alert") return hcAlert.status === "expired" || hcAlert.status === "expiring_soon";
-        if (activeFilter === "issues") return s.roll.issuesSum > 0 || getDriverBehavioralCount(d.code, s.monthStr) > 0;
+        if (activeFilter === "issues") return s.roll.absDays > 0 || Number(s.roll.totals?.vehicle || 0) > 0 || getDriverBehavioralCount(d.code, s.monthStr) > 0;
         if (activeFilter === "ot_alarm") return s.otAlarm.level === "exceeded" || s.otAlarm.level === "warning";
         if (activeFilter === "missing_data") return getDriverMissingFields(d).length > 0;
         if (activeFilter && activeFilter.startsWith("day_")) {
@@ -10387,9 +10625,9 @@ function doPost(e) {
               </div>
 
               <div class="d-quick-actions" onclick="event.stopPropagation();">
-                <a href="${escAttr(telHref)}" class="mini-link-btn mini-tel">📞 ${escHtml(d.phone || "--")}</a>
-                <a href="${escAttr(waHref)}" target="_blank" rel="noopener noreferrer" class="mini-link-btn mini-wa">💬 واتساب</a>
-                <button type="button" class="mini-cam-btn" onclick="triggerDriverCameraCapture('${escAttr(d.code)}')">📷 كاميرا</button>
+                <a href="${escAttr(telHref)}" class="mini-link-btn mini-tel card-hero-ico-btn" title="اتصال: ${escAttr(d.phone || 'غير مسجل')}" aria-label="اتصال بالسائق"><svg class="ms-ico" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></a>
+                <a href="${escAttr(waHref)}" target="_blank" rel="noopener noreferrer" class="mini-link-btn mini-wa card-hero-ico-btn" title="واتساب السائق" aria-label="واتساب السائق"><svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.97L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.11c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.21-4.97-4.4-.15-.2-1.18-1.57-1.18-3s.75-2.13 1.02-2.42c.27-.29.59-.36.79-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.2-.15.32-.29.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.15.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.7-.17 1.38z"/></svg></a>
+                <button type="button" class="mini-cam-btn card-hero-ico-btn" onclick="triggerDriverCameraCapture('${escAttr(d.code)}')" title="تصوير / رفع صورة" aria-label="صورة السائق"><svg class="ms-ico" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></button>
               </div>
 
 
@@ -10512,7 +10750,7 @@ function doPost(e) {
       }
 
       document.getElementById("cardPhoneTxt").textContent = drv.phone || "--";
-      document.getElementById("cardPhoneLink").href = drv.phone ? `tel:${drv.phone.replace(/\D/g, "")}` : "#";
+      const _pLink = document.getElementById("cardPhoneLink"); _pLink.href = drv.phone ? `tel:${drv.phone.replace(/\D/g, "")}` : "#"; _pLink.title = drv.phone ? `اتصال: ${drv.phone}` : "لا يوجد رقم مسجل";
       document.getElementById("cardDirectWaChatLink").href = buildWhatsappUrl(drv.phone, `مرحباً كابتن ${drv.name} (كود ${drv.code})`);
 
       document.getElementById("cardHireDate").textContent = formatDateDMY(drv.hireDate, "غير مسجل");
@@ -12524,8 +12762,9 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           const sync = () => syncDmyDisplayFor(inp);
           inp.addEventListener("input", sync);
           inp.addEventListener("change", sync);
-          inp.addEventListener("click", () => {
-            try { if (typeof inp.showPicker === "function") inp.showPicker(); } catch (_) {}
+          inp.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            if (typeof openElabdDatePopover === "function") openElabdDatePopover(inp, ev);
           });
         }
       });
@@ -13798,6 +14037,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const absVioList = [];
       let activeMonthDrivers = 0;
       let scoredDriversCount = 0;
+      let excellenceCount = 0;
       let hasAnyData = false;
 
       state.drivers.forEach(d => {
@@ -13829,7 +14069,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           else if (execScore >= 50) yellowCnt += 1;
           else redCnt += 1;
 
-          if (execScore >= 90) gradeCounts.A += 1;
+          if (execScore >= 90) { gradeCounts.A += 1; excellenceCount += 1; }
           else if (execScore >= 80) gradeCounts.B += 1;
           else if (execScore >= 60) gradeCounts.D += 1;
           else gradeCounts.E += 1;
@@ -13848,7 +14088,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
       const count = scoredDriversCount || 1;
       const avgScore = scoredDriversCount ? Math.round((totalScoreSum / count) * 10) / 10 : 0;
-      const excellencePct = scoredDriversCount ? Math.round(((gradeCounts.A + gradeCounts.B) / count) * 1000) / 10 : 0;
+      const excellencePct = scoredDriversCount ? Math.round((excellenceCount / count) * 1000) / 10 : 0;
       const finalGrades = hasAnyData ? gradeCounts : { A: 0, B: 0, D: 0, E: 0 };
       const dataRows = hasAnyData ? rows.filter(r => r.hasData) : [];
       const topPool = dataRows.filter(r => r.eligibleTop);
@@ -13900,8 +14140,56 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       openDriver(code);
     }
 
+    let execBellScope = "month";
+
+    function setExecBellScope(scope) {
+      execBellScope = (scope === "h1" || scope === "h2") ? scope : "month";
+      const mInput = document.getElementById("execDashMonthInput");
+      const mStr = (mInput && mInput.value) ? mInput.value : activeDay.slice(0, 7);
+      renderExecutiveDashboard(mStr);
+    }
+
+    function computeHalfYearBellScores(yearStr, halfKey) {
+      const months = halfKey === "h1"
+        ? ["01", "02", "03", "04", "05", "06"]
+        : ["07", "08", "09", "10", "11", "12"];
+      const driverAcc = new Map();
+      let activeMonthsUsed = 0;
+      months.forEach(mm => {
+        const mStr = `${yearStr}-${mm}`;
+        const cutoff = `${mStr}-99`;
+        let anyInMonth = false;
+        state.drivers.forEach(d => {
+          if (!isDriverActiveInMonth(d, mStr)) return;
+          if (!monthHasData(d.code, mStr)) return;
+          anyInMonth = true;
+          const s = calcDriverSummary(d.code, cutoff);
+          const execScore = Math.round((s.techScore / 0.7) * 10) / 10;
+          const prev = driverAcc.get(d.code) || { sum: 0, cnt: 0 };
+          prev.sum += execScore;
+          prev.cnt += 1;
+          driverAcc.set(d.code, prev);
+        });
+        if (anyInMonth) activeMonthsUsed += 1;
+      });
+      const scores = [];
+      driverAcc.forEach(v => {
+        if (v.cnt > 0) scores.push(Math.round((v.sum / v.cnt) * 10) / 10);
+      });
+      return { scores, activeMonthsUsed };
+    }
+
     function renderExecutiveBellCurveSvg(cur, tiers) {
-      const scoredArr = Array.isArray(cur.scoredScores) ? cur.scoredScores : [];
+      const yr = String(cur.monthStr || activeDay.slice(0, 7)).slice(0, 4);
+      let scoredArr = Array.isArray(cur.scoredScores) ? cur.scoredScores : [];
+      let scopeMeta = "";
+      if (execBellScope === "h1" || execBellScope === "h2") {
+        const hy = computeHalfYearBellScores(yr, execBellScope);
+        scoredArr = hy.scores;
+        scopeMeta = execBellScope === "h1"
+          ? `النصف الأول ${yr} (يناير–يونيو • ${hy.activeMonthsUsed} شهر ببيانات)`
+          : `النصف الثاني ${yr} (يوليو–ديسمبر • ${hy.activeMonthsUsed} شهر ببيانات)`;
+      }
       const totalN = scoredArr.length;
       const targetPcts = [5, 10, 30, 40, 10, 5];
       const actualCounts = tiers.map(pt => scoredArr.filter(sc => sc >= pt.min && sc <= pt.max).length);
@@ -13910,7 +14198,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const mad = totalN ? Math.round((diffs.reduce((s, d) => s + Math.abs(d), 0) / diffs.length) * 10) / 10 : 0;
 
       const W = 720, H = 235;
-      const padL = 64, padR = 40, padT = 30, padB = 46;
+      const padL = 78, padR = 48, padT = 30, padB = 46;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
       const maxVal = Math.max(45, ...targetPcts, ...actualPcts) + 8;
@@ -13955,16 +14243,21 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       };
 
       const varianceStripHtml = `
-        <div style="display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:6px; margin-top:10px; padding-top:10px; border-top:1px dashed #e2cac5;">
+        <div class="exec-bell-variance-grid">
           ${tiers.map((t, i) => {
             const d = diffs[i];
             const dStr = totalN ? `${d > 0 ? '+' : ''}${d}%` : '—';
             const dCol = totalN ? diffColor(d, i) : '#6e4e47';
             return `
-              <div style="background:#fdf9f8; border:1px solid #e2cac5; border-radius:8px; padding:6px 4px; text-align:center;">
-                <div style="font-size:0.74rem; font-weight:900; color:#4a251e;">${t.title}</div>
-                <div style="font-size:0.7rem; color:#6e4e47; margin:2px 0;"><span style="color:#8c4a46;">فعلي ${totalN ? actualPcts[i] + '%' : '—'}</span> | <span style="color:#2c6e91;">معيار ${targetPcts[i]}%</span></div>
-                <div style="font-size:0.86rem; font-weight:900; color:${dCol}; direction:ltr; unicode-bidi:bidi-override;">${totalN ? dStr : '—'}</div>
+              <div class="exec-bell-var-card">
+                <div class="exec-bell-var-top">
+                  <span class="exec-bell-var-title">${t.title}</span>
+                  <span class="exec-bell-var-diff" style="color:${dCol};">${totalN ? dStr : '—'}</span>
+                </div>
+                <div class="exec-bell-var-meta">
+                  <span style="color:#8c4a46;">فعلي ${totalN ? actualPcts[i] + '%' : '—'}</span>
+                  <span style="color:#2c6e91;">معيار ${targetPcts[i]}%</span>
+                </div>
               </div>`;
           }).join("")}
         </div>`;
@@ -13973,8 +14266,13 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         <div style="background:#fbf3f1; border:1px solid #e2cac5; border-radius:12px; padding:14px 16px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
             <div>
-              <div style="font-weight:900; color:#4a251e; font-size:0.96rem;">منحنى توزيع الأداء والانحراف (Bell Curve &amp; Variance)</div>
+              <div style="font-weight:900; color:#4a251e; font-size:0.96rem;">توزيع كفاءة السائقين مقارنةً بالمستهدف ${scopeMeta ? `<span style="font-size:0.78rem; color:#832232;">(${escHtml(scopeMeta)})</span>` : ""}</div>
               <div style="font-size:0.74rem; font-weight:700; color:#6e4e47; font-family:system-ui,Segoe UI,sans-serif;">Performance Bell Curve &bull; Actual vs. Benchmark Deviation</div>
+            </div>
+            <div class="exec-bell-scope-bar">
+              <button type="button" onclick="setExecBellScope('month')" style="padding:5px 7px; border-radius:8px; font-size:0.72rem; font-weight:800; white-space:nowrap; cursor:pointer; border:1px solid ${execBellScope==='month' ? '#832232' : '#d8bbb5'}; background:${execBellScope==='month' ? '#832232' : '#fff'}; color:${execBellScope==='month' ? '#fff' : '#4a251e'};">الشهر (${escHtml(cur.monthStr || '')})</button>
+              <button type="button" onclick="setExecBellScope('h1')" style="padding:5px 7px; border-radius:8px; font-size:0.72rem; font-weight:800; white-space:nowrap; cursor:pointer; border:1px solid ${execBellScope==='h1' ? '#832232' : '#d8bbb5'}; background:${execBellScope==='h1' ? '#832232' : '#fff'}; color:${execBellScope==='h1' ? '#fff' : '#4a251e'};">النصف الأول (1–6)</button>
+              <button type="button" onclick="setExecBellScope('h2')" style="padding:5px 7px; border-radius:8px; font-size:0.72rem; font-weight:800; white-space:nowrap; cursor:pointer; border:1px solid ${execBellScope==='h2' ? '#832232' : '#d8bbb5'}; background:${execBellScope==='h2' ? '#832232' : '#fff'}; color:${execBellScope==='h2' ? '#fff' : '#4a251e'};">النصف الثاني (7–12)</button>
             </div>
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:0.78rem; font-weight:800;">
               <span style="display:inline-flex; align-items:center; gap:5px; color:#8c4a46;">
@@ -14001,23 +14299,31 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             ${[0, 10, 20, 30, 40].map(g => {
               const gy = (padT + plotH - (g / maxVal) * plotH).toFixed(1);
               return `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#e2cac5" stroke-dasharray="3 3" stroke-width="1"></line>
-                      <text x="${padL - 12}" y="${Number(gy) + 4}" text-anchor="end" font-size="10.5" fill="#6e4e47" font-weight="800">${g}%</text>`;
+                      <text x="${padL - 16}" y="${Number(gy) + 4}" text-anchor="end" font-size="10.5" fill="#6e4e47" font-weight="800" direction="ltr" unicode-bidi="bidi-override">${g}%</text>`;
             }).join("")}
             <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#c9aba4" stroke-width="1.5"></line>
             ${totalN ? `<path d="${actualArea}" fill="url(#bellActualGrad)"></path>` : ""}
             ${totalN ? ptsActual.map((p, i) => `<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${ptsTarget[i].x.toFixed(1)}" y2="${ptsTarget[i].y.toFixed(1)}" stroke="${diffColor(p.diff, i)}" stroke-width="1.5" stroke-dasharray="2 2" opacity="0.65"></line>`).join("") : ""}
             <path d="${targetPath}" fill="none" stroke="#2c6e91" stroke-width="2.4" stroke-dasharray="6 4"></path>
             ${totalN ? `<path d="${actualPath}" fill="none" stroke="#8c4a46" stroke-width="3"></path>` : ""}
-            ${ptsTarget.map((p, i) => `
+            ${ptsTarget.map((p, i) => {
+              const txAnchor = i === 0 ? "start" : (i === tiers.length - 1 ? "end" : "middle");
+              const txX = i === 0 ? (p.x + 7).toFixed(1) : (i === tiers.length - 1 ? (p.x - 7).toFixed(1) : p.x.toFixed(1));
+              const closeToActual = totalN && Math.abs(ptsActual[i].y - p.y) < 18;
+              const ty = closeToActual ? Math.min(padT + plotH - 6, p.y + 16).toFixed(1) : (p.y - 10).toFixed(1);
+              return `
               <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="#ffffff" stroke="#2c6e91" stroke-width="2"></circle>
-              <text x="${p.x.toFixed(1)}" y="${(totalN && Math.abs(ptsActual[i].y - p.y) < 18) ? (p.y + 16).toFixed(1) : (p.y - 10).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#2c6e91">${p.v}%</text>
-            `).join("")}
-            ${ptsActual.map((p, i) => `
+              <text x="${txX}" y="${ty}" text-anchor="${txAnchor}" font-size="11" font-weight="900" fill="#2c6e91" direction="ltr" unicode-bidi="bidi-override">${p.v}%</text>`;
+            }).join("")}
+            ${ptsActual.map((p, i) => {
+              const axAnchor = i === 0 ? "start" : (i === tiers.length - 1 ? "end" : "middle");
+              const axX = i === 0 ? (p.x + 7).toFixed(1) : (i === tiers.length - 1 ? (p.x - 7).toFixed(1) : p.x.toFixed(1));
+              return `
               ${totalN ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.2" fill="#8c4a46" stroke="#ffffff" stroke-width="1.8"></circle>
-              <text x="${p.x.toFixed(1)}" y="${Math.max(14, p.y - 12).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#8c4a46">${p.v}% (${p.cnt})</text>` : ""}
+              <text x="${axX}" y="${Math.max(14, p.y - 12).toFixed(1)}" text-anchor="${axAnchor}" font-size="11.5" font-weight="900" fill="#8c4a46" direction="ltr" unicode-bidi="bidi-override">${p.v}% (${p.cnt})</text>` : ""}
               <text x="${p.x.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#4a251e">${tiers[i].title}</text>
-              <text x="${p.x.toFixed(1)}" y="${padT + plotH + 34}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#6e4e47" direction="ltr" unicode-bidi="bidi-override">${tiers[i].range}</text>
-            `).join("")}
+              <text x="${p.x.toFixed(1)}" y="${padT + plotH + 34}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#6e4e47" direction="ltr" unicode-bidi="bidi-override">${tiers[i].range}</text>`;
+            }).join("")}
           </svg>
           ${varianceStripHtml}
         </div>
@@ -14212,7 +14518,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           <img src="${CARD_LOGO}" alt="" style="height:42px;">
         </div>
 
-        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-bottom:14px; font-size:0.82rem; text-align:center;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:14px; font-size:0.82rem; text-align:center;">
           <div style="border:1px solid #cbd5e1; border-radius:10px; padding:10px;"><div>القوة النشطة</div><strong style="font-size:1.25rem;">${stats.count}</strong><div style="font-size:0.72rem; color:#64748b;">سائق</div></div>
           <div style="border:1px solid #cbd5e1; border-radius:10px; padding:10px;"><div>متوسط التقييم الفني</div><strong style="font-size:1.25rem; color:#583830;">${stats.avgScore}%</strong><div style="font-size:0.72rem; color:#15803d;">تميز: ${stats.excellencePct}%</div></div>
           <div style="border:1px solid #cbd5e1; border-radius:10px; padding:10px;"><div>الغياب والمخالفات</div><strong style="font-size:1.25rem; color:#b91c1c;">${stats.totalAbs} / ${stats.totalVio}</strong><div style="font-size:0.72rem; color:#64748b;">غياب / مخالفة</div></div>
@@ -19032,7 +19338,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
       <div style="padding:10px; border-radius:10px; background:#fdf6f5; border:1px solid #e09890; margin-bottom:10px;">
         <div style="font-size:0.78rem; font-weight:900; color:#583830; margin-bottom:6px;">➕ إضافة طلعة يدوياً (نص اليوم / آخر اليوم):</div>
-        <div style="display:grid; grid-template-columns:90px 1.2fr 130px 100px 75px 100px auto; gap:6px; align-items:center;">
+        <div class="travel-manual-grid">
           <input type="text" id="travelManCode" class="input" placeholder="الكود" oninput="lookupTravelManualDriver()" />
           <div id="travelManDriverName" style="font-size:0.78rem; font-weight:800; color:#64748b; padding:0 4px;">اكتب الكود...</div>
           <input type="date" id="travelManDate" class="input" />
@@ -19441,42 +19747,43 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
   <!-- ==================== لوحة التحليلات التشغيلية ==================== -->
   <div id="opsAnalyticsModal" class="modal-bg hidden" style="z-index:1275;" onclick="if(event.target===this) closeOpsAnalyticsModal()">
     <div class="modal-box" style="max-width:1060px; max-height:92vh; overflow-y:auto; padding:0; border-radius:18px; background:#f4e4e1; border:1px solid #dfcac5; box-shadow:0 24px 60px rgba(74,37,30,0.28);">
-      <div style="background:linear-gradient(135deg, #7c323d 0%, #98484f 55%, #8c4a46 100%); color:#ffffff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; border-bottom:3px solid #d4a24c;">
-        <div style="display:flex; align-items:center; gap:12px;">
-          <div style="width:44px; height:44px; border-radius:11px; background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.35); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-            <svg class="ms-ico" style="width:24px;height:24px;color:#fff;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path><circle cx="12" cy="14" r="1.6" fill="#fde68a" stroke="none"></circle></svg>
+      <div style="background:linear-gradient(135deg, #7c323d 0%, #98484f 55%, #8c4a46 100%); color:#ffffff; padding:9px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:2px solid #d4a24c;">
+        <div style="display:flex; align-items:center; gap:9px;">
+          <div style="width:34px; height:34px; border-radius:9px; background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.35); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+            <svg class="ms-ico" style="width:19px;height:19px;color:#fff;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path><circle cx="12" cy="14" r="1.6" fill="#fde68a" stroke="none"></circle></svg>
           </div>
-          <div>
-            <h3 style="margin:0; font-size:1.18rem; font-weight:900; color:#ffffff;">التحليلات التشغيلية للأسطول</h3>
-            <div style="font-size:0.78rem; font-weight:700; color:#fde68a; font-family:system-ui,Segoe UI,sans-serif; letter-spacing:0.3px;">Operational Analytics Dashboard &bull; El-Abd Distribution</div>
+          <div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;">
+            <h3 style="margin:0; font-size:1.04rem; font-weight:900; color:#ffffff;">التحليلات التشغيلية للأسطول</h3>
+            <span style="font-size:0.72rem; font-weight:700; color:#fde68a; font-family:system-ui,Segoe UI,sans-serif;">Operational Analytics</span>
           </div>
         </div>
-        <button type="button" class="btn" style="padding:6px 12px; font-size:0.88rem; font-weight:900; border-radius:9px; background:rgba(255,255,255,0.18); color:#ffffff; border:1px solid rgba(255,255,255,0.35);" onclick="closeOpsAnalyticsModal()">✕</button>
+        <button type="button" class="btn" style="padding:4px 10px; font-size:0.84rem; font-weight:900; border-radius:8px; background:rgba(255,255,255,0.18); color:#ffffff; border:1px solid rgba(255,255,255,0.35);" onclick="closeOpsAnalyticsModal()">✕</button>
       </div>
 
-      <div style="padding:14px 18px 0;">
-        <div style="background:#fbf3f1; border:1px solid #e2cac5; border-radius:11px; padding:10px 14px;">
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; align-items:end;">
+      <div style="padding:8px 16px 0;">
+        <div style="background:#fbf3f1; border:1px solid #e2cac5; border-radius:10px; padding:7px 10px;">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:8px; align-items:end;">
             <div>
-              <label class="field-lbl" style="font-size:0.78rem; color:#4a251e;">الشهر</label>
-              <input type="month" id="opsMonthInput" class="input" style="width:100%; padding:6px 8px; font-weight:800; background:#fdf9f8; border-color:#dfcac5; color:#4a251e;" onchange="renderOpsAnalytics()">
+              <label class="field-lbl" style="font-size:0.72rem; color:#4a251e; margin-bottom:2px;">الشهر</label>
+              <input type="month" id="opsMonthInput" class="input" style="width:100%; padding:4px 7px; font-size:0.82rem; font-weight:800; background:#fdf9f8; border-color:#dfcac5; color:#4a251e;" onchange="renderOpsAnalytics()">
             </div>
             <div>
-              <label class="field-lbl" style="font-size:0.78rem; color:#4a251e;">المؤشر</label>
-              <select id="opsCycleSelect" class="select" style="width:100%; padding:6px 8px; font-weight:800; background:#fdf9f8; border-color:#dfcac5; color:#4a251e;" onchange="onOpsCycleChange()">
-                <option value="full">مستوى الشهر (16←15)</option>
+              <label class="field-lbl" style="font-size:0.72rem; color:#4a251e; margin-bottom:2px;">الفترة</label>
+              <select id="opsCycleSelect" class="select" style="width:100%; padding:4px 7px; font-size:0.82rem; font-weight:800; background:#fdf9f8; border-color:#dfcac5; color:#4a251e;" onchange="onOpsCycleChange()">
+                <option value="cal">الشهر الميلادي (1←آخره)</option>
+                <option value="full">دورة الإضافي (16←15)</option>
                 <option value="p3">10 أيام (6←15)</option>
                 <option value="p1">10 أيام (16←25)</option>
                 <option value="p2">10 أيام (26←5)</option>
               </select>
             </div>
             <div>
-              <label class="field-lbl" style="font-size:0.78rem; color:#4a251e;">السقف المخطط (س/سائق)</label>
-              <input type="number" id="opsPlannedOtInput" class="input" style="width:100%; padding:6px 8px; font-weight:800; background:#fdf9f8; border-color:#dfcac5; color:#4a251e;" min="1" step="1" value="60" oninput="renderOpsAnalytics()">
+              <label class="field-lbl" style="font-size:0.72rem; color:#4a251e; margin-bottom:2px;">سقف الإضافي (س)</label>
+              <input type="number" id="opsPlannedOtInput" class="input" style="width:100%; padding:4px 7px; font-size:0.82rem; font-weight:800; background:#fdf9f8; border-color:#dfcac5; color:#4a251e;" min="1" step="1" value="60" oninput="renderOpsAnalytics()">
             </div>
             <div>
-              <label class="field-lbl" style="font-size:0.78rem; color:#4a251e;">المستهدف (كم/س)</label>
-              <input type="number" id="opsKmTargetInput" class="input" style="width:100%; padding:6px 8px; font-weight:800; background:#fdf9f8; border-color:#dfcac5; color:#4a251e;" min="1" step="0.5" value="12" oninput="onOpsKmTargetChange(this.value)">
+              <label class="field-lbl" style="font-size:0.72rem; color:#4a251e; margin-bottom:2px;">المستهدف (كم/س)</label>
+              <input type="number" id="opsKmTargetInput" class="input" style="width:100%; padding:4px 7px; font-size:0.82rem; font-weight:800; background:#fdf9f8; border-color:#dfcac5; color:#4a251e;" min="1" step="0.5" value="12" oninput="onOpsKmTargetChange(this.value)">
             </div>
           </div>
         </div>
@@ -19494,7 +19801,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const otInp = document.getElementById("opsPlannedOtInput");
       const kmInp = document.getElementById("opsKmTargetInput");
       if (mInp) mInp.value = mStr;
-      if (cSel) cSel.value = "full";
+      if (cSel) cSel.value = "cal";
       if (otInp) otInp.value = state.maxMonthlyOvertime || 60;
       if (kmInp) kmInp.value = getMonthKmTarget(mStr);
       renderOpsAnalytics();
@@ -19540,6 +19847,10 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const ymPrev = `${prevY}-${String(prevM).padStart(2, "0")}`;
       const ymCur = `${y}-${String(m).padStart(2, "0")}`;
       const prevLastDay = new Date(Date.UTC(prevY, prevM, 0)).getUTCDate();
+      if (cycleKey === "cal") {
+        const curLastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+        return { startIso: `${ymCur}-01`, endIso: `${ymCur}-${String(curLastDay).padStart(2,"0")}`, label: `01/${String(m).padStart(2,"0")} ← ${String(curLastDay).padStart(2,"0")}/${String(m).padStart(2,"0")}` };
+      }
       if (cycleKey === "p1") return { startIso: `${ymPrev}-16`, endIso: `${ymPrev}-25`, label: `16/${String(prevM).padStart(2,"0")} ← 25/${String(prevM).padStart(2,"0")}` };
       if (cycleKey === "p2") return { startIso: `${ymPrev}-26`, endIso: `${ymCur}-05`, label: `26/${String(prevM).padStart(2,"0")} ← 05/${String(m).padStart(2,"0")}` };
       if (cycleKey === "p3") return { startIso: `${ymCur}-06`, endIso: `${ymCur}-15`, label: `06/${String(m).padStart(2,"0")} ← 15/${String(m).padStart(2,"0")}` };
@@ -19566,22 +19877,17 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         movementDelay: { label: "تأخير حركة", count: 0 },
         vehicleMaint: { label: "صيانة / عطل مركبة", count: 0 },
         deliveryTime: { label: "تأخير سائق (تسليم)", count: 0 },
-        lateDep: { label: "تلكع GPS / خروج", count: 0 },
-        speeding: { label: "تجاوز سرعة", count: 0 },
-        route: { label: "مخالفة خط سير", count: 0 },
-        vehicle: { label: "أداء مركبة / جزاء", count: 0 },
-        docs: { label: "دورة مستندية", count: 0 },
-        uniform: { label: "لوائح ويونيفورم", count: 0 },
-        complaint: { label: "شكوى عميل", count: 0 }
+        lateDep: { label: "تلكع GPS / خروج", count: 0 }
       };
       const shiftMap = new Map();
       const nightStatsByDriver = new Map();
       let totalNight7m = 0, totalNight10m = 0;
-      const fatigueThreshold = cycleKey === "full" ? 75 : 25;
+      const fatigueThreshold = (cycleKey === "full" || cycleKey === "cal") ? 80 : 25;
 
       drivers.forEach(d => {
         const dayMap = state.logs[d.code] || {};
         let drvOt = 0, drvHrs = 0, drvSpeeding = 0, drvVehicle = 0, drvAbsent = 0;
+        let drvMonthHrs = 0;
         let drv7m = 0, drv10m = 0;
         Object.keys(dayMap).forEach(dt => {
           if (dt < range.startIso || dt > range.endIso) return;
@@ -19640,13 +19946,18 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           }
         });
 
+        Object.keys(dayMap).forEach(dt => {
+          if (!dt.startsWith(monthStr + "-")) return;
+          const rec = dayMap[dt];
+          if (rec) drvMonthHrs += calculateDayOvertime(d.code, dt, rec).totalHours;
+        });
+
         if (drv7m + drv10m > 0) {
           nightStatsByDriver.set(d.code, { code: d.code, name: d.name, s7m: drv7m, s10m: drv10m, total: drv7m + drv10m });
         }
         drvOt = Math.round(drvOt * 10) / 10;
         drvHrs = Math.round(drvHrs * 10) / 10;
         totalOt += drvOt;
-        totalWorkedHrs += drvHrs;
         if (drvOt > plannedOtPerDriver) exceededOtCount += 1;
         if (drvOt <= 25) b0_25 += 1;
         else if (drvOt <= 50) b26_50 += 1;
@@ -19662,9 +19973,10 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
         const mk = getMonthKpi(d.code, monthStr);
         const kmVal = (mk.tech.t2?.km !== undefined && mk.tech.t2?.km !== null && mk.tech.t2?.km !== "") ? Number(mk.tech.t2.km) : null;
-        const kmPerHr = (kmVal !== null && drvHrs > 0) ? Math.round((kmVal / drvHrs) * 100) / 100 : null;
-        if (kmVal !== null) {
+        const kmPerHr = (kmVal !== null && drvMonthHrs > 0) ? Math.round((kmVal / drvMonthHrs) * 100) / 100 : null;
+        if (kmVal !== null && drvMonthHrs > 0) {
           totalKm += kmVal;
+          totalWorkedHrs += drvMonthHrs;
           kmDriversCnt += 1;
         }
         if (kmPerHr !== null && drvOt >= plannedOtPerDriver * 0.8 && kmPerHr < kmTarget) {
@@ -19681,7 +19993,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         otRows.push({ code: d.code, name: d.name, ot: drvOt, hrs: drvHrs, km: kmVal, rate: kmPerHr });
       });
 
-      const lostTotal = lostAbsent + lostSick + lostMarriage + lostBereavement;
+      const lostTotal = lostAbsent + lostSick + lostMarriage + lostBereavement + lostSuspended;
       const plannedTotalOt = Math.round(drivers.length * plannedOtPerDriver * 10) / 10;
       const otPctOfPlan = plannedTotalOt > 0 ? Math.round((totalOt / plannedTotalOt) * 1000) / 10 : 0;
       const avgKmPerHr = totalWorkedHrs > 0 && kmDriversCnt > 0 ? Math.round((totalKm / totalWorkedHrs) * 100) / 100 : 0;
@@ -19733,7 +20045,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       });
 
       // 4. Shift Efficiency (compact labels: 3 ص, 6 ص, 7 م, 10 م)
-      const shiftRows = Array.from(shiftMap.values()).map(s => ({
+      const minShiftDays = (cycleKey === "full" || cycleKey === "cal") ? 5 : 2;
+      const allShiftRows = Array.from(shiftMap.values()).map(s => ({
         shift: typeof formatCompactShiftLabel === "function" ? formatCompactShiftLabel(s.shift) : s.shift,
         days: s.days,
         otTotal: Math.round(s.otSum * 10) / 10,
@@ -19741,6 +20054,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         incidents: s.incidents,
         incidentRate: s.days > 0 ? Math.round((s.incidents / s.days) * 1000) / 10 : 0
       })).sort((a, b) => b.days - a.days);
+      const filteredShiftRows = allShiftRows.filter(s => s.days >= minShiftDays);
+      const shiftRows = filteredShiftRows.length ? filteredShiftRows : allShiftRows;
 
       // 4b. Night-Shift Fairness & Concentration (7 م & 10 م)
       const totalNightShifts = totalNight7m + totalNight10m;
@@ -19883,7 +20198,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         <div style="background:#fbf3f1; border:1px solid #e2cac5; border-radius:12px; padding:13px 15px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
             <div>
-              <div style="font-weight:900; color:#4a251e; font-size:0.94rem;">هيستوجرام ومنحنى توزيع الإضافي <span style="font-size:0.72rem; font-weight:700; color:#6e4e47; font-family:system-ui,Segoe UI,sans-serif;">Histogram &amp; Bell Curve</span></div>
+              <div style="font-weight:900; color:#4a251e; font-size:0.94rem;">توزيع ساعات الإضافي على السائقين <span style="font-size:0.72rem; font-weight:700; color:#6e4e47; font-family:system-ui,Segoe UI,sans-serif;">Overtime Distribution • Histogram</span></div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; font-size:0.75rem; font-weight:800;">
               <span style="background:#fdf9f8; border:1px solid #e2cac5; padding:2px 8px; border-radius:7px; color:${cur.workload.imbalanced ? '#b94a48' : '#166534'};">حصة أعلى 20%: ${cur.workload.top20SharePct}%</span>
@@ -19902,7 +20217,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           </svg>
           <div style="display:flex; justify-content:center; gap:14px; font-size:0.74rem; font-weight:800; color:#583830; margin-top:4px;">
             <span><span style="display:inline-block; width:10px; height:10px; background:#2c6e91; border-radius:2px; vertical-align:middle; margin-left:4px;"></span>توزيع السائقين (ساعات)</span>
-            <span><span style="display:inline-block; width:14px; height:2.5px; background:#8c4a46; vertical-align:middle; margin-left:4px;"></span>منحنى الجرس (Bell Curve)</span>
+            <span><span style="display:inline-block; width:14px; height:2.5px; background:#8c4a46; vertical-align:middle; margin-left:4px;"></span>التوزيع الطبيعي للأسطول</span>
           </div>
         </div>`;
     }
@@ -19913,7 +20228,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         return `
           <div style="background:#fbf3f1; border:1px solid #e2cac5; border-radius:12px; padding:13px 15px; display:flex; flex-direction:column;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <div style="font-weight:900; color:#4a251e; font-size:0.94rem;">أسباب التشغيل المهدر (باريتو 80/20) <span style="font-size:0.72rem; font-weight:700; color:#6e4e47; font-family:system-ui,Segoe UI,sans-serif;">Pareto 80/20</span></div>
+              <div style="font-weight:900; color:#4a251e; font-size:0.94rem;">الأسباب الأكثر تأثيراً على توقف وإهدار التشغيل <span style="font-size:0.72rem; font-weight:700; color:#6e4e47; font-family:system-ui,Segoe UI,sans-serif;">Pareto 80/20</span></div>
               <span style="font-size:0.8rem; font-weight:900; color:#4a251e; background:#f4e4e1; border:1px solid #e2cac5; padding:2px 9px; border-radius:7px;">الإجمالي: 0</span>
             </div>
             <div style="flex:1; display:flex; align-items:center; justify-content:center; color:#166534; font-weight:800; font-size:0.9rem; background:#eef6f0; border:1px solid #c5e0cd; border-radius:9px; padding:16px;">✓ لا توجد مخالفات أو غياب أو تأخيرات</div>
@@ -19956,7 +20271,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       return `
         <div style="background:#fbf3f1; border:1px solid #e2cac5; border-radius:12px; padding:13px 15px; display:flex; flex-direction:column;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <div style="font-weight:900; color:#4a251e; font-size:0.94rem;">أسباب التشغيل المهدر (باريتو 80/20) <span style="font-size:0.72rem; font-weight:700; color:#6e4e47; font-family:system-ui,Segoe UI,sans-serif;">Pareto 80/20</span></div>
+            <div style="font-weight:900; color:#4a251e; font-size:0.94rem;">الأسباب الأكثر تأثيراً على توقف وإهدار التشغيل <span style="font-size:0.72rem; font-weight:700; color:#6e4e47; font-family:system-ui,Segoe UI,sans-serif;">Pareto 80/20</span></div>
             <span style="font-size:0.8rem; font-weight:900; color:#4a251e; background:#f4e4e1; border:1px solid #e2cac5; padding:2px 9px; border-radius:7px;">الإجمالي: ${cur.pareto.total}</span>
           </div>
           <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; max-height:210px; display:block;">
@@ -19980,6 +20295,247 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             <span><span style="display:inline-block; width:14px; height:2.5px; background:#b45309; vertical-align:middle; margin-left:4px;"></span>النسبة التراكمية %</span>
             <span style="color:#b94a48;">-- خط 80% الحرج</span>
           </div>
+        </div>`;
+    }
+
+    function renderOpsNightFairnessSvg(cur) {
+      const nf = cur.nightFairness || {};
+      const total = Number(nf.totalNightShifts) || 0;
+      const header = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <div style="font-weight:900; color:#4a251e; font-size:0.94rem;">عدالة توزيع الورديات الليلية (7 م / 10 م) <span style="font-size:0.72rem; font-weight:700; color:#6e4e47; font-family:system-ui,Segoe UI,sans-serif;">Night-Shift Fairness</span></div>
+          </div>
+          <span style="font-size:0.78rem; font-weight:800; color:#4a251e; background:#f4e4e1; border:1px solid #e2cac5; padding:3px 10px; border-radius:8px;">المعدل العادل: <strong style="color:#2c6e91;">${nf.fairNightShare || 0}</strong> وردية/سائق (الحد ≤ ${nf.overloadCutoff || 0})</span>
+        </div>`;
+      if (total <= 0) {
+        return `<div style="background:#fbf3f1; border:1px solid #e2cac5; border-radius:12px; padding:14px;">${header}<div style="padding:14px; color:#6e4e47; font-weight:800; font-size:0.85rem; text-align:center;">لا توجد ورديات ليلية مسجلة في هذه الفترة</div></div>`;
+      }
+
+      const fairPct = Math.max(0, Math.min(100, Number(nf.fairDriversPct) || 0));
+      const overPct = Math.max(0, Math.min(100 - fairPct, Number(nf.overloadedDriversPct) || 0));
+      const zeroPct = Math.max(0, Math.round((100 - fairPct - overPct) * 10) / 10);
+
+      const R = 48, C = 2 * Math.PI * R;
+      const lenFair = (fairPct / 100) * C;
+      const lenOver = (overPct / 100) * C;
+      const lenZero = Math.max(0, C - lenFair - lenOver);
+
+      const offFair = 0;
+      const offOver = -lenFair;
+      const offZero = -(lenFair + lenOver);
+
+      return `
+        <div style="background:#fbf3f1; border:1px solid #e2cac5; border-radius:12px; padding:13px 15px;">
+          ${header}
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px; align-items:center;">
+            <div style="display:flex; align-items:center; gap:14px; justify-content:center; flex-wrap:wrap;">
+              <svg viewBox="0 0 130 130" style="width:124px; height:124px; flex-shrink:0;">
+                <circle cx="65" cy="65" r="${R}" fill="none" stroke="#efe3e0" stroke-width="18"></circle>
+                ${zeroPct > 0 ? `<circle cx="65" cy="65" r="${R}" fill="none" stroke="#cbb5af" stroke-width="18" stroke-dasharray="${lenZero.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${offZero.toFixed(2)}" transform="rotate(-90 65 65)"></circle>` : ""}
+                ${overPct > 0 ? `<circle cx="65" cy="65" r="${R}" fill="none" stroke="#b94a48" stroke-width="18" stroke-dasharray="${lenOver.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${offOver.toFixed(2)}" transform="rotate(-90 65 65)"></circle>` : ""}
+                ${fairPct > 0 ? `<circle cx="65" cy="65" r="${R}" fill="none" stroke="#166534" stroke-width="18" stroke-dasharray="${lenFair.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${offFair.toFixed(2)}" transform="rotate(-90 65 65)"></circle>` : ""}
+                <text x="65" y="61" text-anchor="middle" style="font-size:18px; font-weight:900; fill:#4a251e;">${total}</text>
+                <text x="65" y="77" text-anchor="middle" style="font-size:9.5px; font-weight:800; fill:#6e4e47;">وردية ليلية</text>
+              </svg>
+              <div style="display:grid; gap:6px; min-width:170px; flex:1;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#eef6f0; border:1px solid #c5e0cd; border-radius:8px; padding:5px 9px; font-size:0.78rem; font-weight:800; color:#166534;">
+                  <span>● ضمن المعدل العادل</span>
+                  <span>${fairPct}% (${nf.fairCount}/${nf.eligibleNightPool})</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#fef4f4; border:1px solid #f2c6c5; border-radius:8px; padding:5px 9px; font-size:0.78rem; font-weight:800; color:#b94a48;">
+                  <span>● تخطي المعدل (&gt;1.5×)</span>
+                  <span>${overPct}% (${nf.overloadedCount}/${nf.eligibleNightPool})</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#fdf9f8; border:1px solid #e2cac5; border-radius:8px; padding:5px 9px; font-size:0.78rem; font-weight:800; color:#583830;">
+                  <span>● بدون ورديات ليلية</span>
+                  <span>${zeroPct}% (${nf.zeroNightCount}/${nf.eligibleNightPool})</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="background:#fdf9f8; border:1px solid #e2cac5; border-radius:10px; padding:10px 12px; display:grid; gap:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; font-weight:900; color:#4a251e;">
+                <span>توزيع مواعيد الليلي (7 م مقابل 10 م)</span>
+                <span style="color:#6e4e47; font-size:0.75rem;">الإجمالي: ${total}</span>
+              </div>
+              <div style="display:grid; gap:6px;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.76rem; font-weight:800; color:#583830; margin-bottom:3px;">
+                    <span>وردية 7 مساءً</span>
+                    <span><strong>${nf.totalNight7m}</strong> وردية (${nf.pct7m}%)</span>
+                  </div>
+                  <div style="height:10px; background:#f4e4e1; border-radius:999px; overflow:hidden;">
+                    <div style="width:${nf.pct7m}%; height:100%; background:#832232; border-radius:999px;"></div>
+                  </div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.76rem; font-weight:800; color:#583830; margin-bottom:3px;">
+                    <span>وردية 10 مساءً</span>
+                    <span><strong>${nf.totalNight10m}</strong> وردية (${nf.pct10m}%)</span>
+                  </div>
+                  <div style="height:10px; background:#f4e4e1; border-radius:999px; overflow:hidden;">
+                    <div style="width:${nf.pct10m}%; height:100%; background:#2c6e91; border-radius:999px;"></div>
+                  </div>
+                </div>
+              </div>
+              <div style="font-size:0.73rem; font-weight:700; color:#6e4e47; border-top:1px dashed #e2cac5; padding-top:6px;">
+                حصة السائقين المثقلين من إجمالي الليلي: <strong style="color:${nf.overloadedPct > 35 ? '#b94a48' : '#166534'};">${nf.overloadedPct}%</strong>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderOpsShiftEfficiencySvg(cur) {
+      const rows = Array.isArray(cur.shiftRows) ? cur.shiftRows.slice(0, 8) : [];
+      const header = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          <div style="min-width:0;">
+            <div style="font-weight:900; color:#4a251e; font-size:0.92rem;">توزيع ساعات الإضافي ومعدل الكفاءة حسب الوردية</div>
+            <div style="font-size:0.71rem; font-weight:700; color:#6e4e47; font-family:system-ui,Segoe UI,sans-serif;">Shift Efficiency</div>
+          </div>
+          <span style="font-size:0.74rem; font-weight:800; color:#583830; background:#f4e4e1; border:1px solid #e2cac5; padding:2px 8px; border-radius:7px;">حد السهر: 3 س/يوم</span>
+        </div>`;
+      if (!rows.length) {
+        return `<div style="background:#fbf3f1; border:1px solid #e2cac5; border-radius:12px; padding:12px; overflow:hidden;">${header}<div style="padding:18px; color:#6e4e47; font-weight:800; font-size:0.86rem; text-align:center;">لا توجد ورديات مسجلة</div></div>`;
+      }
+      const maxOt = Math.max(4, ...rows.map(r => Number(r.avgOt) || 0));
+      const threshPct = Math.min(100, (3 / maxOt) * 100);
+
+      const htmlRows = rows.map(r => {
+        const avgOt = Number(r.avgOt) || 0;
+        const barPct = Math.max(3, Math.min(100, (avgOt / maxOt) * 100));
+        const col = avgOt >= 3 ? "#b94a48" : (avgOt >= 2 ? "#a0662a" : "#2c6e91");
+        return `
+          <div style="display:grid; grid-template-columns:54px minmax(80px, 1fr) auto; align-items:center; gap:8px; padding:5px 0; border-bottom:1px solid #efe3e0;">
+            <span style="font-size:0.8rem; font-weight:900; color:#4a251e; direction:ltr; unicode-bidi:bidi-override; text-align:center;">${escHtml(r.shift)}</span>
+            <div style="position:relative; height:14px; background:#f4e4e1; border-radius:999px; overflow:hidden;">
+              <div style="width:${barPct.toFixed(1)}%; height:100%; background:${col}; border-radius:999px;"></div>
+              <div style="position:absolute; top:0; bottom:0; right:${threshPct.toFixed(1)}%; width:1.5px; background:#832232; opacity:0.65;"></div>
+            </div>
+            <span style="font-size:0.74rem; font-weight:800; color:#4a251e; white-space:nowrap;">${avgOt} س/يوم • ${r.days}ي • ${r.incidentRate}%</span>
+          </div>`;
+      }).join("");
+
+      return `
+        <div style="background:#fbf3f1; border:1px solid #e2cac5; border-radius:12px; padding:12px; overflow:hidden;">
+          ${header}
+          <div style="display:grid; gap:2px;">${htmlRows}</div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:0.72rem; font-weight:800; color:#583830; margin-top:8px;">
+            <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#b94a48;margin-left:3px;"></span>3س+ سهر</span>
+            <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#a0662a;margin-left:3px;"></span>2–3س</span>
+            <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#2c6e91;margin-left:3px;"></span>أقل من 2س</span>
+          </div>
+        </div>`;
+    }
+
+    function renderOpsOtKmDeviationSvg(list, kmTarget, titleAr, titleEn, badgeTxt, badgeCol) {
+      const targetRate = Number(kmTarget) > 0 ? Number(kmTarget) : 12;
+      const rows = Array.isArray(list) ? list.slice(0, 5) : [];
+      const items = rows.map(r => {
+        const hasKm = r && r.rate !== null && r.km !== null && targetRate > 0;
+        const devPct = hasKm ? Math.round(((r.rate - targetRate) / targetRate) * 1000) / 10 : null;
+        return {
+          code: r ? r.code : "",
+          name: r ? r.name : "—",
+          ot: r ? r.ot : 0,
+          rate: hasKm ? r.rate : null,
+          devPct
+        };
+      });
+      const scored = items.filter(x => x.devPct !== null);
+      const scoredCnt = scored.length;
+      const aboveCnt = scored.filter(x => x.devPct >= 0).length;
+      const belowCnt = scored.filter(x => x.devPct < 0).length;
+      const abovePct = scoredCnt ? Math.round((aboveCnt / scoredCnt) * 1000) / 10 : 0;
+      const belowPct = scoredCnt ? Math.round((belowCnt / scoredCnt) * 1000) / 10 : 0;
+      const avgDev = scoredCnt ? Math.round((scored.reduce((s, x) => s + x.devPct, 0) / scoredCnt) * 10) / 10 : null;
+      const maxAbs = Math.max(50, ...scored.map(x => Math.ceil(Math.abs(x.devPct) / 10) * 10));
+
+      const chartRowsHtml = items.map(x => {
+        const shortName = String(x.name || "—").split(" ").slice(0, 2).join(" ");
+        let barAreaHtml = `
+          <div style="position:relative; z-index:2; display:flex; align-items:center; justify-content:center; height:22px;">
+            <span style="background:#f4e4e1; border:1px solid #e2cac5; color:#6e4e47; font-size:0.68rem; font-weight:800; padding:1px 8px; border-radius:999px;">لا يوجد كم مسجل</span>
+          </div>`;
+        if (x.devPct !== null) {
+          const ok = x.devPct >= 0;
+          const col = ok ? "#166534" : "#b94a48";
+          const barW = Math.max(3, Math.min(48, (Math.abs(x.devPct) / maxAbs) * 48));
+          const leftStyle = ok ? `left:50%; width:${barW.toFixed(1)}%;` : `right:50%; width:${barW.toFixed(1)}%;`;
+          const lblText = `${ok ? '+' : ''}${x.devPct}% (${x.rate})`;
+          barAreaHtml = `
+            <div style="position:relative; z-index:2; height:22px; display:flex; align-items:center;">
+              <div style="position:absolute; top:4px; height:14px; ${leftStyle} background:${col}; border-radius:4px; opacity:0.9;"></div>
+              <span style="position:absolute; ${ok ? 'left:52%;' : 'right:52%;'} font-size:0.68rem; font-weight:900; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,0.45); direction:ltr; unicode-bidi:bidi-override; white-space:nowrap; pointer-events:none;">${barW >= 18 ? lblText : ''}</span>
+              ${barW < 18 ? `<span style="position:absolute; ${ok ? `left:calc(50% + ${barW.toFixed(1)}% + 4px);` : `right:calc(50% + ${barW.toFixed(1)}% + 4px);`} font-size:0.69rem; font-weight:900; color:${col}; direction:ltr; unicode-bidi:bidi-override; white-space:nowrap;">${lblText}</span>` : ''}
+            </div>`;
+        }
+        return `
+          <div onclick="${x.code ? `closeOpsAnalyticsModal(); openDriver('${escAttr(x.code)}')` : ''}" style="display:grid; grid-template-columns:minmax(86px, 112px) minmax(0, 1fr); align-items:center; gap:8px; padding:5px 2px; border-bottom:1px solid #efe3e0; cursor:${x.code ? 'pointer' : 'default'};">
+            <div style="min-width:0;">
+              <div style="font-size:0.78rem; font-weight:900; color:#4a251e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(shortName)}</div>
+              <div style="font-size:0.69rem; font-weight:800; color:${badgeCol};">${x.ot} س إضافي</div>
+            </div>
+            <div style="position:relative; min-width:0; background:#fdf9f8; border-radius:6px; padding:2px 0;">
+              ${barAreaHtml}
+            </div>
+          </div>`;
+      }).join("");
+
+      const summaryHtml = `
+        <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-top:10px; padding-top:8px; border-top:1px dashed #e2cac5;">
+          <div style="background:#fdf9f8; border:1px solid #e2cac5; border-radius:8px; padding:6px 5px; text-align:center;">
+            <div style="font-size:0.67rem; font-weight:800; color:#6e4e47;">متوسط الانحراف</div>
+            <div style="font-size:0.84rem; font-weight:900; color:${avgDev === null ? '#6e4e47' : (avgDev >= 0 ? '#166534' : '#b94a48')}; direction:ltr; unicode-bidi:bidi-override;">${avgDev === null ? '—' : `${avgDev > 0 ? '+' : ''}${avgDev}%`}</div>
+          </div>
+          <div style="background:#eef6f0; border:1px solid #c5e0cd; border-radius:8px; padding:6px 5px; text-align:center;">
+            <div style="font-size:0.67rem; font-weight:800; color:#166534;">فوق المعيار (+)</div>
+            <div style="font-size:0.82rem; font-weight:900; color:#166534;">${scoredCnt ? `${abovePct}% (${aboveCnt}/${scoredCnt})` : '—'}</div>
+          </div>
+          <div style="background:#fef4f4; border:1px solid #f4c7c7; border-radius:8px; padding:6px 5px; text-align:center;">
+            <div style="font-size:0.67rem; font-weight:800; color:#b94a48;">تحت المعيار (−)</div>
+            <div style="font-size:0.82rem; font-weight:900; color:#b94a48;">${scoredCnt ? `${belowPct}% (${belowCnt}/${scoredCnt})` : '—'}</div>
+          </div>
+        </div>`;
+
+      return `
+        <div style="background:#fbf3f1; border:1px solid #e2cac5; border-radius:12px; padding:12px; overflow:hidden; min-width:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+            <div style="min-width:0;">
+              <div style="font-weight:900; color:#4a251e; font-size:0.9rem;">${escHtml(titleAr)}</div>
+              <div style="font-size:0.7rem; font-weight:700; color:#6e4e47; font-family:system-ui,Segoe UI,sans-serif;">${escHtml(titleEn)}</div>
+            </div>
+            <span style="font-size:0.72rem; font-weight:800; color:${badgeCol}; background:#f4e4e1; border:1px solid #e2cac5; padding:2px 8px; border-radius:7px; white-space:nowrap;">${escHtml(badgeTxt)}</span>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:0.7rem; font-weight:800; color:#583830; margin-bottom:8px;">
+            <span>المستهدف: <strong>${targetRate} كم/س (0%)</strong></span>
+            <span style="color:#166534;">● + إنتاجية أعلى</span>
+            <span style="color:#b94a48;">● − إضافي عالٍ/كم أقل</span>
+          </div>
+          ${items.length ? `
+            <div style="position:relative;">
+              <div style="display:grid; grid-template-columns:minmax(86px, 112px) minmax(0, 1fr); gap:8px; position:absolute; inset:0; pointer-events:none; z-index:1;">
+                <div></div>
+                <div style="position:relative;">
+                  <div style="position:absolute; left:50%; top:0; bottom:18px; border-left:1.5px dashed #583830; opacity:0.65;"></div>
+                </div>
+              </div>
+              <div style="position:relative; z-index:2; display:grid; gap:2px;">
+                ${chartRowsHtml}
+              </div>
+              <div style="display:grid; grid-template-columns:minmax(86px, 112px) minmax(0, 1fr); gap:8px; margin-top:4px; font-size:0.67rem; font-weight:800; color:#6e4e47;">
+                <div></div>
+                <div style="display:flex; justify-content:space-between; align-items:center; direction:ltr; unicode-bidi:bidi-override;">
+                  <span>-${maxAbs}%</span>
+                  <span style="color:#4a251e; font-weight:900;">0% (${targetRate} كم/س)</span>
+                  <span>+${maxAbs}%</span>
+                </div>
+              </div>
+            </div>
+            ${summaryHtml}
+          ` : `<div style="padding:18px; color:#6e4e47; font-weight:800; text-align:center;">لا توجد بيانات</div>`}
         </div>`;
     }
 
@@ -20066,132 +20622,40 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           ${renderOpsParetoSvg(cur)}
         </div>
 
+        ${renderOpsNightFairnessSvg(cur)}
+
+        ${renderOpsShiftEfficiencySvg(cur)}
+
+        <div class="exec-two-col">
+          ${renderOpsOtKmDeviationSvg(cur.top5Ot, kmTarget, "أعلى 5 إضافي — توازن الساعات مع الكيلومتر", "Top 5 OT vs. Km Deviation", "الأكثر إضافي", "#b94a48")}
+          ${renderOpsOtKmDeviationSvg(cur.bot5Ot, kmTarget, "أقل 5 إضافي — توازن الساعات مع الكيلومتر", "Bottom 5 OT vs. Km Deviation", "الأقل إضافي", "#166534")}
+        </div>
+
         <div style="background:#fbf3f1; border:1px solid #e2cac5; border-radius:12px; overflow:hidden;">
-          <div style="background:#f4e4e1; padding:9px 14px; border-bottom:1px solid #e2cac5; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <span style="font-weight:900; color:#4a251e; font-size:0.94rem;">عدالة توزيع الورديات الليلية (7 م / 10 م) <span style="font-size:0.72rem; font-weight:700; color:#6e4e47; font-family:system-ui,Segoe UI,sans-serif;">Night-Shift Fairness</span></span>
-            <span style="font-size:0.8rem; font-weight:800; color:#583830;">المعدل العادل: <strong style="color:#2c6e91;">${cur.nightFairness.fairNightShare}</strong> وردية/سائق (الحد الأقصى ≤ ${cur.nightFairness.overloadCutoff})</span>
-          </div>
-          ${cur.nightFairness.totalNightShifts > 0 ? `
-            <div style="padding:12px 14px; display:grid; gap:10px;">
-              <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px;">
-                <div style="background:#fdf9f8; border:1px solid #e2cac5; border-radius:9px; padding:9px 11px;">
-                  <div style="font-size:0.76rem; font-weight:800; color:#6e4e47;">إجمالي الورديات الليلية</div>
-                  <div style="font-size:1.35rem; font-weight:900; color:#4a251e; margin:2px 0;">${cur.nightFairness.totalNightShifts} <span style="font-size:0.76rem; color:#6e4e47;">وردية</span></div>
-                  <div style="font-size:0.74rem; font-weight:700; color:#583830;">7 م: <strong>${cur.nightFairness.totalNight7m}</strong> (${cur.nightFairness.pct7m}%) • 10 م: <strong>${cur.nightFairness.totalNight10m}</strong> (${cur.nightFairness.pct10m}%)</div>
-                </div>
-                <div style="background:#eef6f0; border:1px solid #c5e0cd; border-radius:9px; padding:9px 11px;">
-                  <div style="font-size:0.76rem; font-weight:800; color:#166534;">توزيع عادل (ضمن المعدل)</div>
-                  <div style="font-size:1.35rem; font-weight:900; color:#166534; margin:2px 0;">${cur.nightFairness.fairDriversPct}%</div>
-                  <div style="font-size:0.74rem; font-weight:800; color:#166534;">${cur.nightFairness.fairCount} سائق من ${cur.nightFairness.eligibleNightPool}</div>
-                </div>
-                <div style="background:#fef4f4; border:1px solid #f2c6c5; border-radius:9px; padding:9px 11px;">
-                  <div style="font-size:0.76rem; font-weight:800; color:#b94a48;">تخطي المعدل (مثقلون &gt;1.5×)</div>
-                  <div style="font-size:1.35rem; font-weight:900; color:#b94a48; margin:2px 0;">${cur.nightFairness.overloadedDriversPct}%</div>
-                  <div style="font-size:0.74rem; font-weight:800; color:#b94a48;">${cur.nightFairness.overloadedCount} سائق (${cur.nightFairness.overloadedPct}% من الورديات)</div>
-                </div>
-                <div style="background:#fdf9f8; border:1px solid #e2cac5; border-radius:9px; padding:9px 11px;">
-                  <div style="font-size:0.76rem; font-weight:800; color:#6e4e47;">بدون ورديات ليلية</div>
-                  <div style="font-size:1.35rem; font-weight:900; color:#583830; margin:2px 0;">${cur.nightFairness.zeroNightPct}%</div>
-                  <div style="font-size:0.74rem; font-weight:700; color:#6e4e47;">${cur.nightFairness.zeroNightCount} سائق من ${cur.nightFairness.eligibleNightPool}</div>
-                </div>
-              </div>
-              <div style="height:10px; background:#f4e4e1; border-radius:999px; overflow:hidden; display:flex;">
-                <div style="width:${cur.nightFairness.fairDriversPct}%; background:#166534;" title="توزيع عادل"></div>
-                <div style="width:${cur.nightFairness.overloadedDriversPct}%; background:#b94a48;" title="تخطي المعدل"></div>
-                <div style="width:${cur.nightFairness.zeroNightPct}%; background:#cbb5af;" title="بدون ورديات ليلية"></div>
-              </div>
-            </div>` : `<div style="padding:12px; color:#6e4e47; font-weight:800; font-size:0.85rem; text-align:center;">لا توجد ورديات ليلية مسجلة</div>`}
-        </div>
-
-        <div class="exec-two-col">
-          <div style="background:#fbf3f1; border:1px solid #e2cac5; border-radius:12px; overflow:hidden;">
-            <div style="background:#f4e4e1; padding:8px 12px; border-bottom:1px solid #e2cac5; font-weight:900; color:#4a251e; font-size:0.92rem;">كفاءة الورديات <span style="font-size:0.72rem; font-weight:700; color:#6e4e47; font-family:system-ui,Segoe UI,sans-serif;">Shift Efficiency</span></div>
-            ${cur.shiftRows.length ? `
-              <table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
-                <thead><tr style="background:#fdf9f8; color:#583830;"><th style="padding:6px; border-bottom:1px solid #e2cac5;">الوردية</th><th style="padding:6px; border-bottom:1px solid #e2cac5;">أيام</th><th style="padding:6px; border-bottom:1px solid #e2cac5;">إضافي/يوم</th><th style="padding:6px; border-bottom:1px solid #e2cac5;">مخالفات</th></tr></thead>
-                <tbody>
-                  ${cur.shiftRows.map(s => `<tr style="border-bottom:1px solid #ecd9d5; text-align:center;">
-                    <td style="padding:6px; font-weight:900;">${escHtml(s.shift)}</td>
-                    <td style="padding:6px; font-weight:800;">${s.days}</td>
-                    <td style="padding:6px; font-weight:900; color:${s.avgOt >= 2 ? '#b94a48' : '#166534'};">${s.avgOt} س</td>
-                    <td style="padding:6px; font-weight:800;">${s.incidentRate}% (${s.incidents})</td>
-                  </tr>`).join("")}
-                </tbody>
-              </table>` : `<div style="padding:18px; color:#6e4e47; font-weight:800; font-size:0.86rem; text-align:center;">لا توجد ورديات مسجلة</div>`}
-          </div>
-
-          <div style="background:#fbf3f1; border:1px solid #e2cac5; border-radius:12px; overflow:hidden;">
-            <div style="background:#f4e4e1; padding:8px 12px; border-bottom:1px solid #e2cac5; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <span style="font-weight:900; color:#4a251e; font-size:0.92rem;">تنبيهات المخاطر التشغيلية <span style="font-size:0.72rem; font-weight:700; color:#6e4e47; font-family:system-ui,Segoe UI,sans-serif;">Risk Alerts</span></span>
-              <div style="display:flex; gap:6px; flex-wrap:wrap; font-size:0.74rem; font-weight:800;">
-                <span style="background:#fdf9f8; border:1px solid #e2cac5; padding:2px 7px; border-radius:7px; color:${totalRiskPct ? '#b94a48' : '#166534'};">المخاطر: <strong>${totalRiskPct}%</strong> (${uniqueRiskCount}/${cur.driversCount})</span>
-                <span style="background:#fdf9f8; border:1px solid #e2cac5; padding:2px 7px; border-radius:7px; color:#583830;">إجهاد: <strong style="color:${fatiguePct ? '#b94a48' : '#166534'};">${fatiguePct}%</strong></span>
-                <span style="background:#fdf9f8; border:1px solid #e2cac5; padding:2px 7px; border-radius:7px; color:#583830;">كم منخفض: <strong style="color:${redFlagPct ? '#a0662a' : '#166534'};">${redFlagPct}%</strong></span>
-              </div>
+          <div style="background:#f4e4e1; padding:8px 12px; border-bottom:1px solid #e2cac5; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span style="font-weight:900; color:#4a251e; font-size:0.92rem;">تنبيهات المخاطر التشغيلية <span style="font-size:0.72rem; font-weight:700; color:#6e4e47; font-family:system-ui,Segoe UI,sans-serif;">Risk Alerts</span></span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; font-size:0.74rem; font-weight:800;">
+              <span style="background:#fdf9f8; border:1px solid #e2cac5; padding:2px 7px; border-radius:7px; color:${totalRiskPct ? '#b94a48' : '#166534'};">المخاطر: <strong>${totalRiskPct}%</strong> (${uniqueRiskCount}/${cur.driversCount})</span>
+              <span style="background:#fdf9f8; border:1px solid #e2cac5; padding:2px 7px; border-radius:7px; color:#583830;">إجهاد: <strong style="color:${fatiguePct ? '#b94a48' : '#166534'};">${fatiguePct}%</strong></span>
+              <span style="background:#fdf9f8; border:1px solid #e2cac5; padding:2px 7px; border-radius:7px; color:#583830;">كم منخفض: <strong style="color:${redFlagPct ? '#a0662a' : '#166534'};">${redFlagPct}%</strong></span>
             </div>
-            ${allAlerts.length ? `
-              <table style="width:100%; border-collapse:collapse; font-size:0.83rem;">
-                <thead><tr style="background:#fdf9f8; color:#583830;"><th style="padding:6px 8px; text-align:right; border-bottom:1px solid #e2cac5;">الاسم</th><th style="padding:6px; border-bottom:1px solid #e2cac5;">التصنيف</th><th style="padding:6px 8px; text-align:right; border-bottom:1px solid #e2cac5;">البيان</th></tr></thead>
-                <tbody>
-                  ${allAlerts.map(a => `<tr style="border-bottom:1px solid #ecd9d5; cursor:pointer;" onclick="closeOpsAnalyticsModal(); openDriver('${escAttr(a.code)}')">
-                    <td style="padding:6px 8px; font-weight:800;">${escHtml(a.name)}</td>
-                    <td style="padding:6px; text-align:center; font-weight:800; color:#b94a48; white-space:nowrap;">${escHtml(a.type)}</td>
-                    <td style="padding:6px 8px; color:#583830;">${escHtml(a.detail)}</td>
-                  </tr>`).join("")}
-                </tbody>
-              </table>` : `<div style="padding:18px; color:#166534; font-weight:800; font-size:0.86rem; text-align:center;">✓ لا توجد تنبيهات مخاطر في هذه الفترة</div>`}
           </div>
-        </div>
-
-        <div class="exec-two-col">
-          <div style="background:#fbf3f1; border:1px solid #e2cac5; border-radius:12px; overflow:hidden;">
-            <div style="background:#f4e4e1; padding:8px 12px; border-bottom:1px solid #e2cac5; display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-weight:900; color:#4a251e; font-size:0.92rem;">أعلى 5 سائقين في الإضافي <span style="font-size:0.72rem; font-weight:700; color:#6e4e47; font-family:system-ui,Segoe UI,sans-serif;">Top 5 OT</span></span>
-              <span style="font-size:0.76rem; font-weight:800; color:#b94a48;">الأكثر ساعات</span>
-            </div>
-            <table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
-              <thead><tr style="background:#fdf9f8; color:#583830;"><th style="padding:6px 10px; text-align:right; border-bottom:1px solid #e2cac5;">السائق</th><th style="padding:6px 8px; text-align:center; border-bottom:1px solid #e2cac5;">الإضافي</th><th style="padding:6px 8px; text-align:center; border-bottom:1px solid #e2cac5;">كم/س (الانحراف عن ${kmTarget})</th></tr></thead>
-              <tbody>
-                ${[0,1,2,3,4].map(idx => {
-                  const t = cur.top5Ot[idx];
-                  let kmCell = '<span style="color:#6e4e47;">—</span>';
-                  if (t) {
-                    if (t.rate !== null && t.km !== null) {
-                      const diff = Math.round((t.rate - kmTarget) * 10) / 10;
-                      const ok = diff >= 0;
-                      kmCell = `<span style="font-weight:900; color:${ok ? '#166534' : '#b94a48'};">${t.rate} كم/س</span> <span style="font-size:0.76rem; font-weight:800; padding:1px 6px; border-radius:6px; background:${ok ? '#eef6f0' : '#fef4f4'}; color:${ok ? '#166534' : '#b94a48'};">${ok ? '✓ +' + diff : '▼ ' + diff}</span>`;
-                    } else {
-                      kmCell = '<span style="font-size:0.75rem; color:#6e4e47;">لا يوجد كم</span>';
-                    }
-                  }
-                  return `<tr style="border-bottom:1px solid #ecd9d5; cursor:${t ? 'pointer' : 'default'};" onclick="${t ? `closeOpsAnalyticsModal(); openDriver('${escAttr(t.code)}')` : ''}">
-                    <td style="padding:7px 10px; font-weight:800; color:#4a251e;">${t ? escHtml(t.name) : '—'}</td>
-                    <td style="padding:7px 8px; text-align:center; font-weight:900; color:#b94a48; white-space:nowrap;">${t ? `${t.ot} س` : '—'}</td>
-                    <td style="padding:7px 8px; text-align:center; white-space:nowrap;">${kmCell}</td>
-                  </tr>`;
-                }).join("")}
-              </tbody>
-            </table>
-          </div>
-
-          <div style="background:#fbf3f1; border:1px solid #e2cac5; border-radius:12px; overflow:hidden;">
-            <div style="background:#f4e4e1; padding:8px 12px; border-bottom:1px solid #e2cac5; display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-weight:900; color:#4a251e; font-size:0.92rem;">أقل 5 سائقين في الإضافي <span style="font-size:0.72rem; font-weight:700; color:#6e4e47; font-family:system-ui,Segoe UI,sans-serif;">Bottom 5 OT</span></span>
-              <span style="font-size:0.76rem; font-weight:800; color:#166534;">الأقل ساعات</span>
-            </div>
-            <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
-              <thead><tr style="background:#fdf9f8; color:#583830;"><th style="padding:6px 10px; text-align:right; border-bottom:1px solid #e2cac5;">السائق</th><th style="padding:6px 12px; text-align:center; border-bottom:1px solid #e2cac5;">ساعات الإضافي</th></tr></thead>
-              <tbody>
-                ${[0,1,2,3,4].map(idx => {
-                  const b = cur.bot5Ot[idx];
-                  return `<tr style="border-bottom:1px solid #ecd9d5; cursor:${b ? 'pointer' : 'default'};" onclick="${b ? `closeOpsAnalyticsModal(); openDriver('${escAttr(b.code)}')` : ''}">
-                    <td style="padding:7px 10px; font-weight:800; color:#4a251e;">${b ? escHtml(b.name) : '—'}</td>
-                    <td style="padding:7px 12px; text-align:center; font-weight:900; color:#166534; white-space:nowrap;">${b ? `${b.ot} س` : '—'}</td>
-                  </tr>`;
-                }).join("")}
-              </tbody>
-            </table>
-          </div>
+          ${allAlerts.length ? `
+            <div style="padding:10px 12px; display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:8px; max-height:220px; overflow-y:auto;">
+              ${allAlerts.map(a => {
+                const isLowKm = a.type.includes("كم منخفض");
+                const bCol = isLowKm ? "#a0662a" : "#b94a48";
+                const bBg = isLowKm ? "#fef8ee" : "#fef4f4";
+                return `
+                  <div onclick="closeOpsAnalyticsModal(); openDriver('${escAttr(a.code)}')" style="background:#ffffff; border:1px solid #e2cac5; border-right:3.5px solid ${bCol}; border-radius:9px; padding:7px 10px; cursor:pointer; display:grid; gap:3px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                      <strong style="font-size:0.8rem; color:#4a251e;">${escHtml(a.name)}</strong>
+                      <span style="font-size:0.68rem; font-weight:800; color:${bCol}; background:${bBg}; border:1px solid #e2cac5; padding:1px 6px; border-radius:6px; white-space:nowrap;">${isLowKm ? 'كم منخفض' : 'إجهاد'}</span>
+                    </div>
+                    <div style="font-size:0.72rem; font-weight:700; color:#583830;">${escHtml(a.detail)}</div>
+                  </div>`;
+              }).join("")}
+            </div>` : `<div style="padding:14px; color:#166534; font-weight:800; font-size:0.84rem; text-align:center;">✓ لا توجد تنبيهات مخاطر في هذه الفترة</div>`}
         </div>
       `;
     }
@@ -20260,6 +20724,281 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           };
         }
       });
+    })();
+  </script>
+
+
+  <style id="elabdDatePopoverStyle">
+    #elabdDatePopoverOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99998;
+      background: rgba(55, 24, 30, 0.32);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    #elabdDatePopoverOverlay.open { display: flex; }
+    #elabdDatePopover {
+      width: min(276px, 92vw);
+      background: #fbf3f1;
+      border: 1.5px solid #d8bbb5;
+      border-radius: 14px;
+      box-shadow: 0 18px 46px rgba(55, 24, 30, 0.28);
+      overflow: hidden;
+      direction: rtl;
+      font-family: inherit;
+    }
+    .edp-head {
+      background: linear-gradient(135deg, #6b1d2f 0%, #832232 60%, #583830 100%);
+      color: #fff;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #d4a24c;
+    }
+    .edp-title { font-size: 0.82rem; font-weight: 900; color: #fff; }
+    .edp-close {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.32);
+      color: #fff;
+      border-radius: 7px;
+      width: 24px;
+      height: 24px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .edp-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      padding: 10px 10px 8px;
+      direction: ltr;
+    }
+    .edp-col {
+      background: #ffffff;
+      border: 1px solid #e2cac5;
+      border-radius: 10px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .edp-lbl { font-size: 0.68rem; font-weight: 800; color: #7c524a; }
+    .edp-step {
+      width: 100%;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid #e2cac5;
+      background: #f4e4e1;
+      color: #832232;
+      font-size: 0.92rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: background .12s ease;
+    }
+    .edp-step:hover { background: #ead2cd; }
+    .edp-val {
+      width: 100%;
+      text-align: center;
+      border: none;
+      background: transparent;
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: #4a251e;
+      padding: 2px 0;
+      outline: none;
+    }
+    .edp-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 10px 10px;
+    }
+    .edp-btn-today {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid #d8bbb5;
+      background: #ffffff;
+      color: #583830;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .edp-btn-apply {
+      flex: 1.4;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #832232;
+      background: #832232;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .edp-btn-apply:hover { background: #6b1d2f; }
+  </style>
+
+  <div id="elabdDatePopoverOverlay" onclick="if(event.target===this) closeElabdDatePopover()">
+    <div id="elabdDatePopover" role="dialog" aria-label="اختيار التاريخ">
+      <div class="edp-head">
+        <span class="edp-title" id="edpPreviewText">تحديد التاريخ</span>
+        <button type="button" class="edp-close" onclick="closeElabdDatePopover()">✕</button>
+      </div>
+      <div class="edp-cols">
+        <div class="edp-col">
+          <span class="edp-lbl">اليوم</span>
+          <button type="button" class="edp-step" onclick="stepElabdDate('d', 1)">+</button>
+          <input type="text" inputmode="numeric" id="edpDayInp" class="edp-val" onchange="syncEdpFromInputs()">
+          <button type="button" class="edp-step" onclick="stepElabdDate('d', -1)">−</button>
+        </div>
+        <div class="edp-col">
+          <span class="edp-lbl">الشهر</span>
+          <button type="button" class="edp-step" onclick="stepElabdDate('m', 1)">+</button>
+          <input type="text" inputmode="numeric" id="edpMonthInp" class="edp-val" onchange="syncEdpFromInputs()">
+          <button type="button" class="edp-step" onclick="stepElabdDate('m', -1)">−</button>
+        </div>
+        <div class="edp-col">
+          <span class="edp-lbl">السنة</span>
+          <button type="button" class="edp-step" onclick="stepElabdDate('y', 1)">+</button>
+          <input type="text" inputmode="numeric" id="edpYearInp" class="edp-val" onchange="syncEdpFromInputs()">
+          <button type="button" class="edp-step" onclick="stepElabdDate('y', -1)">−</button>
+        </div>
+      </div>
+      <div class="edp-foot">
+        <button type="button" class="edp-btn-today" onclick="setElabdDateToday()">اليوم</button>
+        <button type="button" class="edp-btn-apply" onclick="applyElabdDatePopover()">تطبيق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let targetDateInput = null;
+      let curY = 2026, curM = 12, curD = 1;
+
+      function daysInMonth(y, m) {
+        return new Date(Date.UTC(y, m, 0)).getUTCDate();
+      }
+
+      function clampEdp() {
+        if (curY < 1970) curY = 1970;
+        if (curY > 2099) curY = 2099;
+        if (curM < 1) curM = 12;
+        if (curM > 12) curM = 1;
+        const maxD = daysInMonth(curY, curM);
+        if (curD < 1) curD = maxD;
+        if (curD > maxD) curD = maxD;
+      }
+
+      function renderEdpFields() {
+        clampEdp();
+        const dEl = document.getElementById("edpDayInp");
+        const mEl = document.getElementById("edpMonthInp");
+        const yEl = document.getElementById("edpYearInp");
+        const pEl = document.getElementById("edpPreviewText");
+        if (dEl) dEl.value = String(curD).padStart(2, "0");
+        if (mEl) mEl.value = String(curM).padStart(2, "0");
+        if (yEl) yEl.value = String(curY);
+        if (pEl) pEl.textContent = `${String(curD).padStart(2, "0")} / ${String(curM).padStart(2, "0")} / ${curY}`;
+      }
+
+      window.openElabdDatePopover = function (inp, ev) {
+        if (!inp) return;
+        if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+        targetDateInput = inp;
+        const raw = (inp.value && /^\d{4}-\d{2}-\d{2}$/.test(inp.value))
+          ? inp.value
+          : ((typeof activeDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(activeDay)) ? activeDay : new Date().toISOString().slice(0, 10));
+        const parts = raw.split("-").map(Number);
+        curY = parts[0] || 2026;
+        curM = parts[1] || 1;
+        curD = parts[2] || 1;
+        renderEdpFields();
+        const ov = document.getElementById("elabdDatePopoverOverlay");
+        if (ov) ov.classList.add("open");
+      };
+
+      window.closeElabdDatePopover = function () {
+        const ov = document.getElementById("elabdDatePopoverOverlay");
+        if (ov) ov.classList.remove("open");
+        targetDateInput = null;
+      };
+
+      window.stepElabdDate = function (part, delta) {
+        if (part === "d") {
+          const maxD = daysInMonth(curY, curM);
+          curD += delta;
+          if (curD > maxD) curD = 1;
+          else if (curD < 1) curD = maxD;
+        } else if (part === "m") {
+          curM += delta;
+          if (curM > 12) curM = 1;
+          else if (curM < 1) curM = 12;
+          const maxD = daysInMonth(curY, curM);
+          if (curD > maxD) curD = maxD;
+        } else if (part === "y") {
+          curY += delta;
+        }
+        renderEdpFields();
+      };
+
+      window.syncEdpFromInputs = function () {
+        const d = parseInt(document.getElementById("edpDayInp")?.value, 10);
+        const m = parseInt(document.getElementById("edpMonthInp")?.value, 10);
+        const y = parseInt(document.getElementById("edpYearInp")?.value, 10);
+        if (!isNaN(y) && y >= 1970 && y <= 2099) curY = y;
+        if (!isNaN(m) && m >= 1 && m <= 12) curM = m;
+        if (!isNaN(d) && d >= 1) curD = Math.min(d, daysInMonth(curY, curM));
+        renderEdpFields();
+      };
+
+      window.setElabdDateToday = function () {
+        const iso = (typeof getTodayIso === "function") ? getTodayIso() : new Date().toISOString().slice(0, 10);
+        const parts = iso.split("-").map(Number);
+        curY = parts[0]; curM = parts[1]; curD = parts[2];
+        renderEdpFields();
+      };
+
+      window.applyElabdDatePopover = function () {
+        syncEdpFromInputs();
+        const iso = `${curY}-${String(curM).padStart(2, "0")}-${String(curD).padStart(2, "0")}`;
+        if (targetDateInput) {
+          targetDateInput.value = iso;
+          if (typeof syncDmyDisplayFor === "function") syncDmyDisplayFor(targetDateInput);
+          targetDateInput.dispatchEvent(new Event("input", { bubbles: true }));
+          targetDateInput.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        closeElabdDatePopover();
+      };
+
+      document.addEventListener("click", function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest("#elabdDatePopover")) return;
+        const lbl = ev.target && ev.target.closest ? ev.target.closest("label") : null;
+        if (lbl && lbl.control && lbl.control.type === "date") {
+          ev.preventDefault();
+          openElabdDatePopover(lbl.control, ev);
+          return;
+        }
+        const inp = ev.target && ev.target.closest ? ev.target.closest('input[type="date"]') : null;
+        if (inp) {
+          ev.preventDefault();
+          openElabdDatePopover(inp, ev);
+        }
+      }, true);
     })();
   </script>
 
