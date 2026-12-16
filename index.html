@@ -14245,7 +14245,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
         if (drvHasData) hasAnyData = true;
 
         const s = calcDriverSummary(d.code, cutoff);
-        const execScore = Math.round((s.techScore / 0.7) * 10) / 10; // التقييم الفني فقط من 100% (بدون الجدارات والإداري)
+        const execScore = Math.round(s.techScore * 10) / 10; // التقييم الفني فقط من 70% (بدون الجدارات والإداري)
         const vioCount = Math.max(0, s.roll.issuesSum - s.roll.absDays);
         totalAbs += s.roll.absDays;
         totalVio += vioCount;
@@ -14255,13 +14255,13 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           scoredDriversCount += 1;
           scoredScores.push(execScore);
           totalScoreSum += execScore;
-          if (execScore > 90) greenCnt += 1;
-          else if (execScore >= 50) yellowCnt += 1;
+          if (execScore > 63) greenCnt += 1;
+          else if (execScore >= 35) yellowCnt += 1;
           else redCnt += 1;
 
-          if (execScore >= 90) { gradeCounts.A += 1; excellenceCount += 1; }
-          else if (execScore >= 80) gradeCounts.B += 1;
-          else if (execScore >= 60) gradeCounts.D += 1;
+          if (execScore >= 63) { gradeCounts.A += 1; excellenceCount += 1; }
+          else if (execScore >= 56) gradeCounts.B += 1;
+          else if (execScore >= 42) gradeCounts.D += 1;
           else gradeCounts.E += 1;
         }
 
@@ -14272,7 +14272,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           otAlertList.push({ code: d.code, name: d.name, isRed, otHours: s.monthOt.monthOtHours, detail: `${s.monthOt.monthOtHours.toFixed(1)} / ${s.otAlarm.maxH} س (${isRed ? "تجاوز السقف" : "45س+"})` });
         }
         if (s.roll.absDays > 0 || vioCount > 0) {
-          absVioList.push({ code: d.code, name: d.name, detail: `غياب: ${s.roll.absDays} • مخالفات: ${vioCount} • التقييم الفني: ${execScore}%` });
+          absVioList.push({ code: d.code, name: d.name, detail: `غياب: ${s.roll.absDays} • مخالفات: ${vioCount} • التقييم الفني: ${execScore}% / 70%` });
         }
       });
 
@@ -14362,10 +14362,12 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
           if (!monthHasData(d.code, mStr)) return;
           anyInMonth = true;
           const c = cardValues(d.code, mStr, cutoff);
-          const prev = driverAcc.get(d.code) || { bandSums: new Array(c.tech.length).fill(0), weights: c.tech.map(t => t.weight), cnt: 0 };
+          const prev = driverAcc.get(d.code) || { bandSums: new Array(c.tech.length).fill(0), weights: c.tech.map(t => t.weight), admSum: 0, compSum: 0, cnt: 0 };
           c.tech.forEach((t, idx) => {
             prev.bandSums[idx] += c.absZeroTech ? 0 : (Number(t.actual) || 0);
           });
+          prev.admSum += (Number(c.admTotal) || 0);
+          prev.compSum += (Number(c.compTotal) || 0);
           prev.cnt += 1;
           driverAcc.set(d.code, prev);
         });
@@ -14381,7 +14383,10 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             const weighted = avgActual * w;
             totalW += (weighted < 0.05) ? 0 : weighted;
           });
-          scores.push(Math.round(totalW * 1000) / 10);
+          const techPart = totalW * 0.7;
+          const admPart = v.admSum / v.cnt;
+          const compPart = v.compSum / v.cnt;
+          scores.push(Math.round((techPart + admPart + compPart) * 1000) / 10);
         }
       });
       return { scores, activeMonthsUsed };
@@ -14389,18 +14394,28 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
     function renderExecutiveBellCurveSvg(cur, tiers) {
       const yr = String(cur.monthStr || activeDay.slice(0, 7)).slice(0, 4);
+      const isHalfScope = (execBellScope === "h1" || execBellScope === "h2");
+      const monthTiers = [
+        { title: "ضعيف", range: "<42%", min: 0, max: 41.999, col: "#b94a48", bg: "#fef4f4" },
+        { title: "مقبول", range: "42-48.9%", min: 42, max: 48.999, col: "#8c4a46", bg: "#fdf9f8" },
+        { title: "جيد", range: "49-55.9%", min: 49, max: 55.999, col: "#923438", bg: "#fdf9f8" },
+        { title: "جيد جداً", range: "56-62.9%", min: 56, max: 62.999, col: "#6e2328", bg: "#fdf9f8" },
+        { title: "ممتاز", range: "63-67.8%", min: 63, max: 67.899, col: "#166534", bg: "#eef6f0" },
+        { title: "إستثنائي", range: "67.9-70%", min: 67.9, max: 70.01, col: "#166534", bg: "#eef6f0" }
+      ];
+      const activeTiers = isHalfScope ? tiers : monthTiers;
       let scoredArr = Array.isArray(cur.scoredScores) ? cur.scoredScores : [];
-      let scopeMeta = "";
-      if (execBellScope === "h1" || execBellScope === "h2") {
+      let scopeMeta = `الشهر (${cur.monthStr || ""}) — الفني فقط من 70%`;
+      if (isHalfScope) {
         const hy = computeHalfYearBellScores(yr, execBellScope);
         scoredArr = hy.scores;
         scopeMeta = execBellScope === "h1"
-          ? `النصف الأول ${yr} (يناير–يونيو • ${hy.activeMonthsUsed} شهر ببيانات)`
-          : `النصف الثاني ${yr} (يوليو–ديسمبر • ${hy.activeMonthsUsed} شهر ببيانات)`;
+          ? `النصف الأول ${yr} — النهائي من 100% (فني + جدارات + إداري • ${hy.activeMonthsUsed} شهر ببيانات)`
+          : `النصف الثاني ${yr} — النهائي من 100% (فني + جدارات + إداري • ${hy.activeMonthsUsed} شهر ببيانات)`;
       }
       const totalN = scoredArr.length;
       const targetPcts = [5, 10, 30, 40, 10, 5];
-      const actualCounts = tiers.map(pt => scoredArr.filter(sc => sc >= pt.min && sc <= pt.max).length);
+      const actualCounts = activeTiers.map(pt => scoredArr.filter(sc => sc >= pt.min && sc <= pt.max).length);
       const actualPcts = actualCounts.map(cnt => totalN ? Math.round((cnt / totalN) * 1000) / 10 : 0);
       const diffs = actualPcts.map((a, i) => Math.round((a - targetPcts[i]) * 10) / 10);
       const mad = totalN ? Math.round((diffs.reduce((s, d) => s + Math.abs(d), 0) / diffs.length) * 10) / 10 : 0;
@@ -14412,12 +14427,12 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const maxVal = Math.max(45, ...targetPcts, ...actualPcts) + 8;
 
       const ptsTarget = targetPcts.map((v, i) => ({
-        x: padL + (i / (tiers.length - 1)) * plotW,
+        x: padL + (i / (activeTiers.length - 1)) * plotW,
         y: padT + plotH - (v / maxVal) * plotH,
         v
       }));
       const ptsActual = actualPcts.map((v, i) => ({
-        x: padL + (i / (tiers.length - 1)) * plotW,
+        x: padL + (i / (activeTiers.length - 1)) * plotW,
         y: padT + plotH - (v / maxVal) * plotH,
         v,
         cnt: actualCounts[i],
@@ -14452,7 +14467,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
       const varianceStripHtml = `
         <div class="exec-bell-variance-grid">
-          ${tiers.map((t, i) => {
+          ${activeTiers.map((t, i) => {
             const d = diffs[i];
             const dStr = totalN ? `${d > 0 ? '+' : ''}${d}%` : '—';
             const dCol = totalN ? diffColor(d, i) : '#6e4e47';
@@ -14492,7 +14507,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
                 المستهدف (5/10/30/40/10/5%)
               </span>
               ${totalN
-                ? `<span style="background:#f4e4e1; border:1px solid #d8bbb5; color:#6e2328; padding:3px 9px; border-radius:7px;">انحراف فئة 90%+: <strong style="color:${excDiff >= 0 ? '#166534' : '#b94a48'}; direction:ltr; unicode-bidi:bidi-override;">${excDiff > 0 ? '+' : ''}${excDiff}%</strong> &bull; متوسط الانحراف: <strong>${mad}%</strong></span>`
+                ? `<span style="background:#f4e4e1; border:1px solid #d8bbb5; color:#6e2328; padding:3px 9px; border-radius:7px;">انحراف فئة ${isHalfScope ? '90%+' : '63%+ (من 70%)'}: <strong style="color:${excDiff >= 0 ? '#166534' : '#b94a48'}; direction:ltr; unicode-bidi:bidi-override;">${excDiff > 0 ? '+' : ''}${excDiff}%</strong> &bull; متوسط الانحراف: <strong>${mad}%</strong></span>`
                 : `<span style="background:#fdf9f8; border:1px solid #e2cac5; color:#6e4e47; padding:3px 9px; border-radius:7px;">بانتظار بيانات الشهر لحساب الانحراف الفعلي</span>`}
             </div>
           </div>
@@ -14515,8 +14530,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
             <path d="${targetPath}" fill="none" stroke="#2c6e91" stroke-width="2.4" stroke-dasharray="6 4"></path>
             ${totalN ? `<path d="${actualPath}" fill="none" stroke="#8c4a46" stroke-width="3"></path>` : ""}
             ${ptsTarget.map((p, i) => {
-              const txAnchor = i === 0 ? "start" : (i === tiers.length - 1 ? "end" : "middle");
-              const txX = i === 0 ? (p.x + 7).toFixed(1) : (i === tiers.length - 1 ? (p.x - 7).toFixed(1) : p.x.toFixed(1));
+              const txAnchor = i === 0 ? "start" : (i === activeTiers.length - 1 ? "end" : "middle");
+              const txX = i === 0 ? (p.x + 7).toFixed(1) : (i === activeTiers.length - 1 ? (p.x - 7).toFixed(1) : p.x.toFixed(1));
               const closeToActual = totalN && Math.abs(ptsActual[i].y - p.y) < 18;
               const ty = closeToActual ? Math.min(padT + plotH - 6, p.y + 16).toFixed(1) : (p.y - 10).toFixed(1);
               return `
@@ -14524,13 +14539,13 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
               <text x="${txX}" y="${ty}" text-anchor="${txAnchor}" font-size="11" font-weight="900" fill="#2c6e91" direction="ltr" unicode-bidi="bidi-override">${p.v}%</text>`;
             }).join("")}
             ${ptsActual.map((p, i) => {
-              const axAnchor = i === 0 ? "start" : (i === tiers.length - 1 ? "end" : "middle");
-              const axX = i === 0 ? (p.x + 7).toFixed(1) : (i === tiers.length - 1 ? (p.x - 7).toFixed(1) : p.x.toFixed(1));
+              const axAnchor = i === 0 ? "start" : (i === activeTiers.length - 1 ? "end" : "middle");
+              const axX = i === 0 ? (p.x + 7).toFixed(1) : (i === activeTiers.length - 1 ? (p.x - 7).toFixed(1) : p.x.toFixed(1));
               return `
               ${totalN ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.2" fill="#8c4a46" stroke="#ffffff" stroke-width="1.8"></circle>
               <text x="${axX}" y="${Math.max(14, p.y - 12).toFixed(1)}" text-anchor="${axAnchor}" font-size="11.5" font-weight="900" fill="#8c4a46" direction="ltr" unicode-bidi="bidi-override">${p.v}% (${p.cnt})</text>` : ""}
-              <text x="${p.x.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#6e2328">${tiers[i].title}</text>
-              <text x="${p.x.toFixed(1)}" y="${padT + plotH + 34}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#6e4e47" direction="ltr" unicode-bidi="bidi-override">${tiers[i].range}</text>`;
+              <text x="${p.x.toFixed(1)}" y="${padT + plotH + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#6e2328">${activeTiers[i].title}</text>
+              <text x="${p.x.toFixed(1)}" y="${padT + plotH + 34}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#6e4e47" direction="ltr" unicode-bidi="bidi-override">${activeTiers[i].range}</text>`;
             }).join("")}
           </svg>
           ${varianceStripHtml}
@@ -14550,8 +14565,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const diffVio = cur.totalVio - prev.totalVio;
       const diffOt = Math.round((cur.totalOt - prev.totalOt) * 10) / 10;
 
-      const scoreBadgeCol = v => (v >= 90 ? "#166534" : (v >= 70 ? "#8c4a46" : "#b94a48"));
-      const scoreBadgeBg = v => (v >= 90 ? "#eef6f0" : (v >= 70 ? "#f4e4e1" : "#fef4f4"));
+      const scoreBadgeCol = v => (v >= 63 ? "#166534" : (v >= 49 ? "#8c4a46" : "#b94a48"));
+      const scoreBadgeBg = v => (v >= 63 ? "#eef6f0" : (v >= 49 ? "#f4e4e1" : "#fef4f4"));
 
       const deltaBadge = (val, suffix = "", lowerIsBetter = false) => {
         const n = Number(val) || 0;
@@ -14573,7 +14588,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
                 <div style="font-size:0.76rem; color:#6e4e47;">غياب: ${x.absDays} • مخالفات: ${x.vioCount} • إضافي: ${x.otHours.toFixed(1)}س</div>
               </div>
             </div>
-            <span style="padding:4px 9px; border-radius:8px; font-weight:900; font-size:0.88rem; background:${scoreBadgeBg(x.totalScore)}; color:${scoreBadgeCol(x.totalScore)}; white-space:nowrap;">${x.totalScore}%</span>
+            <span style="padding:4px 9px; border-radius:8px; font-weight:900; font-size:0.88rem; background:${scoreBadgeBg(x.totalScore)}; color:${scoreBadgeCol(x.totalScore)}; white-space:nowrap;">${x.totalScore}% / 70</span>
           </div>`).join("")
         : `<div style="font-size:0.85rem; color:#6e4e47; text-align:center; padding:12px;">لا توجد بيانات</div>`;
 
@@ -14632,8 +14647,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
               <div style="font-size:0.9rem; font-weight:900; color:#6e2328;">متوسط تقييم الأسطول</div>
               <div style="font-size:0.72rem; font-weight:700; color:#6e4e47; font-family:system-ui,Segoe UI,sans-serif;">Fleet KPI Score</div>
             </div>
-            <div style="font-size:${cur.hasAnyData ? '2.05rem' : '1.3rem'}; font-weight:900; color:${cur.hasAnyData ? scoreBadgeCol(cur.avgScore) : '#6e4e47'}; line-height:1.15;">${cur.hasAnyData ? `${cur.avgScore}%` : 'بدون بيانات'}</div>
-            <div style="font-size:0.8rem; color:#923438;">تميز (90%+): <strong>${cur.excellencePct}%</strong> • ${cur.hasAnyData && prev.hasAnyData ? deltaBadge(diffScore, "%", false) : ''}</div>
+            <div style="font-size:${cur.hasAnyData ? '2.05rem' : '1.3rem'}; font-weight:900; color:${cur.hasAnyData ? scoreBadgeCol(cur.avgScore) : '#6e4e47'}; line-height:1.15;">${cur.hasAnyData ? `${cur.avgScore}% <span style="font-size:0.88rem; color:#6e4e47;">/ 70%</span>` : 'بدون بيانات'}</div>
+            <div style="font-size:0.8rem; color:#923438;">تميز (63%+ من 70): <strong>${cur.excellencePct}%</strong> • ${cur.hasAnyData && prev.hasAnyData ? deltaBadge(diffScore, "%", false) : ''}</div>
           </div>
 
           <div style="background:#fbf3f1; border-radius:11px; padding:14px; border:1px solid #e2cac5; border-top:4px solid #b94a48; display:flex; flex-direction:column; justify-content:space-between; gap:5px;">
@@ -14728,13 +14743,13 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:14px; font-size:0.82rem; text-align:center;">
           <div style="border:1px solid #cbd5e1; border-radius:10px; padding:10px;"><div>القوة النشطة</div><strong style="font-size:1.25rem;">${stats.count}</strong><div style="font-size:0.72rem; color:#64748b;">سائق</div></div>
-          <div style="border:1px solid #cbd5e1; border-radius:10px; padding:10px;"><div>متوسط التقييم الفني</div><strong style="font-size:1.25rem; color:#923438;">${stats.avgScore}%</strong><div style="font-size:0.72rem; color:#15803d;">تميز: ${stats.excellencePct}%</div></div>
+          <div style="border:1px solid #cbd5e1; border-radius:10px; padding:10px;"><div>متوسط التقييم الفني (من 70%)</div><strong style="font-size:1.25rem; color:#923438;">${stats.avgScore}%</strong><div style="font-size:0.72rem; color:#15803d;">تميز (63%+): ${stats.excellencePct}%</div></div>
           <div style="border:1px solid #cbd5e1; border-radius:10px; padding:10px;"><div>الغياب والمخالفات</div><strong style="font-size:1.25rem; color:#b91c1c;">${stats.totalAbs} / ${stats.totalVio}</strong><div style="font-size:0.72rem; color:#64748b;">غياب / مخالفة</div></div>
           <div style="border:1px solid #cbd5e1; border-radius:10px; padding:10px;"><div>إجمالي الإضافي</div><strong style="font-size:1.25rem; color:#0369a1;">${stats.totalOt}</strong><div style="font-size:0.72rem; color:#64748b;">ساعة</div></div>
         </div>
 
         <h3 style="margin:10px 0 6px; font-size:0.9rem; color:#923438;">1. توزيع التقديرات الفنية للأسطول (بدون الجدارات والإداري)</h3>
-        ${tableHtml(["التقدير", "A (ممتاز 90%+)", "B (جيد جداً 80-89%)", "D (جيد 60-79%)", "E (ضعيف <60%)"], [["عدد السائقين", g.A, g.B, g.D, g.E]])}
+        ${tableHtml(["التقدير (من 70%)", "A (ممتاز 63%+)", "B (جيد جداً 56-62.9%)", "D (جيد 42-55.9%)", "E (ضعيف <42%)"], [["عدد السائقين", g.A, g.B, g.D, g.E]])}
 
         <h3 style="margin:12px 0 6px; font-size:0.9rem; color:#923438;">2. ملخص التراخيص والشهادات الصحية (أعداد فقط)</h3>
         ${tableHtml(["البند", "منتهي حالياً", "قريب الانتهاء (خلال 30 يوماً)", "الإجمالي"], [
@@ -18087,8 +18102,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
       const slotW = plotW / pts.length;
       const baseY = H - padB;
 
-      const gridLines = [0, 50, 75, 100].map(v => {
-        const gy = baseY - (v / 100) * plotH;
+      const gridLines = [0, 35, 52.5, 70].map(v => {
+        const gy = baseY - (v / 70) * plotH;
         return `
           <line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="${v === 0 ? '0' : '4,4'}" />
           <text x="${padL - 8}" y="${(gy + 4).toFixed(1)}" text-anchor="end" font-size="12.5" font-weight="800" fill="#475569">${v}%</text>
@@ -18097,8 +18112,8 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
       const coords = pts.map((p, idx) => {
         const cx = padL + idx * slotW + slotW / 2;
-        const val = p.hasData ? Math.max(0, Math.min(100, p.avg)) : 0;
-        const cy = baseY - (val / 100) * plotH;
+        const val = p.hasData ? Math.max(0, Math.min(70, p.avg)) : 0;
+        const cy = baseY - (val / 70) * plotH;
         return { ...p, cx, cy };
       });
 
@@ -18107,7 +18122,7 @@ document.getElementById("dailyExtraNote").value = rec.extraNote || "";
 
       const nodesSvg = coords.map(c => {
         const lbl = c.hasData ? `${c.avg}%` : "—";
-        const ptColor = !c.hasData ? "#94a3b8" : (c.avg >= 90 ? "#15803d" : (c.avg >= 70 ? "#2b547e" : "#991b1b"));
+        const ptColor = !c.hasData ? "#94a3b8" : (c.avg >= 63 ? "#15803d" : (c.avg >= 49 ? "#2b547e" : "#991b1b"));
         return `
           <circle cx="${c.cx.toFixed(1)}" cy="${c.cy.toFixed(1)}" r="6" fill="#ffffff" stroke="${ptColor}" stroke-width="3" />
           <text x="${c.cx.toFixed(1)}" y="${(c.cy - 12).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a">${lbl}</text>
